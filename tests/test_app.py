@@ -48,10 +48,13 @@ def test_precios_en_pesos_colombianos():
     assert "$950,000" in en and "$4,000,000" in en
 
 
-def test_cotizador_en_la_pagina():
+def test_oferta_principal_y_demo_interactiva():
     html = page(run("es"))
-    assert 'id="cotizador"' in html and "data-calc=" in html
-    assert 'data-k="license"' in html and 'data-k="basic"' in html and "c-nfc" in html
+    assert 'id="oferta"' in html and 'class="of-card of-stock' in html and 'class="of-card of-nfc' in html
+    assert html.index("of-stock") < html.index("of-nfc") < html.index('class="alts"'), "Stock y NFC primero; lo demás como opción alterna"
+    assert 'id="demo"' in html and "data:video/mp4;base64," in html and html.count('data-seek=') == 4
+    for viejo in ('id="planes"', 'id="cotizador"', 'id="productos"', 'class="valuebar"'):
+        assert viejo not in html, viejo
 
 
 def test_flow_en_pausa_y_nfc_con_instagram():
