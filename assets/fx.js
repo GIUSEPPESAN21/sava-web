@@ -110,6 +110,24 @@
     render();
   }
 
+  /* ---------- Demo interactiva: pasos que saltan dentro del video ---------- */
+  function demo(box){
+    if (box.dataset.bound) return; box.dataset.bound = '1';
+    var v = box.querySelector('video'), steps = box.querySelectorAll('.dm-step'), bar = box.querySelector('.dm-bar');
+    if (!v) return;
+    v.muted = true; var p = v.play(); if (p && p.catch) p.catch(function(){});
+    var marks = Array.prototype.map.call(steps, function(b){ return parseFloat(b.dataset.seek) || 0; });
+    steps.forEach(function(b){
+      b.addEventListener('click', function(){ v.currentTime = parseFloat(b.dataset.seek) || 0; var q = v.play(); if (q && q.catch) q.catch(function(){}); });
+    });
+    v.addEventListener('timeupdate', function(){
+      var t = v.currentTime, idx = 0;
+      marks.forEach(function(m, i){ if (t >= m) idx = i; });
+      steps.forEach(function(b, i){ b.classList.toggle('on', i === idx); });
+      if (bar && v.duration) bar.style.setProperty('--p', (100 * t / v.duration).toFixed(1) + '%');
+    });
+  }
+
   function scan(){
     D.querySelectorAll('[data-reveal]:not([data-obs])').forEach(function(el){
       el.dataset.obs = '1'; if (reduce) el.classList.add('in'); else io.observe(el);
@@ -118,6 +136,7 @@
     D.querySelectorAll('.spot').forEach(spot);
     if (!reduce) D.querySelectorAll('[data-tilt]').forEach(tilt);
     D.querySelectorAll('[data-calc]').forEach(calc);
+    D.querySelectorAll('[data-demo]').forEach(demo);
   }
   scan();
   new W.MutationObserver(function(){ scan(); }).observe(D.body, {childList: true, subtree: true});

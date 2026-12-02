@@ -423,3 +423,62 @@ section.sec{padding:84px 0;scroll-margin-top:66px;position:relative;}
 @media (prefers-reduced-motion:reduce){
  *,*:before,*:after{animation:none!important;transition:none!important;}
 }
+
+/* ===== v6: oferta principal (SAVA Stock + SAVA NFC), opciones alternas y demo interactiva ===== */
+.hero-lead{max-width:680px;margin:-6px auto 20px!important;font-size:18px;line-height:1.6;color:#CBD5E1;animation:rise 1s .3s var(--ease) both;}
+.offer{display:grid;grid-template-columns:1.1fr 1fr;gap:24px;align-items:stretch;}
+.of-card{position:relative;border-radius:26px;padding:34px 32px 30px;display:flex;flex-direction:column;gap:6px;overflow:hidden;}
+.of-stock{background:linear-gradient(160deg,var(--blue) 0%,#1B47B8 100%);color:#fff;box-shadow:0 30px 60px -24px rgba(37,99,235,.6);}
+.of-nfc{background:linear-gradient(160deg,#0D1117,#1E232B);color:#fff;border:1px solid #2A3446;}
+.of-badge{align-self:flex-start;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.18);color:#fff;}
+.of-badge.green{background:#2EE59D;color:#0D1117;}
+.of-name{font-size:34px;font-weight:900;letter-spacing:-.02em;margin-top:10px;line-height:1;}
+.of-name small{font-size:14px;font-weight:800;letter-spacing:.2em;display:block;opacity:.7;margin-bottom:4px;}
+.of-fit{font-size:15px;opacity:.85;margin-bottom:8px;}
+.of-card .money{color:#fff;} .of-card .money .code{color:rgba(255,255,255,.65);}
+.of-price .money.xl{font-size:56px;}
+.of-price.green .money{color:#2EE59D;}
+.of-plus{font-size:19px;font-weight:800;}
+.of-pay{font-size:14px;opacity:.8;}
+.of-pre{font-size:16px;font-weight:800;color:#2EE59D;margin-top:4px;}
+.of-desc{font-size:18px;font-weight:800;line-height:1.35;}
+.of-list{list-style:none;padding:0!important;margin:14px 0 6px!important;}
+.of-list li{position:relative;padding:6px 0 6px 30px;font-size:15.5px;font-weight:600;margin:0!important;}
+.of-list li:before{content:"✓";position:absolute;left:0;top:6px;width:20px;height:20px;border-radius:50%;background:#fff;color:var(--blue);font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center;}
+.of-y1{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid rgba(255,255,255,.25);padding-top:12px;margin:8px 0 16px;font-size:14px;}
+.of-y1 b{font-size:20px;text-transform:none;} .of-y1 .code{font-size:10px;margin-left:4px;opacity:.7;}
+.btn-white{background:#fff;color:var(--blue)!important;box-shadow:0 10px 24px rgba(13,17,23,.25);margin-top:auto;}
+.btn-white:hover{transform:translateY(-2px);}
+.of-nfc .nfc-visual.sm{padding:14px 0 8px;}
+.of-nfc .tag-card{width:150px;height:150px;border-radius:22px;}
+.of-nfc .tag-card svg{width:56px;height:56px;}
+.of-nfc .tag-card b{font-size:11px;}
+.of-nfc .nfc-promo{align-self:flex-start;margin:8px 0 4px;color:#FBCFE8;background:rgba(221,42,123,.14);}
+.of-nfc .nfc-promo svg{fill:#F9A8D4;}
+.of-nfc .nfc-btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:auto;padding-top:14px;}
+.alts{display:flex;align-items:stretch;gap:12px;margin-top:22px;flex-wrap:wrap;border:1.5px dashed #CBD5E1;border-radius:18px;padding:14px;}
+.alts-t{align-self:center;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#64748B;padding:0 8px;}
+.alt-it{flex:1 1 200px;display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:10px 14px;border-radius:12px;background:#fff;border:1px solid var(--line);color:var(--ink)!important;transition:border-color .2s,transform .2s var(--ease);}
+.alt-it:hover{border-color:var(--blue);transform:translateY(-2px);}
+.alt-n{font-size:14.5px;font-weight:800;}
+.alt-p{font-size:13px;font-weight:700;color:var(--muted);text-align:right;white-space:nowrap;}
+.alt-p em{font-style:normal;font-weight:600;font-size:11.5px;}
+.alt-d{grid-column:1/-1;font-size:12px;color:#64748B;text-transform:none;}
+/* demo interactiva */
+.dm{display:grid;grid-template-columns:1.6fr 1fr;gap:22px;align-items:start;margin-top:8px;}
+.dm-video{position:relative;border-radius:18px;overflow:hidden;border:1px solid rgba(255,255,255,.14);box-shadow:0 30px 70px rgba(0,0,0,.45);background:#0D1117;}
+.dm-video video{display:block;width:100%;height:auto;}
+.dm-bar{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.15);}
+.dm-bar i{display:block;height:100%;width:var(--p,0%);background:var(--blue-s);transition:width .25s linear;}
+.dm-steps{display:flex;flex-direction:column;gap:10px;}
+.dm-step{display:flex;align-items:center;gap:12px;text-align:left;padding:8px;border-radius:14px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:#fff;cursor:pointer;transition:background .2s,border-color .2s,transform .2s var(--ease);font-family:inherit;}
+.dm-step:hover{background:rgba(255,255,255,.08);transform:translateX(3px);}
+.dm-step.on{border-color:var(--blue-s);background:rgba(37,99,235,.22);}
+.dm-step img{width:96px;height:56px;object-fit:cover;object-position:top;border-radius:9px;flex:none;}
+.dm-t b{display:block;font-size:15px;font-weight:800;}
+.dm-t small{display:block;font-size:12.5px;color:#CBD5E1;margin-top:2px;}
+.demo-cap{text-align:center;font-size:12.5px;color:#94A3B8;margin-top:14px!important;}
+#demo .head .lead{color:#CBD5E1;}
+@media (max-width:900px){ .offer,.dm{grid-template-columns:1fr;} .of-price .money.xl{font-size:46px;} .dm-steps{display:grid;grid-template-columns:1fr 1fr;} .dm-step{flex-direction:column;align-items:stretch;} .dm-step img{width:100%;height:80px;} }
+@media (max-width:640px){ .of-card{padding:26px 20px;} .alts{flex-direction:column;} .alts-t{padding:0;} .of-nfc .nfc-btns{flex-direction:column;} .of-nfc .nfc-btns .btn{width:100%;} }
+.of-nfc .nfc-promo{text-transform:none;}

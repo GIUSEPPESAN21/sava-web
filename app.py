@@ -5,9 +5,7 @@ Los textos y precios están en content.py, el diseño en assets/style.css
 y las animaciones y el cotizador en assets/fx.js.
 """
 import base64
-import html as _html
 import importlib
-import json
 from pathlib import Path
 from urllib.parse import quote
 
@@ -41,7 +39,7 @@ st.set_page_config(
 @st.cache_data
 def b64(name: str) -> str:
     data = (ASSETS / name).read_bytes()
-    mime = "image/jpeg" if name.endswith(".jpg") else "image/png"
+    mime = {"jpg": "image/jpeg", "png": "image/png", "mp4": "video/mp4"}[name.rsplit(".", 1)[-1]]
     return f"data:{mime};base64,{base64.b64encode(data).decode()}"
 
 
@@ -133,10 +131,11 @@ html(f"""
 <div class="emblem"><span class="halo"></span><span class="ring r1"></span><span class="ring r2"></span><img src="{b64('colibri_blanco.png')}" alt="SAVA"></div>
 <div class="eyebrow"><span class="pulse"></span>{T['hero_eyebrow']}</div>
 <div class="h1">{T['hero_title']}</div>
+<p class="hero-lead">{T['hero_lead']}</p>
 <div class="keys hero-keys">{chips}</div>
 <div class="ctas">
 <a class="btn btn-blue btn-lg shine" href="#contacto" target="_self">{T['hero_cta1']} <span class="arr">→</span></a>
-<a class="btn btn-ghost btn-lg" href="#planes" target="_self">{T['hero_cta2']}</a>
+<a class="btn btn-ghost btn-lg" href="#oferta" target="_self">{T['hero_cta2']}</a>
 </div>
 <div class="stats">{stats}</div>
 </div>
@@ -144,176 +143,72 @@ html(f"""
 </section>
 """)
 
-# ---------------------------------------------------------------- propuesta de valor
-value = "".join(f'<div class="val" data-reveal style="--d:{i * 0.1:.1f}s"><div class="vt">{t}</div><div class="vk">{d}</div></div>'
-                for i, (t, d) in enumerate(T["value"]))
-html(f'<section class="valuebar"><div class="wrap vals">{value}</div></section>')
-
-# ---------------------------------------------------------------- productos
-price_vars = {k: cop(v) for k, v in PRICES.items()}
-cards = ""
-for i, p in enumerate(T["products"]):
-    k = p["key"]
-    cards += f"""
-<div class="card prod spot" data-reveal style="--d:{i * 0.08:.2f}s">
-<div class="top"><div class="ico">{ICONS[k]}</div><span class="tag">{p['tag']}</span></div>
-<div class="pname"><small>SAVA</small>{p['name']}</div>
-<div class="keys">{"".join(f"<span>{x}</span>" for x in p['keys'])}</div>
-<div class="price">{T['prod_price'][k].format(**price_vars)}</div>
-</div>"""
-steps = "".join(f'<span class="chip-step" style="--i:{i}"><b>{i + 1:02d}</b> {s}</span>'
-                + ('<span class="arrow">→</span>' if i < len(T["steps"]) - 1 else "")
-                for i, s in enumerate(T["steps"]))
-html(f"""
-<section class="sec bg2" id="productos"><div class="wrap">
-<div class="head" data-reveal><div class="kicker">{T['products_kicker']}</div><div class="h2">{T['products_title']}</div></div>
-<div class="cards c4">{cards}</div>
-<div class="flow" data-reveal><span class="flow-t">{T['steps_title']}</span>{steps}</div>
-</div></section>
-""")
-
-# ---------------------------------------------------------------- así se ve (maqueta animada)
-M = T["mock"]
-bars = [38, 52, 46, 64, 58, 82, 71]
-bar_html = "".join(f'<div class="bar" style="--h:{h}%;--d:{i * 0.08:.2f}s"><i></i><small>{d}</small></div>'
-                   for i, (h, d) in enumerate(zip(bars, M["days"])))
-items_html = "".join(f'<div class="row-it" style="--i:{i}"><span class="dot {s}"></span><span class="nm">{n}</span>'
-                     f'<span class="qty {s}">{q} {M["units"]}</span></div>' for i, (n, q, s) in enumerate(M["items"]))
-points = "".join(f'<div class="pt" data-reveal style="--d:{i * 0.12:.2f}s"><span class="pi">{ICONS[ic]}</span><div><b>{t}</b><span>{d}</span></div></div>'
-                 for i, ((t, d), ic) in enumerate(zip(T["show_points"], ["bell", "chat", "brush"])))
-html(f"""
-<section class="sec dark" id="demo"><div class="aurora soft"><i class="a1"></i><i class="a2"></i></div><div class="wrap">
-<div class="show">
-<div class="show-copy">
-<div class="head" data-reveal><div class="kicker">{T['show_kicker']}</div><div class="h2">{T['show_title']}</div></div>
-<div class="points">{points}</div>
-</div>
-<div class="show-visual" data-reveal>
-<div class="mock" data-tilt>
-<div class="mock-top"><span class="dots"><i></i><i></i><i></i></span><b>{M['app']}</b><span class="live"><span class="pulse"></span>{M['live']}</span></div>
-<div class="mock-body">
-<small>{M['title']}</small>
-<div class="big" data-count="{M['total']}" data-prefix="$" data-locale="{T['calc']['locale']}">{cop(M['total'])}</div>
-<div class="sub">{M['tickets']}</div>
-<div class="bars">{bar_html}</div>
-<div class="list">{items_html}</div>
-<div class="demo-note">{M['demo']}</div>
-</div>
-</div>
-<div class="toasts">
-<div class="toast t-alert"><span class="ti">!</span><div><b>{M['alert_t']}</b><span>{M['alert']}</span></div><span class="tb">{M['alert_btn']}</span></div>
-<div class="toast t-wa">{SOCIAL_SVG['whatsapp']}<span>{M['wa']}</span><span class="tick">✓✓</span></div>
-</div>
-</div>
-</div>
-</div></section>
-""")
-
-# ---------------------------------------------------------------- SAVA NFC (nuevo)
+# ---------------------------------------------------------------- oferta principal: SAVA Stock + SAVA NFC
+half = cop(PRICES["subscription"] // 2)
+stock_price_txt = f'{cop(PRICES["subscription"])} + {care_m}{T["per_month"]}'
+stock_items = "".join(f"<li>{x}</li>" for x in T["stock_items"])
 nfc_wa = wa_link(T["nfc_wa"])
+alt_price = {"basic": PRICES["basic"], "license": PRICES["license"], "setup": PRICES["setup"]}
+alts = ""
+for k, name, desc in T["alt"]:
+    desc = desc.format(y1=cop(PRICES["basic"] + 12 * PRICES["care"]))
+    pre = f'<em>{T["alt_from"]}</em> ' if k == "basic" else ""
+    alts += (f'<a class="alt-it" href="{wa_link(T["alt_wa"].format(name=name, price=cop(alt_price[k])))}" target="_blank" rel="noopener">'
+             f'<span class="alt-n">{name}</span><span class="alt-p">{pre}{cop(alt_price[k])}</span><span class="alt-d">{desc}</span></a>')
 html(f"""
-<section class="sec nfc-sec" id="nfc"><div class="wrap">
-<div class="nfc-box" data-reveal>
-<div class="nfc-visual"><div class="tag-card"><span class="wave w1"></span><span class="wave w2"></span><span class="wave w3"></span>{ICONS['nfc']}<b>SAVA NFC</b></div></div>
-<div class="nfc-copy">
-<div class="kicker">{T['nfc_kicker']}</div>
-<div class="h2">{T['nfc_title']}</div>
-<p class="lead">{T['nfc_desc']}</p>
-<div class="nfc-price">{money(PRICES['nfc'], 'xl')}<span class="nfc-unit">{T['nfc_unit']}</span></div>
+<section class="sec bg2" id="oferta"><div class="wrap">
+<div class="head" data-reveal><div class="kicker">{T['offer_kicker']}</div><div class="h2">{T['offer_title']}</div></div>
+<div class="offer">
+<div class="of-card of-stock spot" data-reveal>
+<span class="of-badge">{T['stock_badge']}</span>
+<div class="of-name"><small>SAVA</small>Stock</div>
+<div class="of-fit">{T['stock_fit']}</div>
+<div class="of-price">{money(PRICES['subscription'], 'xl')}</div>
+<div class="of-plus">+ SAVA Care {care_m}{T['per_month']}</div>
+<div class="of-pay">{T['stock_pay'].format(half=half)}</div>
+<ul class="of-list">{stock_items}</ul>
+<div class="of-y1"><small>{T['year1']}</small><b>{cop(PRICES['subscription'] + 12 * PRICES['care'])}<span class="code">COP</span></b></div>
+<a class="btn btn-white shine" href="{wa_link(T['stock_wa'].format(price=stock_price_txt))}" target="_blank" rel="noopener">{T['stock_cta']} <span class="arr">→</span></a>
+</div>
+<div class="of-card of-nfc spot" id="nfc" data-reveal style="--d:.1s">
+<span class="of-badge green">{T['nfc_badge']}</span>
+<div class="of-name"><small>SAVA</small>NFC</div>
+<div class="nfc-visual sm"><div class="tag-card"><span class="wave w1"></span><span class="wave w2"></span><span class="wave w3"></span>{ICONS['nfc']}<b>SAVA NFC</b></div></div>
+<div class="of-desc">{T['nfc_title']}</div>
+<div class="of-pre">{T['nfc_pre']}</div>
+<div class="of-price green">{money(PRICES['nfc2'], 'xl')}</div>
 <div class="nfc-promo">{SOCIAL_SVG['instagram']}<span>{T['nfc_promo'].format(nfc2=cop(PRICES['nfc2']))}</span></div>
+<div class="of-pay">{T['nfc_normal'].format(nfc=cop(PRICES['nfc']))}</div>
 <div class="nfc-btns">
 <a class="btn btn-ig" href="{INSTAGRAM}" target="_blank" rel="noopener">{SOCIAL_SVG['instagram']}<span>{T['nfc_follow']}</span></a>
 <a class="btn btn-wa" href="{nfc_wa}" target="_blank" rel="noopener">{SOCIAL_SVG['whatsapp']}<span>{T['nfc_order']}</span></a>
 </div>
 </div>
 </div>
+<div class="alts" data-reveal><span class="alts-t">{T['alt_title']}</span>{alts}</div>
+<p class="price-note">{T['care_line'].format(care=care_m)} {T['price_note']}</p>
 </div></section>
 """)
 
-# ---------------------------------------------------------------- precios
-year1 = {
-    "basic": f'{cop(PRICES["basic"] + 12 * PRICES["care"])}<span class="code">COP</span>',
-    "subscription": f'{cop(PRICES["subscription"] + 12 * PRICES["care"])}<span class="code">COP</span>',
-    "license": f'{cop(PRICES["license"])}<span class="code">COP</span> <em>· {T["year1_nocare"]}</em>',
-}
-plan_price_txt = {
-    "subscription": f'{cop(PRICES["subscription"])} + {care_m}{T["per_month"]}',
-    "license": cop(PRICES["license"]),
-    "basic": f'{cop(PRICES["basic"])} + {care_m}{T["per_month"]}',
-}
-plans = ""
-for i, p in enumerate(T["plans"]):
-    k = p["key"]
-    items = "".join(f"<li>{x}</li>" for x in p["items"])
-    badge = f'<span class="badge">{p["badge"]}</span>' if p["badge"] else ""
-    care_line = (T["care_inc"] if p["care"] == "included" else T["care_opt"]).format(m=care_m)
-    pay = p["pay"].format(half=cop(PRICES["subscription"] // 2))
-    wa = wa_link(T["plan_wa"].format(plan=p["name"], price=plan_price_txt[k]))
-    plans += f"""
-<div class="card plan spot {'featured' if p['featured'] else ''}" data-reveal style="--d:{i * 0.1:.1f}s">{badge}
-<div class="pl-name">{p['name']}</div>
-<div class="fit">{p['fit']}</div>
-<div class="pre">{p['pre'] or '&nbsp;'}</div>
-<div class="amount">{money(PRICES[k], 'xl')}</div>
-<div class="unit">{pay}</div>
-<div class="care-line {p['care']}">{care_line}</div>
-<ul>{items}</ul>
-<div class="y1"><small>{T['year1']}</small><b>{year1[k]}</b></div>
-<a class="btn {'btn-blue shine' if p['featured'] else 'btn-line'} plan-btn" href="{wa}" target="_blank" rel="noopener">{T['plan_cta']} <span class="arr">→</span></a>
-</div>"""
-care_items = "".join(f"<li>{x}</li>" for x in T["care_items"])
+# ---------------------------------------------------------------- demo interactiva (video corto + pasos)
+steps_html = "".join(
+    f'<button type="button" class="dm-step{" on" if i == 0 else ""}" data-seek="{t}" style="--d:{i * 0.08:.2f}s">'
+    f'<img src="{b64(f"demo_{img}.jpg")}" alt="{ttl}" loading="lazy"><span class="dm-t"><b>{ttl}</b><small>{d}</small></span></button>'
+    for i, (t, img, ttl, d) in enumerate(T["demo_steps"]))
 html(f"""
-<section class="sec" id="planes"><div class="wrap">
-<div class="head" data-reveal><div class="kicker">{T['plans_kicker']}</div><div class="h2">{T['plans_title']}</div><p class="lead">{T['plans_lead']}</p></div>
-<div class="cards c3 plans">{plans}</div>
-<div class="cards c2 extras">
-<div class="card extra spot" data-reveal>
-<div class="ex-top"><span class="ico">{ICONS['setup']}</span><div><div class="ex-t">{T['setup_title']}</div><div class="ex-p">{money(PRICES['setup'])}</div></div></div>
-<p>{T['setup_desc']}</p><div class="ex-tail">{T['setup_tail']}</div>
+<section class="sec dark" id="demo"><div class="aurora soft"><i class="a1"></i><i class="a2"></i></div><div class="wrap">
+<div class="head" data-reveal><div class="kicker">{T['demo_kicker']}</div><div class="h2">{T['demo_title']}</div><p class="lead">{T['demo_lead']}</p></div>
+<div class="dm" data-demo data-reveal>
+<div class="dm-video"><video src="{b64('demo_corto.mp4')}" autoplay muted loop playsinline preload="auto"></video><div class="dm-bar"><i></i></div></div>
+<div class="dm-steps">{steps_html}</div>
 </div>
-<div class="card extra spot" data-reveal style="--d:.1s">
-<div class="ex-top"><span class="ico">{ICONS['care']}</span><div><div class="ex-t">{T['care_title']}</div><div class="ex-p">{money(PRICES['care'])}<span class="pm">{T['per_month']}</span></div></div></div>
-<ul class="ex-list">{care_items}</ul>
-</div>
-</div>
-</div></section>
-""")
-
-# ---------------------------------------------------------------- cotizador (en la página, sin iframe)
-C = T["calc"]
-cfg = _html.escape(json.dumps({"prices": PRICES, "t": C, "wa": WHATSAPP_NUMBER}, ensure_ascii=False), quote=True)
-opts = "".join(f'<button type="button" class="opt{" on" if k == "subscription" else ""}" data-k="{k}">{lbl}</button>'
-               for k, lbl in C["opts"])
-start_month = PRICES["care"]
-start_today = PRICES["subscription"] + start_month  # incluye el primer mes de SAVA Care
-start_wa = wa_link(C["wa"].format(plan=C["opts"][0][1], setup="", care="", nfc="", today=cop(start_today),
-                                  month=C["monthly_txt"].format(m=cop(start_month))))
-html(f"""
-<section class="sec bg2" id="cotizador"><div class="wrap">
-<div class="head" data-reveal><div class="kicker">{C['kicker']}</div><div class="h2">{C['title']}</div></div>
-<div class="calc" data-calc="{cfg}" data-reveal>
-<div class="c-left">
-<div class="q">{C['q']}</div>
-<div class="opts">{opts}</div>
-<label class="tg"><input type="checkbox" class="c-setup"><span class="sw"></span><span class="tl">{C['setup']}</span><span class="tp">+ {cop(PRICES['setup'])}</span></label>
-<label class="tg"><input type="checkbox" class="c-nfc"><span class="sw"></span><span class="tl">{C['nfc']}</span><span class="tp">+ {cop(PRICES['nfc2'])}</span></label>
-<label class="tg locked"><input type="checkbox" class="c-care" checked disabled><span class="sw"></span><span class="tl">{C['care']}</span><span class="tp">+ {care_m}{C['mo']}</span></label>
-<div class="req">{C['care_req']}</div>
-</div>
-<div class="c-right">
-<div class="res"><small>{C['today']}</small><b class="r-today">{cop(start_today)}<span class="code">COP</span></b></div>
-<div class="res"><small>{C['month']}</small><b class="r-month">{cop(start_month)}<span class="code">COP</span></b></div>
-<div class="res soft"><small>{C['year']}</small><b class="r-year">{cop(start_today + 11 * start_month)}<span class="code">COP</span></b></div>
-<a class="btn btn-wa c-cta" href="{start_wa}" target="_blank" rel="noopener">{SOCIAL_SVG['whatsapp']}<span>{C['cta']}</span></a>
-</div>
-</div>
-<p class="price-note">{T['price_note']}</p>
+<p class="demo-cap">{T['demo_note']}</p>
 </div></section>
 """)
 
 # ---------------------------------------------------------------- preguntas frecuentes
 faq = ""
-for q, a in T["faq"]:
+for q, a in [T["faq"][i] for i in (0, 1, 5, 7)]:  # solo las 4 preguntas clave
     a = a.format(sub=cop(PRICES["subscription"]), care=care_m, lic=cop(PRICES["license"]), basic=cop(PRICES["basic"]),
                  nfc=cop(PRICES["nfc"]), nfc2=cop(PRICES["nfc2"]))
     faq += f'<details class="qa" data-reveal><summary>{q}<span class="pm"></span></summary><div class="ans"><p>{a}</p></div></details>'
