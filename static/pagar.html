@@ -56,12 +56,12 @@ footer a{color:#2563EB;text-decoration:none;white-space:nowrap}
 <h2>¿Con qué app pagas?</h2>
 <p class="hint">Copiamos la llave y abrimos tu app.</p>
 <div class="banks">
-<a class="bk" href="#" data-pkg="com.nequi.MobileApp" data-ios="https://apps.apple.com/co/app/nequi-colombia/id1075378688" data-web="https://www.nequi.com.co">Nequi</a>
-<a class="bk" href="#" data-pkg="com.nu.production" data-ios="https://apps.apple.com/co/app/id814456780" data-web="https://nu.com.co">Nu</a>
-<a class="bk" href="#" data-pkg="co.com.bancolombia.personas.superapp" data-ios="https://apps.apple.com/co/app/id6526460670" data-web="https://www.bancolombia.com/personas/mi-bancolombia">Mi Bancolombia</a>
-<a class="bk" href="#" data-pkg="com.davivienda.daviplataapp" data-ios="https://apps.apple.com/co/app/id1100731780" data-web="https://www.daviplata.com">DaviPlata</a>
-<a class="bk" href="#" data-pkg="com.davivienda.daviviendaapp" data-ios="https://apps.apple.com/co/app/id1578380253" data-web="https://www.davivienda.com">Davivienda</a>
-<a class="bk" href="#" data-pkg="co.com.bbva.mb" data-ios="https://www.bbva.com.co/personas/servicios-digitales/bre-b.html" data-web="https://www.bbva.com.co/personas/servicios-digitales/bre-b.html">BBVA</a>
+<a class="bk" href="#" data-pkg="com.nequi.MobileApp" data-ios="https://apps.apple.com/co/app/nequi-colombia/id1075378688">Nequi</a>
+<a class="bk" href="#" data-pkg="com.nu.production" data-ios="https://apps.apple.com/co/app/id814456780">Nu</a>
+<a class="bk" href="#" data-pkg="co.com.bancolombia.personas.superapp" data-ios="https://apps.apple.com/co/app/id6526460670">Mi Bancolombia</a>
+<a class="bk" href="#" data-pkg="com.davivienda.daviplataapp" data-ios="https://apps.apple.com/co/app/id1100731780">DaviPlata</a>
+<a class="bk" href="#" data-pkg="com.davivienda.daviviendaapp" data-ios="https://apps.apple.com/co/app/id1578380253">Davivienda</a>
+<a class="bk" href="#" data-pkg="co.com.bbva.mb" data-ios="https://apps.apple.com/co/app/id823508982">BBVA</a>
 <a class="bk wide" href="#" data-none="1">Otro banco o billetera</a>
 </div>
 <p class="msg" id="m" aria-live="polite"></p>
@@ -103,8 +103,8 @@ function dest(a){
   var play='https://play.google.com/store/apps/details?id='+a.dataset.pkg;
   return 'intent://#Intent;package='+a.dataset.pkg+';S.browser_fallback_url='+encodeURIComponent(play)+';end';
  }
- if(ios)return a.dataset.ios||a.dataset.web;
- return a.dataset.web||'';
+ if(ios)return a.dataset.ios||'';
+ return '';
 }
 Array.prototype.forEach.call(document.querySelectorAll('a.bk'),function(a){
  a.addEventListener('click',function(e){
@@ -112,7 +112,8 @@ Array.prototype.forEach.call(document.querySelectorAll('a.bk'),function(a){
   var url=dest(a);
   copy().then(function(ok){
    flash();
-   m.textContent=ok?'Llave copiada. Pégala en Bre-B → con llave.':'Copia la llave de arriba y pégala en Bre-B.';
+   var pc=!android&&!ios;
+   m.textContent=ok?(pc?'Llave copiada. Ábrela en la app de tu banco en el celular.':'Llave copiada. Pégala en Bre-B → con llave.'):'Copia la llave de arriba y pégala en Bre-B.';
    if(url){setTimeout(function(){window.location.href=url},700)}
   });
  });
