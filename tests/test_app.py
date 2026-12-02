@@ -40,8 +40,8 @@ def test_botones_directos_a_whatsapp_e_instagram():
 
 def test_precios_en_pesos_colombianos():
     html = page(run("es"))
-    for precio in ("$950.000", "$4.000.000", "$800.000", "$400.000", "$85.000", "$475.000",
-                   "$1.970.000", "$1.820.000"):
+    for precio in ("$950.000", "$4.000.000", "$350.000", "$400.000", "$90.000", "$475.000",
+                   "$40.000", "$60.000", "$2.030.000", "$1.430.000"):
         assert precio in html, precio
     assert "COP" in html
     en = page(run("en"))
@@ -51,4 +51,10 @@ def test_precios_en_pesos_colombianos():
 def test_cotizador_en_la_pagina():
     html = page(run("es"))
     assert 'id="cotizador"' in html and "data-calc=" in html
-    assert 'data-k="license"' in html
+    assert 'data-k="license"' in html and 'data-k="basic"' in html and "c-nfc" in html
+
+
+def test_flow_en_pausa_y_nfc_con_instagram():
+    html = page(run("es"))
+    assert "SAVA Flow" not in html and 'data-k="flow"' not in html
+    assert 'id="nfc"' in html and "https://www.instagram.com/savasoftware" in html
