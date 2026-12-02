@@ -143,56 +143,66 @@ html(f"""
 </section>
 """)
 
-# ---------------------------------------------------------------- oferta principal: SAVA Stock + SAVA NFC
+# ---------------------------------------------------------------- oferta principal: SAVA Stock + SAVA NFC (tarjetas simétricas)
 half = cop(PRICES["subscription"] // 2)
 stock_price_txt = f'{cop(PRICES["subscription"])} + {care_m}{T["per_month"]} {T["care_months"]}'
-stock_items = "".join(f"<li>{x}</li>" for x in T["stock_items"])
 nfc_wa = wa_link(T["nfc_wa"])
+
+
+def ul(items):
+    return "".join(f"<li>{x}</li>" for x in items)
+
+
 alt_price = {"basic": PRICES["basic"], "license": PRICES["license"], "setup": PRICES["setup"]}
 alts = ""
-for k, name, desc in T["alt"]:
-    desc = desc.format(y1=cop(PRICES["basic"] + content.CARE_MONTHS * PRICES["care"]))
+for i, (k, name, sub, items) in enumerate(T["alt"]):
+    items = [x.format(y1=cop(PRICES["basic"] + content.CARE_MONTHS * PRICES["care"])) for x in items]
     pre = f'<em>{T["alt_from"]}</em> ' if k == "basic" else ""
-    alts += (f'<a class="alt-it" href="{wa_link(T["alt_wa"].format(name=name, price=cop(alt_price[k])))}" target="_blank" rel="noopener">'
-             f'<span class="alt-n">{name}</span><span class="alt-p">{pre}{cop(alt_price[k])}</span><span class="alt-d">{desc}</span></a>')
+    alts += (f'<a class="alt-it" data-reveal style="--d:{i * 0.08:.2f}s" href="{wa_link(T["alt_wa"].format(name=name, price=cop(alt_price[k])))}" target="_blank" rel="noopener">'
+             f'<span class="alt-n">{name}</span><span class="alt-s">{sub}</span><span class="alt-p">{pre}{cop(alt_price[k])}</span>'
+             f'<ul>{ul(items)}</ul></a>')
+
 html(f"""
 <section class="sec bg2" id="oferta"><div class="wrap">
 <div class="head" data-reveal><div class="kicker">{T['offer_kicker']}</div><div class="h2">{T['offer_title']}</div></div>
 <div class="offer">
 <div class="of-card of-stock spot" data-reveal>
-<span class="of-badge">{T['stock_badge']}</span>
+<div class="of-top"><span class="of-badge">{T['stock_badge']}</span><span class="of-ico">{ICONS['stock']}</span></div>
 <div class="of-name"><small>SAVA</small>Stock</div>
 <div class="of-fit">{T['stock_fit']}</div>
 <div class="of-price">{money(PRICES['subscription'], 'xl')}</div>
 <div class="of-plus">+ SAVA Care {care_m}{T['per_month']} {T['care_months']}</div>
 <div class="of-pay">{T['stock_pay'].format(half=half)}</div>
-<ul class="of-list">{stock_items}</ul>
+<ul class="of-list">{ul(T['stock_items'])}</ul>
 <div class="of-y1"><small>{T['year1']}</small><b>{cop(PRICES['subscription'] + content.CARE_MONTHS * PRICES['care'])}<span class="code">COP</span></b></div>
-<a class="btn btn-white shine" href="{wa_link(T['stock_wa'].format(price=stock_price_txt))}" target="_blank" rel="noopener">{T['stock_cta']} <span class="arr">→</span></a>
+<div class="of-btns">
+<a class="btn btn-white shine" href="{wa_link(T['stock_wa'].format(price=stock_price_txt))}" target="_blank" rel="noopener">{T['stock_cta']}</a>
+<a class="btn btn-ghost-w" href="#demo" target="_self">{T['demo_cta']}</a>
+</div>
 </div>
 <div class="of-card of-nfc spot" id="nfc" data-reveal style="--d:.1s">
-<span class="of-badge green">{T['nfc_badge']}</span>
+<div class="of-top"><span class="of-badge green">{T['nfc_badge']}</span><span class="of-ico">{ICONS['nfc']}</span></div>
 <div class="of-name"><small>SAVA</small>NFC</div>
-<div class="nfc-visual sm"><div class="tag-card"><span class="wave w1"></span><span class="wave w2"></span><span class="wave w3"></span>{ICONS['nfc']}<b>SAVA NFC</b></div></div>
-<div class="of-desc">{T['nfc_title']}</div>
-<div class="of-pre">{T['nfc_pre']}</div>
+<div class="of-fit">{T['nfc_fit']}</div>
 <div class="of-price green">{money(PRICES['nfc2'], 'xl')}</div>
-<div class="nfc-promo">{SOCIAL_SVG['instagram']}<span>{T['nfc_promo'].format(nfc2=cop(PRICES['nfc2']))}</span></div>
-<div class="of-pay">{T['nfc_normal'].format(nfc=cop(PRICES['nfc']))}</div>
-<div class="nfc-btns">
+<div class="of-plus">{T['nfc_plus']}</div>
+<div class="of-pay">{T['nfc_title']}</div>
+<ul class="of-list">{ul(T['nfc_items'])}</ul>
+<div class="of-y1"><small>{T['nfc_total']}</small><b>{cop(PRICES['nfc'])}<span class="code">COP c/u</span></b></div>
+<div class="of-btns">
 <a class="btn btn-ig" href="{INSTAGRAM}" target="_blank" rel="noopener">{SOCIAL_SVG['instagram']}<span>{T['nfc_follow']}</span></a>
 <a class="btn btn-wa" href="{nfc_wa}" target="_blank" rel="noopener">{SOCIAL_SVG['whatsapp']}<span>{T['nfc_order']}</span></a>
 </div>
 </div>
 </div>
-<div class="alts" data-reveal><span class="alts-t">{T['alt_title']}</span>{alts}</div>
+<div class="alts-t">{T['alt_title']}</div><div class="alts">{alts}</div>
 <p class="price-note">{T['care_line'].format(care=care_m)} {T['price_note']}</p>
 </div></section>
 """)
 
-# ---------------------------------------------------------------- demo interactiva (video corto + pasos)
+# ---------------------------------------------------------------- demo interactiva (video centrado + 4 pasos iguales)
 steps_html = "".join(
-    f'<button type="button" class="dm-step{" on" if i == 0 else ""}" data-seek="{t}" style="--d:{i * 0.08:.2f}s">'
+    f'<button type="button" class="dm-step{" on" if i == 0 else ""}" data-seek="{t}">'
     f'<img src="{b64(f"demo_{img}.jpg")}" alt="{ttl}" loading="lazy"><span class="dm-t"><b>{ttl}</b><small>{d}</small></span></button>'
     for i, (t, img, ttl, d) in enumerate(T["demo_steps"]))
 html(f"""
