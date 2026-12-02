@@ -145,13 +145,13 @@ html(f"""
 
 # ---------------------------------------------------------------- oferta principal: SAVA Stock + SAVA NFC
 half = cop(PRICES["subscription"] // 2)
-stock_price_txt = f'{cop(PRICES["subscription"])} + {care_m}{T["per_month"]}'
+stock_price_txt = f'{cop(PRICES["subscription"])} + {care_m}{T["per_month"]} {T["care_months"]}'
 stock_items = "".join(f"<li>{x}</li>" for x in T["stock_items"])
 nfc_wa = wa_link(T["nfc_wa"])
 alt_price = {"basic": PRICES["basic"], "license": PRICES["license"], "setup": PRICES["setup"]}
 alts = ""
 for k, name, desc in T["alt"]:
-    desc = desc.format(y1=cop(PRICES["basic"] + 12 * PRICES["care"]))
+    desc = desc.format(y1=cop(PRICES["basic"] + content.CARE_MONTHS * PRICES["care"]))
     pre = f'<em>{T["alt_from"]}</em> ' if k == "basic" else ""
     alts += (f'<a class="alt-it" href="{wa_link(T["alt_wa"].format(name=name, price=cop(alt_price[k])))}" target="_blank" rel="noopener">'
              f'<span class="alt-n">{name}</span><span class="alt-p">{pre}{cop(alt_price[k])}</span><span class="alt-d">{desc}</span></a>')
@@ -164,10 +164,10 @@ html(f"""
 <div class="of-name"><small>SAVA</small>Stock</div>
 <div class="of-fit">{T['stock_fit']}</div>
 <div class="of-price">{money(PRICES['subscription'], 'xl')}</div>
-<div class="of-plus">+ SAVA Care {care_m}{T['per_month']}</div>
+<div class="of-plus">+ SAVA Care {care_m}{T['per_month']} {T['care_months']}</div>
 <div class="of-pay">{T['stock_pay'].format(half=half)}</div>
 <ul class="of-list">{stock_items}</ul>
-<div class="of-y1"><small>{T['year1']}</small><b>{cop(PRICES['subscription'] + 12 * PRICES['care'])}<span class="code">COP</span></b></div>
+<div class="of-y1"><small>{T['year1']}</small><b>{cop(PRICES['subscription'] + content.CARE_MONTHS * PRICES['care'])}<span class="code">COP</span></b></div>
 <a class="btn btn-white shine" href="{wa_link(T['stock_wa'].format(price=stock_price_txt))}" target="_blank" rel="noopener">{T['stock_cta']} <span class="arr">→</span></a>
 </div>
 <div class="of-card of-nfc spot" id="nfc" data-reveal style="--d:.1s">

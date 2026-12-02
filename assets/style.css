@@ -482,3 +482,4 @@ section.sec{padding:84px 0;scroll-margin-top:66px;position:relative;}
 @media (max-width:900px){ .offer,.dm{grid-template-columns:1fr;} .of-price .money.xl{font-size:46px;} .dm-steps{display:grid;grid-template-columns:1fr 1fr;} .dm-step{flex-direction:column;align-items:stretch;} .dm-step img{width:100%;height:80px;} }
 @media (max-width:640px){ .of-card{padding:26px 20px;} .alts{flex-direction:column;} .alts-t{padding:0;} .of-nfc .nfc-btns{flex-direction:column;} .of-nfc .nfc-btns .btn{width:100%;} }
 .of-nfc .nfc-promo{text-transform:none;}
+.of-desc .hl{color:#2EE59D;}

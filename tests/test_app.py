@@ -41,7 +41,7 @@ def test_botones_directos_a_whatsapp_e_instagram():
 def test_precios_en_pesos_colombianos():
     html = page(run("es"))
     for precio in ("$950.000", "$4.000.000", "$350.000", "$400.000", "$90.000", "$475.000",
-                   "$40.000", "$60.000", "$2.030.000", "$1.430.000"):
+                   "$40.000", "$60.000", "$1.490.000", "$890.000"):
         assert precio in html, precio
     assert "COP" in html
     en = page(run("en"))
@@ -61,3 +61,4 @@ def test_flow_en_pausa_y_nfc_con_instagram():
     html = page(run("es"))
     assert "SAVA Flow" not in html and 'data-k="flow"' not in html
     assert 'id="nfc"' in html and "https://www.instagram.com/savasoftware" in html
+    assert "reseña" in html and "por 6 meses" in html, "NFC para redes y reseñas; SAVA Care por 6 meses"
