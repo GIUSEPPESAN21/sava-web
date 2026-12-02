@@ -86,7 +86,8 @@ def social_row(cls: str = "social-icons") -> str:
 
 ICONS = {
     "stock": '<svg viewBox="0 0 24 24"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/></svg>',
-    "flow": '<svg viewBox="0 0 24 24"><circle cx="5" cy="6" r="2"/><circle cx="19" cy="18" r="2"/><path d="M7 6h7a3 3 0 0 1 0 6h-4a3 3 0 0 0 0 6h7"/></svg>',
+    "basic": '<svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>',
+    "nfc": '<svg viewBox="0 0 24 24"><rect x="3" y="6" width="11" height="12" rx="2"/><path d="M17 8.5a5 5 0 0 1 0 7M19.5 6a8.5 8.5 0 0 1 0 12"/><circle cx="8.5" cy="12" r="1.6"/></svg>',
     "setup": '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4M8.5 10l2.5 2.5L15.5 8"/></svg>',
     "care": '<svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5L15.5 10"/></svg>',
     "bell": '<svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 20a1.9 1.9 0 0 0 3.4 0"/></svg>',
@@ -208,16 +209,37 @@ html(f"""
 </div></section>
 """)
 
+# ---------------------------------------------------------------- SAVA NFC (nuevo)
+nfc_wa = wa_link(T["nfc_wa"])
+html(f"""
+<section class="sec nfc-sec" id="nfc"><div class="wrap">
+<div class="nfc-box" data-reveal>
+<div class="nfc-visual"><div class="tag-card"><span class="wave w1"></span><span class="wave w2"></span><span class="wave w3"></span>{ICONS['nfc']}<b>SAVA NFC</b></div></div>
+<div class="nfc-copy">
+<div class="kicker">{T['nfc_kicker']}</div>
+<div class="h2">{T['nfc_title']}</div>
+<p class="lead">{T['nfc_desc']}</p>
+<div class="nfc-price">{money(PRICES['nfc'], 'xl')}<span class="nfc-unit">{T['nfc_unit']}</span></div>
+<div class="nfc-promo">{SOCIAL_SVG['instagram']}<span>{T['nfc_promo'].format(nfc2=cop(PRICES['nfc2']))}</span></div>
+<div class="nfc-btns">
+<a class="btn btn-ig" href="{INSTAGRAM}" target="_blank" rel="noopener">{SOCIAL_SVG['instagram']}<span>{T['nfc_follow']}</span></a>
+<a class="btn btn-wa" href="{nfc_wa}" target="_blank" rel="noopener">{SOCIAL_SVG['whatsapp']}<span>{T['nfc_order']}</span></a>
+</div>
+</div>
+</div>
+</div></section>
+""")
+
 # ---------------------------------------------------------------- precios
 year1 = {
+    "basic": f'{cop(PRICES["basic"] + 12 * PRICES["care"])}<span class="code">COP</span>',
     "subscription": f'{cop(PRICES["subscription"] + 12 * PRICES["care"])}<span class="code">COP</span>',
     "license": f'{cop(PRICES["license"])}<span class="code">COP</span> <em>· {T["year1_nocare"]}</em>',
-    "flow": f'<em>{T["year1_from"]}</em> {cop(PRICES["flow"] + 12 * PRICES["care"])}<span class="code">COP</span>',
 }
 plan_price_txt = {
     "subscription": f'{cop(PRICES["subscription"])} + {care_m}{T["per_month"]}',
     "license": cop(PRICES["license"]),
-    "flow": f'{T["plans"][2]["pre"].lower()} {cop(PRICES["flow"])} + {care_m}{T["per_month"]}',
+    "basic": f'{cop(PRICES["basic"])} + {care_m}{T["per_month"]}',
 }
 plans = ""
 for i, p in enumerate(T["plans"]):
@@ -262,9 +284,9 @@ C = T["calc"]
 cfg = _html.escape(json.dumps({"prices": PRICES, "t": C, "wa": WHATSAPP_NUMBER}, ensure_ascii=False), quote=True)
 opts = "".join(f'<button type="button" class="opt{" on" if k == "subscription" else ""}" data-k="{k}">{lbl}</button>'
                for k, lbl in C["opts"])
-start_today = PRICES["subscription"]
 start_month = PRICES["care"]
-start_wa = wa_link(C["wa"].format(plan=C["opts"][0][1], setup="", care="", today=cop(start_today),
+start_today = PRICES["subscription"] + start_month  # incluye el primer mes de SAVA Care
+start_wa = wa_link(C["wa"].format(plan=C["opts"][0][1], setup="", care="", nfc="", today=cop(start_today),
                                   month=C["monthly_txt"].format(m=cop(start_month))))
 html(f"""
 <section class="sec bg2" id="cotizador"><div class="wrap">
@@ -274,13 +296,14 @@ html(f"""
 <div class="q">{C['q']}</div>
 <div class="opts">{opts}</div>
 <label class="tg"><input type="checkbox" class="c-setup"><span class="sw"></span><span class="tl">{C['setup']}</span><span class="tp">+ {cop(PRICES['setup'])}</span></label>
+<label class="tg"><input type="checkbox" class="c-nfc"><span class="sw"></span><span class="tl">{C['nfc']}</span><span class="tp">+ {cop(PRICES['nfc2'])}</span></label>
 <label class="tg locked"><input type="checkbox" class="c-care" checked disabled><span class="sw"></span><span class="tl">{C['care']}</span><span class="tp">+ {care_m}{C['mo']}</span></label>
 <div class="req">{C['care_req']}</div>
 </div>
 <div class="c-right">
 <div class="res"><small>{C['today']}</small><b class="r-today">{cop(start_today)}<span class="code">COP</span></b></div>
 <div class="res"><small>{C['month']}</small><b class="r-month">{cop(start_month)}<span class="code">COP</span></b></div>
-<div class="res soft"><small>{C['year']}</small><b class="r-year">{cop(start_today + 12 * start_month)}<span class="code">COP</span></b></div>
+<div class="res soft"><small>{C['year']}</small><b class="r-year">{cop(start_today + 11 * start_month)}<span class="code">COP</span></b></div>
 <a class="btn btn-wa c-cta" href="{start_wa}" target="_blank" rel="noopener">{SOCIAL_SVG['whatsapp']}<span>{C['cta']}</span></a>
 </div>
 </div>
@@ -291,7 +314,8 @@ html(f"""
 # ---------------------------------------------------------------- preguntas frecuentes
 faq = ""
 for q, a in T["faq"]:
-    a = a.format(sub=cop(PRICES["subscription"]), care=care_m, lic=cop(PRICES["license"]))
+    a = a.format(sub=cop(PRICES["subscription"]), care=care_m, lic=cop(PRICES["license"]), basic=cop(PRICES["basic"]),
+                 nfc=cop(PRICES["nfc"]), nfc2=cop(PRICES["nfc2"]))
     faq += f'<details class="qa" data-reveal><summary>{q}<span class="pm"></span></summary><div class="ans"><p>{a}</p></div></details>'
 html(f"""
 <section class="sec" id="faq"><div class="wrap narrow">

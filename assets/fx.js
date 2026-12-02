@@ -60,7 +60,7 @@
     if (box.dataset.ready) return; box.dataset.ready = '1';
     var C; try { C = JSON.parse(box.dataset.calc); } catch (e) { return; }
     var P = C.prices, t = C.t, loc = t.locale || 'es-CO';
-    var state = {k: 'subscription', setup: false, care: true};
+    var state = {k: 'subscription', setup: false, care: true, nfc: false};
     var shown = {today: null, month: null, year: null};
     function q(s){ return box.querySelector(s); }
     function fmt(n){ return '$' + Math.round(n).toLocaleString(loc); }
@@ -85,8 +85,10 @@
       care.closest('.tg').classList.toggle('locked', forced);
       q('.req').textContent = forced ? t.care_req : '';
       setup.checked = state.setup;
-      var today = P[state.k] + (state.setup ? P.setup : 0), month = state.care ? P.care : 0, year = today + month * 12;
-      var from = state.k === 'flow' ? '<span class="from">' + t.from + '</span>' : '';
+      /* El primer mes de SAVA Care se cobra con la venta: va en el pago al empezar. */
+      var month = state.care ? P.care : 0, today = P[state.k] + (state.setup ? P.setup : 0) + (state.nfc ? P.nfc2 : 0) + month, year = today + month * 11;
+      var nfcBox = q('.c-nfc'); if (nfcBox) nfcBox.checked = state.nfc;
+      var from = '';
       paint(q('.r-today'), 'today', today, from);
       paint(q('.r-month'), 'month', month, '');
       paint(q('.r-year'), 'year', year, from);
@@ -94,7 +96,8 @@
       var msg = t.wa.replace('{plan}', name)
         .replace('{setup}', state.setup ? t.with_setup : '')
         .replace('{care}', (state.care && state.k === 'license') ? t.with_care : '')
-        .replace('{today}', (state.k === 'flow' ? t.from + ' ' : '') + fmt(today))
+        .replace('{nfc}', state.nfc ? t.with_nfc : '')
+        .replace('{today}', fmt(today))
         .replace('{month}', month ? t.monthly_txt.replace('{m}', fmt(month)) : '');
       q('.c-cta').href = 'https://wa.me/' + C.wa + '?text=' + encodeURIComponent(msg);
     }
@@ -102,6 +105,7 @@
       b.addEventListener('click', function(){ state.k = b.dataset.k; if (state.k === 'license') state.care = false; render(); });
     });
     q('.c-setup').addEventListener('change', function(e){ state.setup = e.target.checked; render(); });
+    if (q('.c-nfc')) q('.c-nfc').addEventListener('change', function(e){ state.nfc = e.target.checked; render(); });
     q('.c-care').addEventListener('change', function(e){ if (state.k === 'license') state.care = e.target.checked; render(); });
     render();
   }
