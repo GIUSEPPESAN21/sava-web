@@ -63,6 +63,7 @@ def wa_link(text: str) -> str:
 
 
 WA_DEFAULT = wa_link(T["wa_default"])
+MAIL_LINK = f'mailto:{EMAIL}?subject={quote(T["mail_subject"])}&body={quote(T["mail_body"])}'
 care_m = cop(PRICES["care"])
 
 SOCIAL_SVG = {
@@ -147,7 +148,7 @@ html(f"""
 half = cop(PRICES["subscription"] // 2)
 stock_price_txt = f'{cop(PRICES["subscription"])} + {care_m}{T["per_month"]}'
 stock_items = "".join(f"<li>{x}</li>" for x in T["stock_items"])
-nfc_wa = wa_link(T["nfc_wa"])
+nfc_wa = wa_link(T["nfc_wa"].format(nfc2=cop(PRICES["nfc2"])))
 alt_price = {"basic": PRICES["basic"], "license": PRICES["license"], "setup": PRICES["setup"]}
 alts = ""
 for k, name, desc in T["alt"]:
@@ -247,7 +248,7 @@ html(f"""
 <div><img src="{b64('logo_blanco.png')}" alt="SAVA Software"><p>{T['footer_tag']}</p></div>
 <div class="flinks">{foot_links}</div>
 <div><b class="follow">{T['follow']}</b>{social_row()}
-<a class="plain" href="{WA_DEFAULT}" target="_blank">WhatsApp {PHONE_DISPLAY}</a><a class="plain" href="mailto:{EMAIL}">{EMAIL}</a></div>
+<a class="plain" href="{WA_DEFAULT}" target="_blank">WhatsApp {PHONE_DISPLAY}</a><a class="plain" href="{MAIL_LINK}">{EMAIL}</a></div>
 </div>
 <details><summary>{T['privacy_title']}</summary><p>{T['privacy']}</p></details>
 <div class="copy">{T['footer_rights']}</div>
