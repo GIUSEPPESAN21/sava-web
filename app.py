@@ -232,8 +232,8 @@ html(f"""
 <div class="keys cta-keys">{cta_chips}</div>
 <p class="cta-lead">{T['cta_lead']}</p>
 <div class="cta-btns">
-<a class="big-btn wa" href="{WA_DEFAULT}" target="_blank" rel="noopener"><span class="bi">{SOCIAL_SVG['whatsapp']}</span><span class="bt"><b>{T['cta_wa']}</b><small>{T['cta_wa_sub']}</small></span><span class="ba">{ICONS['arrow']}</span></a>
-<a class="big-btn ig" href="{INSTAGRAM_DM}" target="_blank" rel="noopener"><span class="bi">{SOCIAL_SVG['instagram']}</span><span class="bt"><b>{T['cta_ig']}</b><small>{T['cta_ig_sub']}</small></span><span class="ba">{ICONS['arrow']}</span></a>
+<a class="big-btn wa primary" href="{WA_DEFAULT}" target="_blank" rel="noopener"><span class="bi">{SOCIAL_SVG['whatsapp']}</span><span class="bt"><b>{T['cta_wa']}</b><small>{T['cta_wa_sub']}</small></span><span class="ba">{ICONS['arrow']}</span><span class="wa-tag">{T['cta_wa_tag']}</span></a>
+<a class="big-btn ig second" href="{INSTAGRAM_DM}" target="_blank" rel="noopener"><span class="bi">{SOCIAL_SVG['instagram']}</span><span class="bt"><b>{T['cta_ig']}</b><small>{T['cta_ig_sub']}</small></span><span class="ba">{ICONS['arrow']}</span></a>
 </div>
 <div class="cta-foot">WhatsApp {PHONE_DISPLAY} · Instagram @{content.INSTAGRAM_USER}</div>
 </div>
