@@ -11,17 +11,24 @@ header img{height:38px}
 main{width:100%;max-width:440px;padding:0 18px 28px;margin-top:-34px}
 .card{background:#fff;border-radius:18px;padding:24px 20px;box-shadow:0 10px 30px rgba(15,23,42,.10);text-align:center}
 h1{font-size:22px;line-height:1.2;margin-bottom:6px}
-.sub{color:#475569;font-size:15px;margin-bottom:20px}
+.sub{color:#475569;font-size:15px;margin-bottom:18px}
 .lbl{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#64748B;margin-bottom:6px}
-.key{font-size:30px;font-weight:800;letter-spacing:.02em;color:#1D4ED8;background:#EFF4FF;border:2px dashed #7FA8FF;border-radius:14px;padding:16px 10px;user-select:all;word-break:break-all}
-.owner{font-size:14px;color:#475569;margin:10px 0 18px}
-button{width:100%;font:inherit;font-size:18px;font-weight:700;color:#fff;background:#2563EB;border:0;border-radius:14px;padding:16px;cursor:pointer}
-button:active{background:#1D4ED8}
-button.ok{background:#16A34A}
-.steps{margin-top:22px;text-align:left}
-.steps h2{font-size:15px;margin-bottom:10px;text-align:center}
-.step{display:flex;gap:12px;align-items:flex-start;margin-bottom:12px;font-size:15px;line-height:1.35}
-.n{flex:0 0 28px;height:28px;border-radius:50%;background:#2563EB;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:14px}
+.key{font-size:32px;font-weight:800;letter-spacing:.04em;color:#1D4ED8;background:#EFF4FF;border:2px dashed #7FA8FF;border-radius:14px;padding:14px 10px;user-select:all;word-break:break-all}
+.owner{font-size:14px;color:#475569;margin:10px 0 16px}
+button,a.bk{font:inherit;cursor:pointer;border:0;text-decoration:none}
+#b{width:100%;font-size:17px;font-weight:700;color:#2563EB;background:#EFF4FF;border-radius:14px;padding:14px}
+#b.ok{background:#DCFCE7;color:#15803D}
+h2{font-size:16px;margin:22px 0 4px}
+.hint{font-size:13px;color:#64748B;margin-bottom:12px}
+.banks{display:grid;gap:10px}
+a.bk{display:block;width:100%;font-size:18px;font-weight:700;color:#fff;background:#2563EB;border-radius:14px;padding:16px}
+a.bk:active{background:#1D4ED8}
+a.bk.alt{background:#fff;color:#2563EB;border:2px solid #BFD3FF}
+.msg{min-height:22px;margin-top:12px;font-size:14px;font-weight:600;color:#15803D}
+.steps{margin-top:14px;text-align:left;background:#F8FAFC;border-radius:12px;padding:14px}
+.step{display:flex;gap:10px;align-items:flex-start;margin-bottom:8px;font-size:14px;line-height:1.35}
+.step:last-child{margin-bottom:0}
+.n{flex:0 0 24px;height:24px;border-radius:50%;background:#2563EB;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:13px}
 .safe{margin-top:16px;font-size:13px;color:#475569;background:#F1F5F9;border-radius:12px;padding:12px;text-align:left}
 footer{font-size:12px;color:#64748B;padding:6px 18px 24px;text-align:center}
 footer a{color:#2563EB;text-decoration:none;white-space:nowrap}
@@ -30,24 +37,60 @@ footer a{color:#2563EB;text-decoration:none;white-space:nowrap}
 <main><div class="card">
 <h1>Paga con Bre-B</h1>
 <p class="sub">Desde cualquier banco o billetera, en segundos.</p>
-<div class="lbl">Llave Bre-B</div>
-<div class="key" id="k">@UXK614</div>
-<p class="owner">Titular: Joseph Sánchez · SAVA Software</p>
+<div class="lbl">Llave Bre-B · Nequi Negocios</div>
+<div class="key" id="k">0093777379</div>
+<p class="owner">Sava · Joseph Sánchez</p>
 <button id="b" type="button">Copiar llave</button>
-<div class="steps"><h2>Cómo pagar</h2>
-<div class="step"><span class="n">1</span><span>Toca <b>Copiar llave</b>.</span></div>
-<div class="step"><span class="n">2</span><span>Abre la app de tu banco o billetera y entra a <b>Bre-B</b> → pagar o transferir <b>con llave</b>.</span></div>
-<div class="step"><span class="n">3</span><span>Pega la llave, escribe el valor y <b>revisa el nombre del titular</b> antes de confirmar.</span></div></div>
+
+<h2>¿Con qué app pagas?</h2>
+<p class="hint">Copiamos la llave y abrimos tu app.</p>
+<div class="banks">
+<a class="bk" id="nequi" href="https://apps.apple.com/co/app/nequi-colombia/id1075378688" data-pkg="com.nequi.MobileApp" data-ios="https://apps.apple.com/co/app/nequi-colombia/id1075378688" data-web="https://www.nequi.com.co">Nequi</a>
+<a class="bk" id="bancolombia" href="https://apps.apple.com/co/app/id6526460670" data-pkg="co.com.bancolombia.personas.superapp" data-ios="https://apps.apple.com/co/app/id6526460670" data-web="https://www.bancolombia.com/personas/mi-bancolombia">Mi Bancolombia</a>
+<a class="bk" id="bbva" href="https://www.bbva.com.co/personas/servicios-digitales/bre-b.html" data-pkg="co.com.bbva.mb" data-ios="https://www.bbva.com.co/personas/servicios-digitales/bre-b.html" data-web="https://www.bbva.com.co/personas/servicios-digitales/bre-b.html">BBVA</a>
+<a class="bk alt" id="otro" href="#" data-none="1">Otro banco o billetera</a>
+</div>
+<p class="msg" id="m" aria-live="polite"></p>
+
+<div class="steps">
+<div class="step"><span class="n">1</span><span>En tu app entra a <b>Bre-B</b> → pagar o transferir <b>con llave</b>.</span></div>
+<div class="step"><span class="n">2</span><span><b>Pega</b> la llave y escribe el valor.</span></div>
+<div class="step"><span class="n">3</span><span><b>Revisa el nombre del titular</b> y confirma.</span></div>
+</div>
 <p class="safe">Por tu seguridad: confirma que el nombre que muestra tu banco coincide con el titular. SAVA nunca te pedirá claves ni códigos.</p>
 </div></main>
 <footer>SAVA Software · Buga, Tuluá y Cali · <a href="https://wa.me/573222074527">WhatsApp +57 322 207 4527</a></footer>
 <script>
 (function(){
-var b=document.getElementById('b'),k=document.getElementById('k').textContent.trim();
-function done(){b.textContent='Llave copiada ✓';b.className='ok';setTimeout(function(){b.textContent='Copiar llave';b.className='';},2500)}
-function fallback(){var t=document.createElement('textarea');t.value=k;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.focus();t.select();try{document.execCommand('copy');done()}catch(e){b.textContent='Mantén presionada la llave para copiarla'}document.body.removeChild(t)}
-b.addEventListener('click',function(){
- if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(k).then(done,fallback)}else{fallback()}
+var KEY=document.getElementById('k').textContent.trim();
+var b=document.getElementById('b'),m=document.getElementById('m');
+var ua=navigator.userAgent||'',android=/Android/i.test(ua),ios=/iPhone|iPad|iPod/i.test(ua);
+function copy(){
+ return new Promise(function(res){
+  function fb(){var t=document.createElement('textarea');t.value=KEY;t.style.cssText='position:fixed;opacity:0';document.body.appendChild(t);t.focus();t.select();var ok=false;try{ok=document.execCommand('copy')}catch(e){}document.body.removeChild(t);res(ok)}
+  if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(KEY).then(function(){res(true)},fb)}else{fb()}
+ });
+}
+function flash(){b.textContent='Llave copiada ✓';b.className='ok';setTimeout(function(){b.textContent='Copiar llave';b.className=''},2500)}
+b.addEventListener('click',function(){copy().then(function(ok){if(ok)flash();else m.textContent='Mantén presionada la llave para copiarla'})});
+function dest(a){
+ if(android&&a.dataset.pkg){
+  var play='https://play.google.com/store/apps/details?id='+a.dataset.pkg;
+  return 'intent://#Intent;package='+a.dataset.pkg+';S.browser_fallback_url='+encodeURIComponent(play)+';end';
+ }
+ if(ios)return a.dataset.ios||a.dataset.web;
+ return a.dataset.web||'';
+}
+Array.prototype.forEach.call(document.querySelectorAll('a.bk'),function(a){
+ a.addEventListener('click',function(e){
+  e.preventDefault();
+  var url=a.dataset.none?'':dest(a);
+  copy().then(function(ok){
+   flash();
+   m.textContent=ok?'Llave copiada. Pégala en Bre-B → con llave.':'Copia la llave de arriba y pégala en Bre-B.';
+   if(url){setTimeout(function(){window.location.href=url},700)}
+  });
+ });
 });
 })();
 </script></body></html>
