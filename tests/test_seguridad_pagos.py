@@ -1,0 +1,69 @@
+"""Seguridad de TODAS las páginas de pago de clientes (static/pagar-*.html excepto la de SAVA)."""
+import re
+import sys
+from pathlib import Path
+
+import pytest
+
+RAIZ = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(RAIZ / "tools"))
+from actualizar_csp import csp_para  # noqa: E402
+
+PAGINAS = sorted(p for p in (RAIZ / "static").glob("pagar-*.html"))
+DOMINIOS = {"wa.me", "www.instagram.com", "www.facebook.com", "www.google.com",
+            "apps.apple.com", "play.google.com"}
+
+
+@pytest.fixture(params=PAGINAS, ids=lambda p: p.name)
+def html(request):
+    return request.param.read_text(encoding="utf-8")
+
+
+def test_hay_paginas_de_clientes():
+    assert len(PAGINAS) >= 2
+
+
+def test_csp_al_dia_con_el_codigo(html):
+    m = re.search(r'http-equiv="Content-Security-Policy" content="([^"]+)"', html)
+    assert m, "falta la CSP"
+    assert m.group(1) == csp_para(html), "corre: python tools/actualizar_csp.py <pagina>"
+
+
+def test_anti_encuadre_y_sin_referer(html):
+    assert "window.top!==window.self" in html
+    assert "html:not(.ok-top) body{display:none}" in html
+    assert '<meta name="referrer" content="no-referrer">' in html
+    assert 'name="robots" content="noindex' in html
+
+
+def test_enlaces_externos_aislados_y_conocidos(html):
+    for tag in re.findall(r'<a [^>]*target="_blank"[^>]*>', html):
+        assert 'rel="noopener noreferrer"' in tag, tag
+    assert set(re.findall(r"https://([a-z0-9.-]+)", html)) <= DOMINIOS
+
+
+def test_sin_codigo_peligroso(html):
+    for x in ("innerHTML", "outerHTML", "insertAdjacentHTML", "document.write", "eval(",
+              "new Function", "location.search", "location.hash", "postMessage"):
+        assert x not in html, x
+    assert not re.search(r"<script[^>]+src=", html)
+    assert not re.search(r"<link[^>]+stylesheet", html)
+
+
+def test_datos_de_pago_en_un_solo_lugar(html):
+    for campo in ("data-llave", "data-entidad", "data-titular", "data-whatsapp"):
+        assert len(re.findall(campo + r'="', html)) == 1, campo
+    assert "revisa que el pago salga a nombre de" in html
+
+
+def test_imagenes_locales_existen(html):
+    for src in re.findall(r'<img[^>]+src="([^"]+)"', html):
+        assert (RAIZ / "static" / src).exists(), src
+
+
+def test_un_hash_por_cada_script_real(html):
+    """Cuenta las etiquetas de script reales (fuera de comentarios) contra los hashes de la CSP."""
+    sin_comentarios = re.sub(r"<!--.*?-->", "", html, flags=re.S)
+    reales = len(re.findall(r"<script\b", sin_comentarios))
+    hashes = len(re.findall(r"'sha256-", html))
+    assert reales == hashes == 2
