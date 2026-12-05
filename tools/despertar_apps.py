@@ -56,7 +56,7 @@ def despertar(page, url):
     page.wait_for_timeout(8_000)
     b = boton_despertar(page)
     if b:
-        print(f"  dormida -> toco el botón de despertar")
+        print("  dormida -> toco el botón de despertar")
         b.click()
     fin = time.time() + ESPERA_MAX
     while time.time() < fin:
