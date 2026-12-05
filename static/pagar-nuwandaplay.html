@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="format-detection" content="telephone=no">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xJJS2tmHH1x+JKNDD/DMhEH01szV2hEpKd8ISJ0kK+M=' 'sha256-bCPQAbElUY78WSFlWLhmSiOZ9mWX4Ea3x1yNWrvjd5o='; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'; manifest-src 'none'; worker-src 'none'">
+<script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){}}else{document.documentElement.classList.add('ok-top')}</script>
+<meta name="theme-color" content="#14062B">
+<title>Paga con Bre-B · NuwandaPlay</title>
+<meta name="description" content="Paga a NuwandaPlay (Guadalajara de Buga) con Bre-B desde la app de tu banco. Figuras, videojuegos y cartas.">
+<!--
+  =====================================================================
+  DATOS DE PAGO DE NUWANDAPLAY  —  llenar aquí y en ningún otro lado
+  =====================================================================
+  data-llave     : la llave Bre-B tal cual
+  data-entidad   : banco o billetera donde está la llave
+  data-titular   : nombre del titular tal como sale en el banco
+  data-whatsapp  : número para comprobantes, solo dígitos con 57
+  Si cambias el código JavaScript, corre: python tools/actualizar_csp.py esta página.
+  =====================================================================
+-->
+<style>
+html:not(.ok-top) body{display:none}
+:root{--bg:#0E0420;--bg2:#1B0838;--card:rgba(28,10,58,.82);--line:rgba(155,92,255,.35);--pur:#7B2FF7;--pur2:#B583FF;--neon:#5CFF3A;--neon2:#B8FF6A;--red:#FF4D5E;--txt:#F4EEFF;--mut:#C5B6E6;--ok:#5CFF3A}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+body{overflow-x:hidden}
+.sky{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse at 50% -10%,#4B16A8 0%,transparent 55%),radial-gradient(ellipse at 100% 100%,rgba(92,255,58,.14) 0%,transparent 45%),linear-gradient(180deg,var(--bg2),var(--bg))}
+.floor{position:fixed;left:-50%;right:-50%;bottom:0;height:42vh;z-index:0;pointer-events:none;background-image:linear-gradient(rgba(92,255,58,.35) 1px,transparent 1px),linear-gradient(90deg,rgba(92,255,58,.35) 1px,transparent 1px);background-size:48px 48px;transform:perspective(320px) rotateX(62deg);transform-origin:50% 100%;-webkit-mask-image:linear-gradient(180deg,transparent,#000 70%);mask-image:linear-gradient(180deg,transparent,#000 70%);animation:run 2.4s linear infinite}
+.scan{position:fixed;inset:0;z-index:2;pointer-events:none;background:repeating-linear-gradient(180deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px)}
+@keyframes run{to{background-position:0 48px}}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes bob{50%{transform:translateY(-6px)}}
+@keyframes glow{50%{box-shadow:0 0 0 4px rgba(92,255,58,.25),0 0 46px rgba(123,47,247,.9)}}
+@keyframes blink{50%{opacity:.35}}
+@keyframes pop{0%{transform:scale(.9)}60%{transform:scale(1.05)}100%{transform:scale(1)}}
+main{position:relative;z-index:1;max-width:480px;margin:0 auto;padding:22px 16px calc(28px + env(safe-area-inset-bottom))}
+.hero{text-align:center;animation:rise .6s ease both}
+.avatar{display:block;width:150px;height:150px;margin:4px auto 0;border-radius:50%;box-shadow:0 0 0 4px rgba(92,255,58,.18),0 0 34px rgba(123,47,247,.7);animation:bob 3.2s ease-in-out infinite,glow 3.2s ease-in-out infinite}
+.brand{margin:14px 0 0;font-size:34px;font-weight:900;letter-spacing:.06em;line-height:1;text-transform:uppercase;color:#fff;text-shadow:0 0 12px rgba(181,131,255,.9),0 3px 0 #4B16A8}
+.brand span{color:var(--neon);text-shadow:0 0 12px rgba(92,255,58,.8),0 3px 0 #1E6E12}
+.press{margin:8px 0 0;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:12px;font-weight:700;letter-spacing:.3em;color:var(--neon);animation:blink 1.4s steps(2) infinite}
+.chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:16px}
+.chip{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px;border-radius:14px;font-size:11px;font-weight:800;color:var(--txt);background:rgba(123,47,247,.16);border:1px solid var(--line)}
+.chip svg{width:26px;height:26px;color:var(--neon)}
+.addr{display:inline-flex;align-items:center;gap:6px;margin-top:12px;padding:6px 14px;border-radius:99px;font-size:12px;font-weight:700;color:var(--neon2);border:1px solid rgba(92,255,58,.35);background:rgba(92,255,58,.08)}
+.addr svg{width:14px;height:14px}
+.pay-title{margin:24px 0 0;text-align:center;font-size:24px;font-weight:900;line-height:1.2}
+.pay-title b{color:var(--neon);text-shadow:0 0 14px rgba(92,255,58,.7)}
+.pay-sub{margin:4px 0 0;text-align:center;font-size:14px;color:var(--mut)}
+.card{position:relative;margin-top:14px;padding:20px 16px;border-radius:22px;background:var(--card);border:1.5px solid var(--line);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 16px 40px rgba(0,0,0,.45);animation:rise .6s ease both}
+.c1{animation-delay:.08s}.c2{animation-delay:.16s}.c3{animation-delay:.24s}.c4{animation-delay:.32s}
+.step{display:flex;align-items:center;gap:10px}
+.num{flex:none;min-width:34px;height:34px;padding:0 6px;border-radius:10px;display:grid;place-items:center;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-weight:900;font-size:13px;color:#0E0420;background:var(--neon);box-shadow:0 0 14px rgba(92,255,58,.6)}
+.step h2{margin:0;font-size:17px;font-weight:900}
+.key{margin:14px 0 4px;padding:14px 10px;border-radius:16px;text-align:center;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:clamp(24px,7.6vw,32px);font-weight:800;letter-spacing:.04em;word-break:break-all;color:var(--neon2);text-shadow:0 0 14px rgba(92,255,58,.55);background:#0A0218;border:2px dashed rgba(92,255,58,.45);user-select:all;-webkit-user-select:all}
+.key.empty{color:var(--mut);font-size:17px;letter-spacing:.16em;text-shadow:none;user-select:none}
+.meta{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.meta div{padding:10px 12px;border-radius:14px;background:rgba(10,2,24,.6);border:1px solid var(--line)}
+.meta span{display:block;font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--mut)}
+.meta strong{display:block;margin-top:3px;font-size:15px;word-break:break-word}
+.meta strong.empty{color:var(--mut);font-weight:500;font-style:italic}
+button.cp{margin-top:14px;width:100%;min-height:58px;border:0;border-radius:16px;font-size:17px;font-weight:900;letter-spacing:.04em;color:#fff;cursor:pointer;background:linear-gradient(180deg,#9A55FF,var(--pur));box-shadow:0 5px 0 #3E0F8E,0 12px 26px rgba(123,47,247,.45)}
+button.cp:active{transform:translateY(4px);box-shadow:0 1px 0 #3E0F8E,0 6px 14px rgba(123,47,247,.4)}
+button.cp.ok{color:#0E0420;background:linear-gradient(180deg,var(--neon2),var(--neon));box-shadow:0 5px 0 #237A12,0 12px 26px rgba(92,255,58,.35);animation:pop .35s ease}
+button.cp:disabled{background:#2A1C44;color:var(--mut);box-shadow:none;cursor:not-allowed}
+.msg{min-height:20px;margin:10px 0 0;text-align:center;font-size:13px;font-weight:700;color:var(--neon2)}
+.banks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.bk{display:flex;align-items:center;justify-content:center;min-height:54px;padding:8px;border-radius:14px;text-align:center;text-decoration:none;font-size:14px;font-weight:800;color:var(--txt);background:rgba(10,2,24,.6);border:1.5px solid var(--line);transition:border-color .2s,transform .2s,box-shadow .2s}
+.bk:hover,.bk:focus-visible{border-color:var(--neon);transform:translateY(-2px);box-shadow:0 0 18px rgba(92,255,58,.35);outline:none}
+.bk.main{grid-column:1 / -1;color:#fff;background:#DA0081;border-color:#DA0081;box-shadow:0 8px 20px rgba(218,0,129,.35)}
+.hint{margin:10px 0 0;font-size:13px;line-height:1.5;color:var(--mut)}
+.hint b{color:var(--txt)}
+.warn{margin:12px 0 0;padding:10px 12px;border-radius:12px;font-size:13px;line-height:1.45;color:var(--txt);background:rgba(255,77,94,.1);border:1px solid rgba(255,77,94,.45)}
+a.btn{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:12px;min-height:56px;border-radius:16px;text-decoration:none;font-weight:900;font-size:16px}
+a.btn svg{width:22px;height:22px}
+a.wa{color:#0E0420;background:#25D366;box-shadow:0 5px 0 #138A42,0 12px 24px rgba(37,211,102,.25)}
+a.wa[aria-disabled="true"]{opacity:.45;pointer-events:none}
+a.ghost{color:var(--txt);border:1.5px solid var(--line);background:rgba(123,47,247,.14)}
+.links{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ship{display:flex;align-items:center;gap:12px;margin-top:12px;padding:12px 14px;border-radius:16px;background:linear-gradient(120deg,rgba(92,255,58,.16),rgba(123,47,247,.12));border:1px solid rgba(92,255,58,.35);font-size:14px;font-weight:700}
+.ship svg{flex:none;width:28px;height:28px;color:var(--neon)}
+.foot{margin-top:24px;text-align:center;font-size:11px;font-weight:700;letter-spacing:.14em;color:var(--mut)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="sky" aria-hidden="true"></div><div class="floor" aria-hidden="true"></div><div class="scan" aria-hidden="true"></div>
+
+<main id="pago"
+  data-llave="@3164435229"
+  data-entidad="Nequi"
+  data-titular="Ricardo Rojas"
+  data-whatsapp="573157040290">
+
+<header class="hero">
+  <img class="avatar" src="nuwandaplay-logo.png" alt="Logo de NuwandaPlay" width="340" height="340">
+  <h1 class="brand">Nuwanda<span>Play</span></h1>
+  <p class="press">▶ PRESS START TO PAY</p>
+  <div class="chips" aria-label="Lo que vendemos">
+    <div class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="2.5"/><path d="M8 21v-5l-2-1 1-6h10l1 6-2 1v5"/><line x1="12" y1="9" x2="12" y2="21"/></svg>Figuras</div>
+    <div class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9h10a4 4 0 0 1 4 4v1a3 3 0 0 1-5.4 1.8L14.5 14h-5l-1.1 1.8A3 3 0 0 1 3 14v-1a4 4 0 0 1 4-4z"/><line x1="7" y1="11" x2="7" y2="13"/><line x1="6" y1="12" x2="8" y2="12"/><circle cx="16.5" cy="11.5" r=".8" fill="currentColor"/><circle cx="18" cy="13" r=".8" fill="currentColor"/></svg>Videojuegos</div>
+    <div class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="11" height="16" rx="2"/><path d="M9 3h9a2 2 0 0 1 2 2v13"/><path d="M9.5 11l1.5 2.5 1.5-2.5"/></svg>Cartas TCG</div>
+    <div class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h11v9H3z"/><path d="M14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg>Envíos</div>
+  </div>
+  <span class="addr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Cra 1 # 6-11 · Guadalajara de Buga</span>
+</header>
+
+<h2 class="pay-title">Paga fácil con <b>Bre-B</b></h2>
+<p class="pay-sub">Desde la app de tu banco, en segundos y sin costo.</p>
+
+<section class="card c1" aria-labelledby="s1">
+  <div class="step"><span class="num">P1</span><h2 id="s1">Copia nuestra llave</h2></div>
+  <div class="key" id="key"></div>
+  <div class="meta">
+    <div><span>Entidad</span><strong id="ent"></strong></div>
+    <div><span>A nombre de</span><strong id="tit"></strong></div>
+  </div>
+  <button type="button" class="cp" id="cp">Copiar llave</button>
+  <p class="msg" id="msg" role="status" aria-live="polite"></p>
+</section>
+
+<section class="card c2" aria-labelledby="s2">
+  <div class="step"><span class="num">P2</span><h2 id="s2">Abre tu banco</h2></div>
+  <p class="hint">Toca tu banco: copiamos la llave y te llevamos a la app.</p>
+  <div class="banks">
+    <a class="bk main" href="#" data-pkg="com.nequi.MobileApp" data-ios="https://apps.apple.com/co/app/nequi-colombia/id1075378688">Nequi</a>
+    <a class="bk" href="#" data-pkg="co.com.bancolombia.personas.superapp" data-ios="https://apps.apple.com/co/app/id6526460670">Bancolombia</a>
+    <a class="bk" href="#" data-pkg="com.davivienda.daviplataapp" data-ios="https://apps.apple.com/co/app/id1100731780">DaviPlata</a>
+    <a class="bk" href="#" data-pkg="com.davivienda.daviviendaapp" data-ios="https://apps.apple.com/co/app/id1578380253">Davivienda</a>
+    <a class="bk" href="#" data-pkg="com.nu.production" data-ios="https://apps.apple.com/co/app/id814456780">Nu</a>
+    <a class="bk" href="#" data-pkg="co.com.bbva.mb" data-ios="https://apps.apple.com/co/app/id823508982">BBVA</a>
+    <a class="bk" href="#" data-none="1">Otro banco</a>
+  </div>
+  <p class="hint">En la app entra a <b>Bre-B</b> → <b>enviar con llave</b>, pega la llave y escribe el valor.</p>
+  <p class="warn">Antes de confirmar, revisa que el pago salga a nombre de <b id="tit2"></b>.</p>
+</section>
+
+<section class="card c3" aria-labelledby="s3">
+  <div class="step"><span class="num">P3</span><h2 id="s3">Envíanos el comprobante</h2></div>
+  <a class="btn wa" id="wa" href="#" target="_blank" rel="noopener noreferrer">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1.7-5A8.5 8.5 0 1 1 8 19.3L3 21z"/><path d="M9 10c0 3 2 5 5 5l1.3-1.3-2-1-1 .8c-1-.4-1.8-1.2-2.2-2.2l.8-1-1-2L9 10z"/></svg>
+    <span id="wa-t">Enviar por WhatsApp</span>
+  </a>
+  <p class="hint" style="text-align:center">¡Nivel completado! Te confirmamos tu pago por el mismo chat.</p>
+</section>
+
+<section class="card c4" aria-labelledby="s4">
+  <div class="step"><span class="num">★</span><h2 id="s4">Visita la tienda</h2></div>
+  <p class="hint" style="margin-top:8px">Venta de figuras y videojuegos.<br><b>Cra 1 # 6-11, Guadalajara de Buga</b></p>
+  <div class="ship"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h11v9H3z"/><path d="M14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg>Envíos a toda Colombia</div>
+  <div class="links">
+    <a class="btn ghost" href="https://www.google.com/maps/search/?api=1&amp;query=Carrera%201%20%236-11%2C%20Guadalajara%20de%20Buga%2C%20Valle%20del%20Cauca" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Cómo llegar</a>
+    <a class="btn ghost" id="wa2" href="#" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1.7-5A8.5 8.5 0 1 1 8 19.3L3 21z"/></svg>315 704 0290</a>
+    <a class="btn ghost" style="grid-column:1 / -1" href="https://www.instagram.com/nuwandaplay" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>Instagram</a>
+  </div>
+</section>
+
+<footer class="foot">@NUWANDAPLAY · PÁGINA DE PAGOS POR SAVA SOFTWARE</footer>
+</main>
+
+<script>
+(function(){
+var root=document.getElementById('pago');
+var D={llave:(root.dataset.llave||'').trim(),entidad:(root.dataset.entidad||'').trim(),titular:(root.dataset.titular||'').trim(),wa:(root.dataset.whatsapp||'').replace(/\D/g,'')};
+var b=document.getElementById('cp'),m=document.getElementById('msg');
+function fill(id,v){var e=document.getElementById(id);e.textContent=v||'Pendiente';if(!v)e.classList.add('empty')}
+var shown=/^3\d{9}$/.test(D.llave)?D.llave.replace(/^(\d{3})(\d{3})(\d{4})$/,'$1 $2 $3'):D.llave;
+fill('key',shown);fill('ent',D.entidad);fill('tit',D.titular);
+document.getElementById('tit2').textContent=D.titular||'NuwandaPlay';
+if(!D.llave){b.disabled=true;b.textContent='Llave pendiente'}
+var wa=document.getElementById('wa');
+if(D.wa){wa.href='https://wa.me/'+D.wa+'?text='+encodeURIComponent('Hola NuwandaPlay, ya hice el pago por Bre-B. Te envío el comprobante:')}
+else{wa.setAttribute('aria-disabled','true');wa.removeAttribute('href');document.getElementById('wa-t').textContent='WhatsApp pendiente'}
+document.getElementById('wa2').href='https://wa.me/573157040290?text='+encodeURIComponent('Hola NuwandaPlay, quiero más información.');
+
+var ua=navigator.userAgent||'',android=/Android/i.test(ua),ios=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),pc=!android&&!ios;
+function copy(){
+ var v=D.llave;
+ return new Promise(function(res){
+  if(!v){res(false);return}
+  function fb(){var t=document.createElement('textarea');t.value=v;t.style.cssText='position:fixed;opacity:0';document.body.appendChild(t);t.focus();t.select();var ok=false;try{ok=document.execCommand('copy')}catch(e){}document.body.removeChild(t);res(ok)}
+  if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(v).then(function(){res(true)},fb)}else{fb()}
+ });
+}
+function flash(){b.textContent='¡Llave copiada! ✓';b.className='cp ok';setTimeout(function(){b.textContent='Copiar llave';b.className='cp'},2500)}
+b.addEventListener('click',function(){copy().then(function(ok){if(ok){flash();m.textContent='Ahora abre tu banco 👇'}else{m.textContent='Mantén presionada la llave para copiarla'}})});
+function dest(a){
+ if(a.dataset.none)return '';
+ if(android&&a.dataset.pkg){var play='https://play.google.com/store/apps/details?id='+a.dataset.pkg;return 'intent://#Intent;package='+a.dataset.pkg+';S.browser_fallback_url='+encodeURIComponent(play)+';end'}
+ if(ios)return a.dataset.ios||'';
+ return '';
+}
+Array.prototype.forEach.call(document.querySelectorAll('a.bk'),function(a){
+ a.addEventListener('click',function(e){
+  e.preventDefault();
+  if(!D.llave){m.textContent='La llave de pago aún no está configurada.';return}
+  var url=dest(a);
+  copy().then(function(ok){
+   flash();
+   m.textContent=ok?(pc?'Llave copiada. Ábrela en la app de tu banco en el celular.':(url?'Llave copiada. Pégala en Bre-B → enviar con llave.':'Llave copiada. Abre la app de tu banco y pégala en Bre-B.')):'Copia la llave de arriba y pégala en Bre-B.';
+   if(url){setTimeout(function(){window.location.href=url},700)}
+  });
+ });
+});
+})();
+</script>
+</body>
+</html>
