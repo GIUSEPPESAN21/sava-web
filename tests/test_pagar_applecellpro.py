@@ -88,3 +88,20 @@ def test_no_inserta_html_ni_lee_la_url():
 
 def test_whatsapp_de_comprobantes_es_el_de_la_tarjeta():
     assert 'data-whatsapp="573194690033"' in HTML
+
+
+def test_datos_reales_de_pago():
+    assert 'data-llave="1115092735"' in HTML
+    assert 'data-entidad="DaviPlata"' in HTML
+    assert 'data-titular="Alejandro Salazar"' in HTML
+
+
+def test_pestana_nequi_directo():
+    assert 'data-nequi="3203062431"' in HTML
+    assert 'data-nequi-titular="Alejandro Salazar"' in HTML
+    assert 'role="tablist"' in HTML and 'id="p-nequi"' in HTML
+    assert "A otro Nequi" in HTML
+
+
+def test_daviplata_va_primero_en_bre_b():
+    assert HTML.index(">DaviPlata</a>") < HTML.index(">Bancolombia</a>")
