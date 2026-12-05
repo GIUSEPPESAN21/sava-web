@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<meta name="theme-color" content="#050505">
-<title>Paga con Bre-B · Apple CellPro</title>
-<meta name="description" content="Paga a Apple CellPro con Bre-B desde la app de tu banco.">
+<meta name="theme-color" content="#060606">
+<title>Paga con Bre-B · Apple CellPro Buga</title>
+<meta name="description" content="Paga a Apple CellPro (Buga) con Bre-B desde la app de tu banco. Tecnología, calidad y confianza.">
 <!--
   =====================================================================
   DATOS DE PAGO DE APPLE CELLPRO  —  llenar aquí y en ningún otro lado
@@ -14,101 +14,118 @@
   data-llave     : la llave Bre-B tal cual (celular, correo, cédula o alfanumérica)
   data-entidad   : banco o billetera donde está la llave (ej. Nequi)
   data-titular   : nombre del titular tal como sale en el banco
-  data-whatsapp  : número para comprobantes, solo dígitos con 57 (ej. 573001234567)
-  Mientras estén vacíos, la página muestra "Pendiente" y no deja copiar.
+  data-whatsapp  : número para comprobantes, solo dígitos con 57
+                   (hoy: el WhatsApp de la tarjeta, 319 469 0033)
+  Mientras la llave esté vacía, la página muestra "Pendiente" y no deja copiar.
   =====================================================================
 -->
 <style>
-:root{--ink:#050505;--card:rgba(20,17,10,.72);--line:rgba(212,175,55,.28);--gold:#D4AF37;--gold2:#F6E27A;--gold3:#9C7A1E;--txt:#F7F1DE;--mut:#C9BC94;--ok:#7CE3A1}
+:root{--ink:#060606;--panel:rgba(18,15,12,.78);--line:rgba(215,163,80,.3);--cu:#D7A350;--cu2:#F3D19A;--cu3:#8E6428;--txt:#F8F2E7;--mut:#CDBFA8;--ok:#7CE3A1}
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;background:var(--ink);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
 body{overflow-x:hidden}
-.bg{position:fixed;inset:-30vmax;z-index:0;pointer-events:none;background:conic-gradient(from 0deg at 50% 50%,#050505 0deg,#2a1f05 60deg,#050505 120deg,#3b2b06 200deg,#050505 260deg,#1d1504 320deg,#050505 360deg);filter:blur(60px);opacity:.9;animation:spin 28s linear infinite}
-.grid{position:fixed;inset:0;z-index:0;pointer-events:none;background-image:linear-gradient(rgba(212,175,55,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(212,175,55,.06) 1px,transparent 1px);background-size:44px 44px;-webkit-mask-image:radial-gradient(ellipse at 50% 30%,#000 20%,transparent 75%);mask-image:radial-gradient(ellipse at 50% 30%,#000 20%,transparent 75%)}
-.spark{position:fixed;z-index:0;width:3px;height:3px;border-radius:50%;background:var(--gold2);box-shadow:0 0 10px 2px rgba(246,226,122,.7);opacity:0;animation:float 9s ease-in-out infinite;pointer-events:none}
-@keyframes spin{to{transform:rotate(360deg)}}
-@keyframes float{0%{opacity:0;transform:translateY(20px)}20%{opacity:.9}80%{opacity:.6}100%{opacity:0;transform:translateY(-160px)}}
+.glow{position:fixed;left:50%;top:-18vmax;width:90vmax;height:90vmax;transform:translateX(-50%);z-index:0;pointer-events:none;border-radius:50%;background:radial-gradient(circle,rgba(215,163,80,.28) 0%,rgba(215,163,80,.08) 35%,transparent 65%);animation:breath 7s ease-in-out infinite}
+.chev{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.55}
+.spark{position:fixed;z-index:0;width:3px;height:3px;border-radius:50%;background:var(--cu2);box-shadow:0 0 10px 2px rgba(243,209,154,.7);opacity:0;animation:float 9s ease-in-out infinite;pointer-events:none}
+@keyframes breath{50%{transform:translateX(-50%) scale(1.08);opacity:.8}}
+@keyframes float{0%{opacity:0;transform:translateY(20px)}20%{opacity:.9}80%{opacity:.5}100%{opacity:0;transform:translateY(-170px)}}
 @keyframes shine{to{background-position:200% center}}
-@keyframes ring{0%{transform:scale(.85);opacity:.9}100%{transform:scale(1.6);opacity:0}}
-@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
-main{position:relative;z-index:1;max-width:480px;margin:0 auto;padding:28px 18px calc(28px + env(safe-area-inset-bottom))}
-.brand{text-align:center;animation:rise .7s ease both}
-.badge{position:relative;width:92px;height:92px;margin:6px auto 14px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#2b2208,#0a0804 70%);border:1.5px solid var(--gold);box-shadow:0 0 0 6px rgba(212,175,55,.08),0 0 40px rgba(212,175,55,.35)}
-.badge::before,.badge::after{content:"";position:absolute;inset:-2px;border-radius:50%;border:1.5px solid var(--gold);animation:ring 2.6s ease-out infinite}
-.badge::after{animation-delay:1.3s}
-.badge svg{width:44px;height:44px}
-.word{margin:0;font-weight:900;letter-spacing:.22em;font-size:clamp(26px,7.4vw,34px);line-height:1.05;background:linear-gradient(100deg,var(--gold3) 0%,var(--gold) 25%,var(--gold2) 45%,#fffbe6 50%,var(--gold2) 55%,var(--gold) 75%,var(--gold3) 100%);background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 4.5s linear infinite}
-.tag{margin:8px 0 0;font-size:12px;letter-spacing:.32em;text-transform:uppercase;color:var(--mut)}
-.title{margin:22px 0 4px;text-align:center;font-size:15px;letter-spacing:.06em;color:var(--txt)}
-.title b{color:var(--gold2)}
-.card{position:relative;margin-top:16px;padding:22px 18px;border-radius:24px;background:var(--card);border:1px solid var(--line);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 20px 60px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,240,180,.08);animation:rise .7s ease both}
-.card::before{content:"";position:absolute;inset:-1px;border-radius:24px;padding:1px;background:linear-gradient(135deg,var(--gold2),transparent 35%,transparent 65%,var(--gold));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
-.c2{animation-delay:.12s}.c3{animation-delay:.24s}.c4{animation-delay:.36s}
-.lbl{font-size:11px;letter-spacing:.26em;text-transform:uppercase;color:var(--gold)}
-.key{margin:10px 0 4px;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:clamp(24px,7.2vw,32px);font-weight:700;text-align:center;letter-spacing:.04em;word-break:break-all;color:#fffbe6;text-shadow:0 0 18px rgba(246,226,122,.35);user-select:all;-webkit-user-select:all}
-.key.empty{color:var(--mut);font-size:18px;letter-spacing:.18em;text-shadow:none;user-select:none}
-.meta{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
-.meta div{padding:10px 12px;border-radius:14px;background:rgba(0,0,0,.35);border:1px solid rgba(212,175,55,.16)}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes sweep{0%{transform:translateX(-120%) skewX(-20deg)}60%,100%{transform:translateX(320%) skewX(-20deg)}}
+main{position:relative;z-index:1;max-width:480px;margin:0 auto;padding:22px 16px calc(28px + env(safe-area-inset-bottom))}
+.hero{text-align:center;animation:rise .7s ease both}
+.logo{position:relative;display:block;margin:0 auto;width:min(92%,380px);overflow:hidden;border-radius:18px}
+.logo img{display:block;width:100%;height:auto;-webkit-mask-image:linear-gradient(180deg,transparent 0%,#000 22%,#000 88%,transparent 100%),linear-gradient(90deg,transparent 0%,#000 4%,#000 96%,transparent 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(180deg,transparent 0%,#000 22%,#000 88%,transparent 100%),linear-gradient(90deg,transparent 0%,#000 4%,#000 96%,transparent 100%);mask-composite:intersect}
+.logo::after{content:"";position:absolute;top:0;bottom:0;left:0;width:30%;background:linear-gradient(90deg,transparent,rgba(255,236,200,.22),transparent);animation:sweep 5s ease-in-out infinite}
+.motto{margin:10px 0 0;font-size:11px;font-weight:800;letter-spacing:.22em;color:var(--txt)}
+.motto i{font-style:normal;color:var(--cu)}
+.city{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:6px 14px;border-radius:999px;font-size:12px;font-weight:700;color:var(--cu2);border:1px solid var(--line);background:rgba(215,163,80,.08)}
+.city svg{width:14px;height:14px}
+.chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:18px}
+.chip{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px;border-radius:14px;font-size:11px;font-weight:700;color:var(--cu2);background:rgba(255,255,255,.03);border:1px solid rgba(215,163,80,.16)}
+.chip svg{width:26px;height:26px}
+.pay-title{margin:22px 0 0;text-align:center;font-size:22px;font-weight:900;line-height:1.2}
+.pay-title b{background:linear-gradient(100deg,var(--cu3),var(--cu),var(--cu2),#fff4dc,var(--cu2),var(--cu),var(--cu3));background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 4s linear infinite}
+.pay-sub{margin:4px 0 0;text-align:center;font-size:14px;color:var(--mut)}
+.card{position:relative;margin-top:14px;padding:20px 16px;border-radius:24px;background:var(--panel);border:1px solid var(--line);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 18px 50px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,236,200,.07);animation:rise .7s ease both}
+.c2{animation-delay:.1s}.c3{animation-delay:.2s}.c4{animation-delay:.3s}.c5{animation-delay:.4s}
+.step{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.num{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:14px;color:#1d1406;background:linear-gradient(135deg,var(--cu2),var(--cu3))}
+.step h2{margin:0;font-size:16px;font-weight:800}
+.key{margin:14px 0 4px;padding:14px 10px;border-radius:16px;text-align:center;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:clamp(24px,7.4vw,32px);font-weight:700;letter-spacing:.04em;word-break:break-all;color:#fff4dc;background:rgba(0,0,0,.4);border:1px dashed rgba(215,163,80,.45);user-select:all;-webkit-user-select:all}
+.key.empty{color:var(--mut);font-size:17px;letter-spacing:.16em;user-select:none}
+.meta{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.meta div{padding:10px 12px;border-radius:14px;background:rgba(0,0,0,.35);border:1px solid rgba(215,163,80,.14)}
 .meta span{display:block;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--mut)}
-.meta strong{display:block;margin-top:3px;font-size:15px;color:var(--txt);word-break:break-word}
+.meta strong{display:block;margin-top:3px;font-size:15px;word-break:break-word}
 .meta strong.empty{color:var(--mut);font-weight:500;font-style:italic}
-button.cp{margin-top:16px;width:100%;min-height:54px;border:0;border-radius:16px;font-size:16px;font-weight:800;letter-spacing:.06em;color:#1a1303;cursor:pointer;background:linear-gradient(100deg,var(--gold3),var(--gold),var(--gold2),var(--gold),var(--gold3));background-size:200% auto;animation:shine 3.5s linear infinite;box-shadow:0 10px 30px rgba(212,175,55,.35)}
+button.cp{margin-top:14px;width:100%;min-height:56px;border:0;border-radius:16px;font-size:17px;font-weight:900;letter-spacing:.04em;color:#1d1406;cursor:pointer;background:linear-gradient(100deg,var(--cu3),var(--cu),var(--cu2),var(--cu),var(--cu3));background-size:200% auto;animation:shine 3.5s linear infinite;box-shadow:0 10px 28px rgba(215,163,80,.35)}
 button.cp:active{transform:scale(.98)}
 button.cp.ok{background:var(--ok);animation:none;color:#05210f}
-button.cp:disabled{background:#2b2617;color:var(--mut);box-shadow:none;animation:none;cursor:not-allowed}
-.msg{min-height:20px;margin:10px 0 0;text-align:center;font-size:13px;color:var(--gold2)}
-.warn{margin:12px 0 0;padding:10px 12px;border-radius:12px;font-size:13px;line-height:1.45;color:var(--txt);background:rgba(212,175,55,.1);border:1px dashed rgba(212,175,55,.45)}
-.banks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
-.bk{display:flex;align-items:center;justify-content:center;min-height:52px;padding:8px;border-radius:14px;text-align:center;text-decoration:none;font-size:13px;font-weight:700;color:var(--txt);background:rgba(0,0,0,.4);border:1px solid rgba(212,175,55,.22);transition:border-color .2s,box-shadow .2s,transform .2s}
-.bk:hover,.bk:focus-visible{border-color:var(--gold2);box-shadow:0 0 18px rgba(212,175,55,.3);transform:translateY(-2px);outline:none}
-ol.steps{margin:12px 0 0;padding:0;list-style:none;counter-reset:s}
-ol.steps li{counter-increment:s;position:relative;padding:8px 0 8px 44px;font-size:14px;line-height:1.45;color:var(--txt)}
-ol.steps li::before{content:counter(s);position:absolute;left:0;top:6px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;color:#1a1303;background:linear-gradient(135deg,var(--gold2),var(--gold3))}
-a.wa{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:14px;min-height:54px;border-radius:16px;text-decoration:none;font-weight:800;font-size:15px;color:var(--gold2);border:1.5px solid var(--gold);background:rgba(212,175,55,.08)}
-a.wa svg{width:22px;height:22px}
-a.wa[aria-disabled="true"]{opacity:.5;pointer-events:none}
-.foot{margin-top:26px;text-align:center;font-size:12px;line-height:1.7;color:var(--mut)}
-.foot a{color:var(--gold2);text-decoration:none}
-.foot .by{margin-top:10px;font-size:11px;letter-spacing:.14em;opacity:.8}
+button.cp:disabled{background:#2a241a;color:var(--mut);box-shadow:none;animation:none;cursor:not-allowed}
+.msg{min-height:20px;margin:10px 0 0;text-align:center;font-size:13px;font-weight:600;color:var(--cu2)}
+.banks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.bk{display:flex;align-items:center;justify-content:center;min-height:54px;padding:8px;border-radius:14px;text-align:center;text-decoration:none;font-size:14px;font-weight:800;color:var(--txt);background:rgba(0,0,0,.4);border:1px solid rgba(215,163,80,.24);transition:border-color .2s,box-shadow .2s,transform .2s}
+.bk:hover,.bk:focus-visible{border-color:var(--cu2);box-shadow:0 0 18px rgba(215,163,80,.3);transform:translateY(-2px);outline:none}
+.hint{margin:10px 0 0;font-size:13px;line-height:1.5;color:var(--mut)}
+.hint b{color:var(--txt)}
+.warn{margin:12px 0 0;padding:10px 12px;border-radius:12px;font-size:13px;line-height:1.45;background:rgba(215,163,80,.1);border:1px solid rgba(215,163,80,.35)}
+a.btn{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:12px;min-height:56px;border-radius:16px;text-decoration:none;font-weight:900;font-size:16px}
+a.btn svg{width:22px;height:22px}
+a.wa{color:#04210f;background:#25D366;box-shadow:0 10px 26px rgba(37,211,102,.25)}
+a.wa[aria-disabled="true"]{opacity:.45;pointer-events:none}
+a.ghost{color:var(--cu2);border:1.5px solid var(--cu);background:rgba(215,163,80,.06)}
+.best{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+.best li{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600}
+.best li svg{flex:none;width:18px;height:18px;color:var(--cu)}
+.exp{margin-top:14px;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:linear-gradient(120deg,rgba(215,163,80,.18),rgba(215,163,80,.04));border:1px solid var(--line)}
+.exp strong{font-size:30px;font-weight:900;line-height:1;color:var(--cu2)}
+.exp span{font-size:13px;line-height:1.35}
+.links{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.foot{margin-top:24px;text-align:center;font-size:11px;letter-spacing:.14em;color:var(--mut)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<div class="bg" aria-hidden="true"></div>
-<div class="grid" aria-hidden="true"></div>
+<div class="glow" aria-hidden="true"></div>
+<svg class="chev" viewBox="0 0 400 800" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#8E6428"/><stop offset=".5" stop-color="#F3D19A"/><stop offset="1" stop-color="#8E6428"/></linearGradient></defs><g fill="none" stroke="url(#g)" stroke-width="1.2"><polyline points="0,760 200,650 400,760"/><polyline points="0,790 200,680 400,790" opacity=".5"/></g></svg>
 <div id="sparks" aria-hidden="true"></div>
 
 <main id="pago"
   data-llave=""
   data-entidad=""
   data-titular=""
-  data-whatsapp="">
+  data-whatsapp="573194690033">
 
-<header class="brand">
-  <div class="badge" aria-hidden="true">
-    <svg viewBox="0 0 48 48" fill="none" stroke="#F6E27A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="13" y="4" width="22" height="40" rx="5"/><line x1="21" y1="38" x2="27" y2="38"/><path d="M28 17l-5 8h5l-5 8"/></svg>
+<header class="hero">
+  <h1 style="margin:0"><span class="logo"><img src="applecellpro-logo.jpg" alt="Apple CellPro" width="760" height="266"></span></h1>
+  <p class="motto">TECNOLOGÍA <i>✦</i> CALIDAD <i>✦</i> CONFIANZA</p>
+  <span class="city"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Carrera 14 # 10-93 · Buga</span>
+  <div class="chips" aria-label="Lo que ofrecemos">
+    <div class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><line x1="10" y1="18" x2="14" y2="18"/></svg>Celulares</div>
+    <div class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="3"/><path d="M9 6l1-4h4l1 4M9 18l1 4h4l1-4"/><circle cx="12" cy="12" r="2.5"/></svg>Smartwatch</div>
+    <div class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="6" height="7" rx="1.5"/><path d="M5 10v3a4 4 0 0 0 4 4h6a3 3 0 0 1 3 3v1"/><rect x="15" y="14" width="6" height="7" rx="1.5" opacity="0"/><path d="M4.5 3V1M7.5 3V1"/></svg>Accesorios</div>
+    <div class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.5-.5-.5-2.5z"/></svg>Servicio técnico</div>
   </div>
-  <h1 class="word">APPLE CELLPRO</h1>
-  <p class="tag">Servicio técnico y tecnología</p>
 </header>
 
-<p class="title">Paga con <b>Bre-B</b> desde la app de tu banco</p>
+<h2 class="pay-title">Paga fácil con <b>Bre-B</b></h2>
+<p class="pay-sub">Desde la app de tu banco, en segundos y sin costo.</p>
 
-<section class="card c1" aria-labelledby="l-llave">
-  <div class="lbl" id="l-llave">Llave Bre-B</div>
+<section class="card c1" aria-labelledby="s1">
+  <div class="step"><span class="num">1</span><h2 id="s1">Copia nuestra llave</h2></div>
   <div class="key" id="key"></div>
   <div class="meta">
     <div><span>Entidad</span><strong id="ent"></strong></div>
-    <div><span>Titular</span><strong id="tit"></strong></div>
+    <div><span>A nombre de</span><strong id="tit"></strong></div>
   </div>
   <button type="button" class="cp" id="cp">Copiar llave</button>
   <p class="msg" id="msg" role="status" aria-live="polite"></p>
-  <p class="warn" id="warn">Antes de confirmar el pago, revisa que el titular que te muestra tu banco sea <b id="tit2"></b>.</p>
 </section>
 
-<section class="card c2" aria-labelledby="l-banco">
-  <div class="lbl" id="l-banco">Abre tu banco</div>
-  <p style="margin:8px 0 0;font-size:13px;color:var(--mut)">Toca tu banco: copiamos la llave y te llevamos a la app.</p>
+<section class="card c2" aria-labelledby="s2">
+  <div class="step"><span class="num">2</span><h2 id="s2">Abre tu banco</h2></div>
+  <p class="hint">Toca tu banco: copiamos la llave y te llevamos a la app.</p>
   <div class="banks">
     <a class="bk" href="#" data-pkg="com.nequi.MobileApp" data-ios="https://apps.apple.com/co/app/nequi-colombia/id1075378688">Nequi</a>
     <a class="bk" href="#" data-pkg="co.com.bancolombia.personas.superapp" data-ios="https://apps.apple.com/co/app/id6526460670">Bancolombia</a>
@@ -117,46 +134,57 @@ a.wa[aria-disabled="true"]{opacity:.5;pointer-events:none}
     <a class="bk" href="#" data-pkg="com.nu.production" data-ios="https://apps.apple.com/co/app/id814456780">Nu</a>
     <a class="bk" href="#" data-pkg="co.com.bbva.mb" data-ios="https://apps.apple.com/co/app/id823508982">BBVA</a>
   </div>
+  <p class="hint">En la app entra a <b>Bre-B</b> → <b>enviar con llave</b>, pega la llave y escribe el valor.</p>
+  <p class="warn">Antes de confirmar, revisa que el pago salga a nombre de <b id="tit2"></b>.</p>
 </section>
 
-<section class="card c3" aria-labelledby="l-pasos">
-  <div class="lbl" id="l-pasos">Cómo pagar</div>
-  <ol class="steps">
-    <li>Copia la llave o toca tu banco.</li>
-    <li>En la app entra a <b>Bre-B</b> y elige <b>enviar con llave</b>.</li>
-    <li>Pega la llave, revisa el titular y escribe el valor.</li>
-    <li>Confirma y envíanos el comprobante por WhatsApp.</li>
-  </ol>
-</section>
-
-<section class="card c4" aria-labelledby="l-comp">
-  <div class="lbl" id="l-comp">Comprobante</div>
-  <a class="wa" id="wa" href="#" target="_blank" rel="noopener">
+<section class="card c3" aria-labelledby="s3">
+  <div class="step"><span class="num">3</span><h2 id="s3">Envíanos el comprobante</h2></div>
+  <a class="btn wa" id="wa" href="#" target="_blank" rel="noopener">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1.7-5A8.5 8.5 0 1 1 8 19.3L3 21z"/><path d="M9 10c0 3 2 5 5 5l1.3-1.3-2-1-1 .8c-1-.4-1.8-1.2-2.2-2.2l.8-1-1-2L9 10z"/></svg>
-    <span id="wa-t">Enviar comprobante</span>
+    <span id="wa-t">Enviar por WhatsApp</span>
   </a>
+  <p class="hint" style="text-align:center">¡Listo! Te confirmamos tu pago por el mismo chat.</p>
 </section>
 
-<footer class="foot">
-  <div>Instagram <a href="https://www.instagram.com/applecellpro" target="_blank" rel="noopener">@applecellpro</a></div>
-  <div>Cra 14 #10-93</div>
-  <div class="by">Página de pagos por SAVA Software</div>
-</footer>
+<section class="card c4" aria-labelledby="s4">
+  <h2 id="s4" style="margin:0;font-size:16px;font-weight:800">Lo mejor en</h2>
+  <ul class="best">
+    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>iPhone y Android</li>
+    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Smartwatch</li>
+    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Accesorios premium</li>
+    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Servicio técnico especializado</li>
+    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Garantía y seguridad</li>
+  </ul>
+  <div class="exp"><strong>+10</strong><span>años de experiencia<br>en servicio técnico</span></div>
+</section>
+
+<section class="card c5" aria-labelledby="s5">
+  <h2 id="s5" style="margin:0;font-size:16px;font-weight:800">Visítanos</h2>
+  <p class="hint" style="margin-top:6px">Carrera 14 # 10-93, Buga, Valle del Cauca</p>
+  <div class="links">
+    <a class="btn ghost" href="https://www.google.com/maps/search/?api=1&amp;query=Carrera%2014%20%2310-93%2C%20Buga%2C%20Valle%20del%20Cauca" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Cómo llegar</a>
+    <a class="btn ghost" href="https://www.instagram.com/applecellpro" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>Instagram</a>
+  </div>
+  <a class="btn ghost" id="wa2" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1.7-5A8.5 8.5 0 1 1 8 19.3L3 21z"/></svg>319 469 0033</a>
+</section>
+
+<footer class="foot">@APPLECELLPRO · PÁGINA DE PAGOS POR SAVA SOFTWARE</footer>
 </main>
 
 <script>
 (function(){
 var root=document.getElementById('pago');
 var D={llave:(root.dataset.llave||'').trim(),entidad:(root.dataset.entidad||'').trim(),titular:(root.dataset.titular||'').trim(),wa:(root.dataset.whatsapp||'').replace(/\D/g,'')};
-var PEND='Pendiente';
 var kEl=document.getElementById('key'),b=document.getElementById('cp'),m=document.getElementById('msg');
-function fill(id,v){var e=document.getElementById(id);e.textContent=v||PEND;if(!v)e.classList.add('empty')}
+function fill(id,v){var e=document.getElementById(id);e.textContent=v||'Pendiente';if(!v)e.classList.add('empty')}
 fill('key',D.llave);fill('ent',D.entidad);fill('tit',D.titular);
-document.getElementById('tit2').textContent=D.titular||'el titular de Apple CellPro';
+document.getElementById('tit2').textContent=D.titular||'Apple CellPro';
 if(!D.llave){b.disabled=true;b.textContent='Llave pendiente'}
 var wa=document.getElementById('wa');
 if(D.wa){wa.href='https://wa.me/'+D.wa+'?text='+encodeURIComponent('Hola Apple CellPro, ya hice el pago por Bre-B. Te envío el comprobante:')}
 else{wa.setAttribute('aria-disabled','true');wa.removeAttribute('href');document.getElementById('wa-t').textContent='WhatsApp pendiente'}
+document.getElementById('wa2').href='https://wa.me/573194690033?text='+encodeURIComponent('Hola Apple CellPro, quiero más información.');
 
 var ua=navigator.userAgent||'',android=/Android/i.test(ua),ios=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 function copy(){
@@ -167,8 +195,8 @@ function copy(){
   if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(v).then(function(){res(true)},fb)}else{fb()}
  });
 }
-function flash(){b.textContent='Llave copiada ✓';b.className='cp ok';setTimeout(function(){b.textContent='Copiar llave';b.className='cp'},2500)}
-b.addEventListener('click',function(){copy().then(function(ok){if(ok){flash();m.textContent=''}else{m.textContent='Mantén presionada la llave para copiarla'}})});
+function flash(){b.textContent='¡Llave copiada! ✓';b.className='cp ok';setTimeout(function(){b.textContent='Copiar llave';b.className='cp'},2500)}
+b.addEventListener('click',function(){copy().then(function(ok){if(ok){flash();m.textContent='Ahora abre tu banco 👇'}else{m.textContent='Mantén presionada la llave para copiarla'}})});
 function dest(a){
  if(android&&a.dataset.pkg){var play='https://play.google.com/store/apps/details?id='+a.dataset.pkg;return 'intent://#Intent;package='+a.dataset.pkg+';S.browser_fallback_url='+encodeURIComponent(play)+';end'}
  if(ios)return a.dataset.ios||'';
@@ -189,7 +217,7 @@ Array.prototype.forEach.call(document.querySelectorAll('a.bk'),function(a){
 });
 var s=document.getElementById('sparks');
 if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
- for(var i=0;i<18;i++){var d=document.createElement('span');d.className='spark';d.style.left=(Math.random()*100)+'vw';d.style.top=(40+Math.random()*60)+'vh';d.style.animationDelay=(Math.random()*9)+'s';d.style.animationDuration=(7+Math.random()*6)+'s';s.appendChild(d)}
+ for(var i=0;i<16;i++){var d=document.createElement('span');d.className='spark';d.style.left=(Math.random()*100)+'vw';d.style.top=(40+Math.random()*60)+'vh';d.style.animationDelay=(Math.random()*9)+'s';d.style.animationDuration=(7+Math.random()*6)+'s';s.appendChild(d)}
 }
 })();
 </script>

@@ -11,7 +11,7 @@ def test_datos_de_pago_en_un_solo_bloque():
 
 
 def test_avisa_revisar_titular_y_no_copia_sin_llave():
-    assert "revisa que el titular" in HTML
+    assert "revisa que el pago salga a nombre de" in HTML
     assert "Llave pendiente" in HTML and "b.disabled=true" in HTML
 
 
@@ -24,3 +24,10 @@ def test_no_indexada_y_sin_recursos_externos():
 def test_seis_bancos_con_android_e_ios():
     bancos = re.findall(r'<a class="bk"[^>]*data-pkg="[^"]+"[^>]*data-ios="https://apps\.apple\.com/[^"]+"', HTML)
     assert len(bancos) == 6
+
+
+def test_datos_de_la_tarjeta_y_logo_local():
+    for dato in ("Carrera 14 # 10-93", "Buga", "319 469 0033", "instagram.com/applecellpro", "Garantía y seguridad"):
+        assert dato in HTML, dato
+    assert 'src="applecellpro-logo.jpg"' in HTML
+    assert (Path(__file__).resolve().parents[1] / "static" / "applecellpro-logo.jpg").exists()
