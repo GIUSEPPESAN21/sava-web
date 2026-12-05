@@ -5,9 +5,9 @@ HTML = (Path(__file__).resolve().parents[1] / "static" / "pagar-bugaaccesorios.h
 
 
 def test_datos_de_pago_dados_por_el_cliente():
-    assert 'data-llave="3163428420"' in HTML
+    assert 'data-llave="@josed811"' in HTML
     assert 'data-entidad="Bancolombia"' in HTML
-    assert 'data-titular="Buga Accesorios"' in HTML
+    assert 'data-titular="JOS*** GUI******** DUQ**** PER****"' in HTML  # como lo muestra Bre-B
     assert 'data-whatsapp="573163428420"' in HTML
 
 
