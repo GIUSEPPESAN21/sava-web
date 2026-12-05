@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="format-detection" content="telephone=no">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xJJS2tmHH1x+JKNDD/DMhEH01szV2hEpKd8ISJ0kK+M=' 'sha256-7ai/RYS0ZT7K/+uWHtR03sk869rnJHNtheX12PVfPdU='; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'; manifest-src 'none'; worker-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xJJS2tmHH1x+JKNDD/DMhEH01szV2hEpKd8ISJ0kK+M=' 'sha256-lSLwCWWfvO9Af5BOK2kpo0ntTHw78pCQGB5g6pZur3A='; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'; manifest-src 'none'; worker-src 'none'">
 <script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){}}else{document.documentElement.classList.add('ok-top')}</script>
 <meta name="theme-color" content="#1A2BE0">
 <title>Paga con Bre-B · Buga Accesorios</title>
@@ -60,7 +60,7 @@ main{position:relative;z-index:1;max-width:480px;margin:0 auto;padding:20px 16px
 .step h2{margin:0;font-size:17px;font-weight:900}
 .key{margin:14px 0 4px;padding:14px 10px;border-radius:18px;text-align:center;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:clamp(26px,8vw,34px);font-weight:800;letter-spacing:.05em;color:var(--blue);background:#EEF0FF;border:2px dashed #C6CBFF;user-select:all;-webkit-user-select:all}
 .key.empty{color:var(--mut);font-size:17px;letter-spacing:.16em;user-select:none}
-.meta{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.meta{display:grid;grid-template-columns:1fr;gap:8px;margin-top:10px}
 .meta div{padding:10px 12px;border-radius:14px;background:#F7F8FF;border:1px solid var(--line)}
 .meta span{display:block;font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--mut)}
 .meta strong{display:block;margin-top:3px;font-size:15px;word-break:break-word}
@@ -91,9 +91,9 @@ a.ghost{color:var(--blue);border:1.5px solid #C6CBFF;background:#F7F8FF}
 <div class="blob b1" aria-hidden="true"></div><div class="blob b2" aria-hidden="true"></div><div class="blob b3" aria-hidden="true"></div><div class="blob b4" aria-hidden="true"></div>
 
 <main id="pago"
-  data-llave="3163428420"
+  data-llave="@josed811"
   data-entidad="Bancolombia"
-  data-titular="Buga Accesorios"
+  data-titular="JOS*** GUI******** DUQ**** PER****"
   data-whatsapp="573163428420">
 
 <header class="hero">
@@ -169,7 +169,7 @@ var kEl=document.getElementById('key'),b=document.getElementById('cp'),m=documen
 function fill(id,v){var e=document.getElementById(id);e.textContent=v||'Pendiente';if(!v)e.classList.add('empty')}
 var shown=/^3\d{9}$/.test(D.llave)?D.llave.replace(/^(\d{3})(\d{3})(\d{4})$/,'$1 $2 $3'):D.llave;
 fill('key',shown);fill('ent',D.entidad);fill('tit',D.titular);
-document.getElementById('tit2').textContent=D.titular||'Buga Accesorios';
+document.getElementById('tit2').textContent=D.titular?D.titular+' (titular de Buga Accesorios)':'Buga Accesorios';
 if(!D.llave){b.disabled=true;b.textContent='Llave pendiente'}
 var wa=document.getElementById('wa');
 if(D.wa){wa.href='https://wa.me/'+D.wa+'?text='+encodeURIComponent('Hola Buga Accesorios, ya hice el pago por Bre-B. Te envío el comprobante:')}
