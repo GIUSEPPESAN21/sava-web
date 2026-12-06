@@ -1,4 +1,5 @@
 """Pruebas automáticas de la página. Ejecutar con:  python -m pytest -q"""
+import re
 from pathlib import Path
 
 from streamlit.testing.v1 import AppTest
@@ -17,47 +18,69 @@ def page(at):
     return "\n".join(m.value for m in at.markdown)
 
 
+def embeds(at):
+    return "\n".join(getattr(el, "proto", None) and str(el.proto) or "" for el in at.get("iframe"))
+
+
 def test_carga_en_espanol_e_ingles():
     for lang in ("es", "en"):
         at = run(lang)
         assert not at.exception, at.exception
-        assert len(at.text_input) == 0, "ya no hay formulario: el contacto es por WhatsApp e Instagram"
+        assert len(at.text_input) == 0, "no hay formulario: el contacto es por WhatsApp e Instagram"
 
 
-def test_sin_seccion_nosotros():
+def test_no_muestra_precios():
+    """Regla de SAVA: ni la web ni la publicidad muestran precios."""
+    for lang in ("es", "en"):
+        html = page(run(lang))
+        visible = re.sub(r"<style>.*?</style>", "", html, flags=re.DOTALL)  # sin la hoja de estilos
+        visible = re.sub(r"data:[^\"')]+", "", visible)  # sin imágenes/videos en base64
+        assert not re.search(r"\$\s?\d", visible), re.search(r".{40}\$\s?\d.{20}", visible)
+        assert "COP" not in visible and "/mes" not in visible and "/month" not in visible
+        for viejo in ('id="oferta"', 'id="planes"', 'id="cotizador"', "of-price", "money"):
+            assert viejo not in visible, viejo
+
+
+def test_cada_servicio_con_whatsapp_e_instagram():
     html = page(run("es"))
-    assert 'id="nosotros"' not in html
-    assert "joseph.jpg" not in html and "CEO y fundador" not in html
+    cards = re.findall(r'<article class="svc-card.*?</article>', html, re.DOTALL)
+    assert [re.search(r"svc-(\w+)\" data", c).group(1) for c in cards] == ["stock", "nfc", "setup", "care"]
+    for c in cards:
+        assert "https://wa.me/573222074527?text=" in c and "c%C3%B3mo%20funciona" in c, "WhatsApp con mensaje escrito"
+        assert "https://ig.me/m/savasoftware" in c, "Instagram directo"
+        assert c.count("<li>") == 4, "cómo funciona en 4 puntos"
 
 
-def test_botones_directos_a_whatsapp_e_instagram():
+def test_portada_logo_contacto_y_demo_rapido():
     html = page(run("es"))
-    assert 'id="contacto"' in html
-    assert "https://wa.me/573222074527?text=" in html
-    assert "diagn%C3%B3stico%20gratis" in html, "el mensaje de WhatsApp debe ir escrito"
-    assert "https://ig.me/m/savasoftware" in html
+    hero = html[html.index('id="inicio"'):html.index('id="como"')]
+    assert 'class="lockup"' in hero and "data:image/png;base64," in hero, "logo grande en la portada"
+    assert "btn btn-wa" in hero and "btn btn-ig" in hero
+    assert "data:video/mp4;base64," in hero and hero.count("data-seek=") == 4
+    video = Path(APP).parent / "assets" / "demo_corto.mp4"
+    assert video.stat().st_size < 300_000
 
 
-def test_precios_en_pesos_colombianos():
+def test_todas_las_opciones_de_contacto():
     html = page(run("es"))
-    for precio in ("$950.000", "$4.000.000", "$350.000", "$400.000", "$90.000", "$475.000",
-                   "$40.000", "$60.000", "$2.030.000", "$1.430.000"):
-        assert precio in html, precio
-    assert "COP" in html
-    en = page(run("en"))
-    assert "$950,000" in en and "$4,000,000" in en
+    contacto = html[html.index('id="contacto"'):]
+    for enlace in ("https://wa.me/573222074527", "https://ig.me/m/savasoftware", "tel:+573222074527", "mailto:",
+                   "https://www.tiktok.com/@sava_tech_ia", "https://www.youtube.com/@Giuseppe_san",
+                   "https://www.linkedin.com/company/savasoftware/"):
+        assert enlace in contacto, enlace
 
 
-def test_oferta_principal_y_demo_interactiva():
+def test_redes_con_publicaciones_de_instagram_y_tiktok():
+    at = run("es")
+    html = page(at)
+    assert 'id="redes"' in html
+    assert "https://www.instagram.com/savasoftware" in html and "https://www.tiktok.com/@sava_tech_ia" in html
+    src = Path(APP).read_text(encoding="utf-8")
+    assert "instagram.com/embed.js" in src and 'data-embed-type="creator"' in src
+
+
+def test_pagina_corta_y_sin_secciones_viejas():
     html = page(run("es"))
-    assert 'id="oferta"' in html and 'class="of-card of-stock' in html and 'class="of-card of-nfc' in html
-    assert html.index("of-stock") < html.index("of-nfc") < html.index('class="alts"'), "Stock y NFC primero; lo demás como opción alterna"
-    assert 'id="demo"' in html and "data:video/mp4;base64," in html and html.count('data-seek=') == 4
-    for viejo in ('id="planes"', 'id="cotizador"', 'id="productos"', 'class="valuebar"'):
-        assert viejo not in html, viejo
-
-
-def test_flow_en_pausa_y_nfc_con_instagram():
-    html = page(run("es"))
-    assert "SAVA Flow" not in html and 'data-k="flow"' not in html
-    assert 'id="nfc"' in html and "https://www.instagram.com/savasoftware" in html
+    secciones = re.findall(r'<section class="[^"]*" id="(\w+)"', html)
+    assert secciones == ["inicio", "como", "servicios", "redes", "faq", "contacto"]
+    assert 'id="nosotros"' not in html and "SAVA Flow" not in html

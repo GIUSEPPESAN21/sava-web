@@ -8,19 +8,19 @@ Página web de SAVA Software (software e IA para pymes), hecha en Streamlit, en 
 
 | Archivo | Para qué sirve |
 |---|---|
-| `app.py` | Diseño de la página (secciones, precios, cotizador y botones de contacto) |
-| `content.py` | Todos los textos en español e inglés: edita aquí precios (`PRICES`), productos, preguntas y datos de contacto |
+| `app.py` | Diseño de la página: portada con demo, cómo funciona, servicios, redes, preguntas y contacto |
+| `content.py` | Todos los textos en español e inglés: servicios, preguntas, mensajes de WhatsApp y datos de contacto |
 | `assets/style.css` | Colores de marca, tipografía (Inter), animaciones y diseño para celular |
-| `assets/fx.js` | Animaciones al bajar, contadores y cotizador en vivo (si se bloquea, la página se ve completa igual) |
+| `assets/fx.js` | Animaciones al bajar y pasos del demo (si se bloquea, la página se ve completa igual) |
 | `assets/` | Logos e ícono |
 
 ## Contacto
 
-La sección **Agenda tu diagnóstico gratis** lleva directo a WhatsApp (con el mensaje ya escrito) y al chat de Instagram de @savasoftware (`INSTAGRAM_DM` en `content.py`). Cada plan de precios y el cotizador también abren WhatsApp con el plan elegido.
+**Regla de SAVA: la web no muestra precios.** Cada servicio explica cómo funciona y lleva botones a WhatsApp (con el mensaje ya escrito) y al chat de Instagram de @savasoftware; la cotización se envía por WhatsApp. La sección **Contacto** reúne todas las opciones: WhatsApp, Instagram, llamada, correo, TikTok, YouTube y LinkedIn. La sección **Redes** muestra las últimas publicaciones de Instagram y TikTok con sus insertos oficiales.
 
 ## Probar en tu computador
 
-Pruebas automáticas (carga de la página, precios y botones de contacto): `pip install pytest` y luego `python -m pytest -q`.
+Pruebas automáticas (carga de la página, que no haya precios, contacto en cada servicio y redes): `pip install pytest` y luego `python -m pytest -q`.
 
 
 ```bash
