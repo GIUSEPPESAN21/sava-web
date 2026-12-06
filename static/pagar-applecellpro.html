@@ -38,13 +38,11 @@ body{overflow-x:hidden}
 @keyframes float{0%{opacity:0;transform:translateY(20px)}20%{opacity:.9}80%{opacity:.5}100%{opacity:0;transform:translateY(-170px)}}
 @keyframes shine{to{background-position:200% center}}
 @keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
-@keyframes sweep{0%{transform:translateX(-120%) skewX(-20deg)}60%,100%{transform:translateX(320%) skewX(-20deg)}}
 main{position:relative;z-index:1;max-width:480px;margin:0 auto;padding:22px 16px calc(28px + env(safe-area-inset-bottom))}
 .hero{text-align:center;animation:rise .7s ease both}
-.logo{position:relative;display:block;margin:0 auto;width:min(92%,380px);overflow:hidden;border-radius:18px}
-.logo img{display:block;width:100%;height:auto;-webkit-mask-image:linear-gradient(180deg,transparent 0%,#000 22%,#000 88%,transparent 100%),linear-gradient(90deg,transparent 0%,#000 4%,#000 96%,transparent 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(180deg,transparent 0%,#000 22%,#000 88%,transparent 100%),linear-gradient(90deg,transparent 0%,#000 4%,#000 96%,transparent 100%);mask-composite:intersect}
-.logo::after{content:"";position:absolute;top:0;bottom:0;left:0;width:30%;background:linear-gradient(90deg,transparent,rgba(255,236,200,.22),transparent);animation:sweep 5s ease-in-out infinite}
-.motto{margin:10px 0 0;font-size:11px;font-weight:800;letter-spacing:.22em;color:var(--txt)}
+.logo{position:relative;display:block;margin:0 auto;width:min(94%,400px)}
+.logo img{display:block;width:100%;height:auto;filter:drop-shadow(0 8px 24px rgba(215,163,80,.22))}
+.motto{margin:6px 0 0;font-size:11px;font-weight:800;letter-spacing:.22em;color:var(--txt)}
 .motto i{font-style:normal;color:var(--cu)}
 .city{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:6px 14px;border-radius:999px;font-size:12px;font-weight:700;color:var(--cu2);border:1px solid var(--line);background:rgba(215,163,80,.08)}
 .city svg{width:14px;height:14px}
@@ -113,7 +111,7 @@ a.ghost{color:var(--cu2);border:1.5px solid var(--cu);background:rgba(215,163,80
   data-nequi-titular="Alejandro Salazar">
 
 <header class="hero">
-  <h1 style="margin:0"><span class="logo"><img src="applecellpro-logo.jpg" alt="Apple CellPro" width="760" height="266"></span></h1>
+  <h1 style="margin:0"><span class="logo"><img src="applecellpro-logo.png" alt="Apple CellPro" width="800" height="343"></span></h1>
   <p class="motto">TECNOLOGÍA <i>✦</i> CALIDAD <i>✦</i> CONFIANZA</p>
   <span class="city"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Carrera 14 # 10-93 · Buga</span>
   <div class="chips" aria-label="Lo que ofrecemos">
