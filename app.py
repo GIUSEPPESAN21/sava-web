@@ -20,6 +20,7 @@ import content
 
 importlib.reload(content)  # Streamlit Cloud: siempre usa la última versión de content.py
 from content import (
+    CLIENTS,
     EMAIL,
     INSTAGRAM,
     INSTAGRAM_DM,
@@ -248,6 +249,26 @@ html(f"""
 <div class="head" data-reveal><div class="kicker">{T['faq_kicker']}</div><div class="h2">{T['faq_title']}</div></div>
 <div class="faq">{faq}</div>
 </div></section>
+""")
+
+# ---------------------------------------------------------------- clientes: carrusel de logos (solo autorizados)
+clients = [c for c in CLIENTS if c.get("autorizado")]
+if clients:
+    def tile(c: dict, hidden: bool) -> str:
+        extra = ' aria-hidden="true" tabindex="-1"' if hidden else ""
+        return (f'<a class="lw-tile" href="{c["instagram"]}" {EXT}{extra} title="{c["name"]}">'
+                f'<span class="lw-logo"><img src="{b64(c["logo"])}" alt="Logo de {c["name"]}" loading="lazy"></span>'
+                f'<b>{c["name"]}</b><small>{c[lang]}</small></a>')
+    # El carrusel se mueve media pista y vuelve a empezar: la segunda mitad es copia de la primera.
+    # Solo la primera vuelta de logos es "real" para lectores de pantalla y teclado; las copias se ocultan.
+    reps = max(2, -(-8 // len(clients)))  # cada mitad con al menos 8 logos para llenar pantallas anchas
+    track = "".join(tile(c, hidden=(i >= len(clients))) for i, c in enumerate(clients * reps * 2))
+    html(f"""
+<section class="sec clients-sec" id="clientes"><div class="wrap">
+<div class="head" data-reveal><div class="kicker">{T['clients_kicker']}</div><div class="h2">{T['clients_title']}</div><p class="lead">{T['clients_lead']}</p></div>
+</div>
+<div class="logo-wall" data-reveal><div class="lw-track" style="--n:{len(clients) * reps}">{track}</div></div>
+</section>
 """)
 
 # ---------------------------------------------------------------- contacto: todas las opciones

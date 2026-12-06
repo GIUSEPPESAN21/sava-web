@@ -82,5 +82,40 @@ def test_redes_con_publicaciones_de_instagram_y_tiktok():
 def test_pagina_corta_y_sin_secciones_viejas():
     html = page(run("es"))
     secciones = re.findall(r'<section class="[^"]*" id="(\w+)"', html)
-    assert secciones == ["inicio", "como", "servicios", "redes", "faq", "contacto"]
+    assert secciones == ["inicio", "como", "servicios", "redes", "faq", "clientes", "contacto"]
     assert 'id="nosotros"' not in html and "SAVA Flow" not in html
+
+
+def test_clientes_solo_autorizados_con_su_instagram():
+    import content
+    html = page(run("es"))
+    sec = html[html.index('id="clientes"'):html.index('id="contacto"')]
+    autorizados = [c for c in content.CLIENTS if c["autorizado"]]
+    assert autorizados, "debe haber al menos un cliente autorizado"
+    for c in content.CLIENTS:
+        if c["autorizado"]:
+            assert c["name"] in sec and c["instagram"] in sec, c["name"]
+            assert (Path(APP).parent / "assets" / c["logo"]).exists(), c["logo"]
+        else:
+            assert c["name"] not in sec, f"{c['name']} no ha autorizado"
+    # la primera vuelta es accesible; las copias del carrusel quedan ocultas
+    assert sec.count('class="lw-tile"') >= 2 * len(autorizados)
+    assert sec.count('aria-hidden="true" tabindex="-1"') == sec.count('class="lw-tile"') - len(autorizados)
+
+
+def test_cliente_sin_autorizacion_no_aparece():
+    """Copia temporal de la página donde NuwandaPlay pierde la autorización."""
+    src = Path(APP).read_text(encoding="utf-8")
+    linea = 'clients = [c for c in CLIENTS if c.get("autorizado")]'
+    assert linea in src
+    src = src.replace(linea, 'CLIENTS = [dict(c, autorizado=c["name"] != "NuwandaPlay") for c in CLIENTS]\n' + linea)
+    tmp = Path(APP).parent / "_prueba_autorizacion.py"
+    tmp.write_text(src, encoding="utf-8")
+    try:
+        at = AppTest.from_file(str(tmp), default_timeout=30)
+        at.run()
+        html = page(at)
+    finally:
+        tmp.unlink()
+    assert not at.exception
+    assert "Apple CellPro" in html and "NuwandaPlay" not in html
