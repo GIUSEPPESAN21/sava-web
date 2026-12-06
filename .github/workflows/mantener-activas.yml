@@ -2,7 +2,8 @@ name: Mantener activas las apps y páginas de pago
 
 on:
   schedule:
-    - cron: "23 */4 * * *"   # cada 4 horas (UTC); Streamlit duerme las apps a las 12 h sin visitas
+    - cron: "23 * * * *"     # cada hora en el minuto 23 (UTC). GitHub a veces retrasa o salta corridas
+                             # programadas; con una por hora, aunque falten varias, nunca se llega a las 12 h
   workflow_dispatch: {}       # botón "Run workflow" para correrlo a mano
   push:
     branches: [main]
