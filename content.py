@@ -24,6 +24,21 @@ INSTAGRAM_DM = "https://ig.me/m/savasoftware"
 SITE_URL = "https://savasoftware.streamlit.app"
 
 
+# Negocios que trabajan con SAVA (carrusel de logos, antes del contacto).
+# Regla: solo aparecen los que tengan autorizacion escrita del dueño (autorizado=True).
+# Para quitar uno, pon autorizado=False; para agregar uno, suma una línea y su logo en assets/clientes/.
+CLIENTS = [
+    {"name": "Ola Tata", "logo": "clientes/olatata.jpg", "instagram": "https://www.instagram.com/olatata_1",
+     "es": "Bolsos y accesorios · Buga y Tuluá", "en": "Bags and accessories · Buga and Tuluá", "autorizado": True},
+    {"name": "Apple CellPro", "logo": "clientes/applecellpro.jpg", "instagram": "https://www.instagram.com/applecellpro",
+     "es": "Celulares y servicio técnico · Buga", "en": "Phones and repairs · Buga", "autorizado": True},
+    {"name": "Buga Accesorios", "logo": "clientes/bugaaccesorios.png", "instagram": "https://www.instagram.com/bugaaccesorios",
+     "es": "Accesorios y servicio técnico · Buga", "en": "Accessories and repairs · Buga", "autorizado": True},
+    {"name": "NuwandaPlay", "logo": "clientes/nuwandaplay.jpg", "instagram": "https://www.instagram.com/nuwandaplay",
+     "es": "Figuras y videojuegos · Buga", "en": "Figures and video games · Buga", "autorizado": True},
+]
+
+
 TEXT = {
     "es": {
         "page_title": "SAVA Software | Software e IA para pymes",
@@ -94,6 +109,10 @@ TEXT = {
             ("¿Funciona en el celular?", "Sí. Puedes vender, revisar tu inventario y ver tus reportes desde el computador o desde el celular."),
             ("¿Dónde trabajan?", "En Buga, Tuluá y Cali, con instalación y capacitación presencial en tu negocio."),
         ],
+        # Clientes
+        "clients_kicker": "Clientes",
+        "clients_title": "Negocios que ya <span class='hl'>confían en SAVA</span>",
+        "clients_lead": "Tiendas del Valle del Cauca que ya venden y cobran con nuestras herramientas.",
         # Contacto
         "cta_kicker": "Contacto",
         "cta_title": "Agenda tu <span class='hl'>diagnóstico gratis</span>",
@@ -177,6 +196,9 @@ TEXT = {
             ("Does it work on my phone?", "Yes. You can sell, check your inventory and see your reports from a computer or a phone."),
             ("Where do you work?", "In Buga, Tuluá and Cali (Valle del Cauca, Colombia), with on-site installation and training."),
         ],
+        "clients_kicker": "Clients",
+        "clients_title": "Businesses that already <span class='hl'>trust SAVA</span>",
+        "clients_lead": "Stores in Valle del Cauca that already sell and get paid with our tools.",
         "cta_kicker": "Contact",
         "cta_title": "Book your <span class='hl'>free assessment</span>",
         "cta_chips": ["30 minutes", "Free", "No strings attached"],

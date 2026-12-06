@@ -604,3 +604,20 @@ section.sec{padding:84px 0;scroll-margin-top:66px;position:relative;}
   .lockup img,.float,.svc-card:after,.dev-top span:before{animation:none!important;}
   .device{transform:none;}
 }
+
+/* ---------- Clientes: carrusel de logos ---------- */
+.clients-sec{padding:84px 0 70px;background:linear-gradient(180deg,#fff,#F6F8FB);}
+.clients-sec .lead{font-size:17px;color:var(--muted);max-width:620px;margin:0 auto!important;line-height:1.6;}
+.logo-wall{position:relative;overflow:hidden;margin-top:34px;padding:14px 0 18px;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);}
+.lw-track{display:flex;gap:22px;width:max-content;animation:marq calc(var(--n,8) * 4.5s) linear infinite;}
+.logo-wall:hover .lw-track{animation-play-state:paused;}
+.lw-tile{flex:none;width:230px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 14px 14px;background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:0 10px 26px rgba(15,23,42,.06);text-align:center;transition:transform .3s var(--ease),box-shadow .3s var(--ease),border-color .3s;}
+.lw-tile:hover{transform:translateY(-6px);box-shadow:0 22px 44px rgba(37,99,235,.16);border-color:#BFD3FF;}
+.lw-logo{height:92px;width:100%;display:flex;align-items:center;justify-content:center;}
+.lw-logo img{max-height:92px;max-width:190px;width:auto;height:auto;border-radius:12px;filter:grayscale(.15);transition:filter .3s,transform .3s var(--ease);}
+.lw-tile:hover .lw-logo img{filter:none;transform:scale(1.05);}
+.lw-tile b{font-size:15.5px;font-weight:900;color:var(--ink);margin-top:4px;}
+.lw-tile small{font-size:12.5px;color:var(--muted);line-height:1.35;}
+@media (max-width:560px){ .lw-tile{width:190px;} .lw-logo{height:78px;} .lw-logo img{max-height:78px;max-width:160px;} }
+@media (prefers-reduced-motion:reduce){ .lw-track{animation:none;flex-wrap:wrap;justify-content:center;width:auto;} .lw-tile[aria-hidden="true"]{display:none;} .logo-wall{-webkit-mask-image:none;mask-image:none;} }
