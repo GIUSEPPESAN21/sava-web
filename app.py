@@ -22,7 +22,6 @@ importlib.reload(content)  # Streamlit Cloud: siempre usa la última versión de
 from content import (
     CLIENTS,
     EMAIL,
-    FEED,
     INSTAGRAM,
     INSTAGRAM_DM,
     INSTAGRAM_USER,
@@ -130,10 +129,10 @@ html(f"""
 </div><div class="progress"><i></i></div></div>
 """)
 
-# ---------------------------------------------------------------- portada: logo, promesa, contacto y demo en vivo
+# ---------------------------------------------------------------- portada: logo, promesa y contacto
 trust = "".join(f'<span style="--i:{i}">{ICONS["check"]}{t}</span>' for i, t in enumerate(T["trust"]))
-steps = "".join(f'<button type="button" class="dm-step{" on" if i == 0 else ""}" data-seek="{s}">{label}</button>'
-                for i, (s, label) in enumerate(T["demo_steps"]))
+orbit = "".join(f'<a class="orb o{i}" href="#servicios" target="_self">{ICONS[s["key"]]}<b><small>SAVA</small> {s["name"]}</b></a>'
+                for i, s in enumerate(T["services"]))
 html(f"""
 <section class="hero hero2" id="inicio">
 <div class="aurora"><i class="a1"></i><i class="a2"></i><i class="a3"></i></div>
@@ -146,22 +145,38 @@ html(f"""
 <p class="hero-lead">{T['hero_lead']}</p>
 <div class="ctas">
 <a class="btn btn-wa btn-lg shine" href="{WA_DEFAULT}" {EXT}>{SOCIAL_SVG['whatsapp']}<span>{T['hero_wa']}</span></a>
-<a class="btn btn-ig btn-lg" href="{INSTAGRAM}" {EXT}>{SOCIAL_SVG['instagram']}<span>{T['hero_ig']}</span></a>
+<a class="btn btn-ig btn-lg" href="{INSTAGRAM_DM}" {EXT}>{SOCIAL_SVG['instagram']}<span>{T['hero_ig']}</span></a>
 </div>
 <div class="trust">{trust}</div>
 </div>
-<div class="h2-demo" data-demo>
-<div class="device">
-<div class="dev-top"><i></i><i></i><i></i><span>{T['demo_label']}</span></div>
-<div class="dm-video"><video src="{b64('demo_corto.mp4')}" autoplay muted loop playsinline preload="auto"></video><div class="dm-bar"><i></i></div></div>
-</div>
-<div class="float f1">{ICONS['bell']}<span>{T['float1']}</span></div>
-<div class="float f2">{SOCIAL_SVG['whatsapp']}<span>{T['float2']}</span></div>
-<div class="dm-steps chips">{steps}</div>
-<p class="demo-cap">{T['demo_note']}</p>
+<div class="h2-orbit" aria-label="{T['svc_kicker']}">
+<div class="core"><span class="halo"></span><span class="ring r1"></span><span class="ring r2"></span><img src="{b64('colibri_blanco.png')}" alt=""></div>
+{orbit}
 </div>
 </div>
 </section>
+""")
+
+# ---------------------------------------------------------------- productos (sin precios: qué hacen + WhatsApp e Instagram)
+cards = ""
+for i, s in enumerate(T["services"]):
+    items = "".join(f"<li>{ICONS['check']}<span>{x}</span></li>" for x in s["how"])
+    cards += f"""
+<article class="svc-card spot svc-{s['key']}" data-reveal style="--d:{i * .08:.2f}s">
+<div class="svc-top"><span class="svc-ico">{ICONS[s['key']]}</span><div><div class="svc-name"><small>SAVA</small>{s['name']}</div><span class="svc-tag">{s['tag']}</span></div></div>
+<p class="svc-line">{s['line']}</p>
+<ul class="svc-how">{items}</ul>
+<div class="svc-btns">
+<a class="btn btn-wa" href="{wa_link(s['wa'])}" {EXT}>{SOCIAL_SVG['whatsapp']}<span>{T['svc_wa']}</span></a>
+<a class="btn btn-ig" href="{INSTAGRAM_DM}" {EXT}>{SOCIAL_SVG['instagram']}<span>{T['svc_ig']}</span></a>
+</div>
+</article>"""
+html(f"""
+<section class="sec bg2" id="servicios"><div class="wrap">
+<div class="head" data-reveal><div class="kicker">{T['svc_kicker']}</div><div class="h2">{T['svc_title']}</div></div>
+<div class="svc-grid">{cards}</div>
+<p class="svc-note">{T['svc_note']}</p>
+</div></section>
 """)
 
 # ---------------------------------------------------------------- cómo funciona (3 pasos)
@@ -176,48 +191,19 @@ html(f"""
 </div></section>
 """)
 
-# ---------------------------------------------------------------- servicios (sin precios: cómo funciona + WhatsApp e Instagram)
-cards = ""
-for i, s in enumerate(T["services"]):
-    items = "".join(f"<li>{ICONS['check']}<span>{x}</span></li>" for x in s["how"])
-    cards += f"""
-<article class="svc-card spot svc-{s['key']}" data-reveal style="--d:{i * .08:.2f}s">
-<div class="svc-top"><span class="svc-ico">{ICONS[s['key']]}</span><div><div class="svc-name"><small>SAVA</small>{s['name']}</div><span class="svc-tag">{s['tag']}</span></div></div>
-<p class="svc-line">{s['line']}</p>
-<ul class="svc-how">{items}</ul>
-<div class="svc-ask">{T['svc_ask']} SAVA {s['name']}</div>
-<div class="svc-btns">
-<a class="btn btn-wa" href="{wa_link(s['wa'])}" {EXT}>{SOCIAL_SVG['whatsapp']}<span>{T['svc_wa']}</span></a>
-<a class="btn btn-ig" href="{INSTAGRAM_DM}" {EXT}>{SOCIAL_SVG['instagram']}<span>{T['svc_ig']}</span></a>
-</div>
-</article>"""
-html(f"""
-<section class="sec bg2" id="servicios"><div class="wrap">
-<div class="head" data-reveal><div class="kicker">{T['svc_kicker']}</div><div class="h2">{T['svc_title']}</div></div>
-<div class="svc-grid">{cards}</div>
-<div class="svc-swipe" aria-hidden="true"><i></i><i></i><i></i><i></i><span>{T['svc_swipe']}</span></div>
-<p class="svc-note">{T['svc_note']}</p>
+# ---------------------------------------------------------------- clientes: logos fijos (solo autorizados), sin movimiento
+clients = [c for c in CLIENTS if c.get("autorizado")]
+if clients:
+    tiles = "".join(
+        f'<a class="lw-tile" href="{c["instagram"]}" {EXT} title="{c["name"]}" data-reveal style="--d:{i * .06:.2f}s">'
+        f'<span class="lw-logo"><img src="{b64(c["logo"])}" alt="Logo de {c["name"]}" loading="lazy"></span>'
+        f'<b>{c["name"]}</b><small>{c[lang]}</small></a>'
+        for i, c in enumerate(clients))
+    html(f"""
+<section class="sec clients-sec" id="clientes"><div class="wrap">
+<div class="head" data-reveal><div class="kicker">{T['clients_kicker']}</div><div class="h2">{T['clients_title']}</div></div>
+<div class="logo-grid">{tiles}</div>
 </div></section>
-""")
-
-# ---------------------------------------------------------------- redes: últimas publicaciones (imágenes propias)
-# Se usan imágenes propias en vez de los insertos de Instagram/TikTok: siempre cargan, pesan poco y no alargan la página.
-# Para cambiarlas, reemplaza los archivos de static/redes/ (formato 3:4) y ajusta FEED en content.py.
-feed = "".join(
-    f'<a class="fd-it" href="{INSTAGRAM if red == "ig" else TIKTOK}" {EXT} aria-label="{alt}">'
-    f'<img src="app/static/redes/{img}" alt="{alt}" loading="lazy" width="420" height="560">'
-    f'<span class="fd-red {red}">{SOCIAL_SVG["instagram" if red == "ig" else "tiktok"]}</span></a>'
-    for img, red, alt in FEED)
-html(f"""
-<section class="sec social-sec" id="redes"><div class="wrap">
-<div class="head" data-reveal><div class="kicker">{T['social_kicker']}</div><div class="h2">{T['social_title']}</div></div>
-</div>
-<div class="feed" data-reveal>{feed}</div>
-<div class="wrap"><div class="fd-btns">
-<a class="btn btn-ig" href="{INSTAGRAM}" {EXT}>{SOCIAL_SVG['instagram']}<span>@{INSTAGRAM_USER}</span></a>
-<a class="btn btn-tt" href="{TIKTOK}" {EXT}>{SOCIAL_SVG['tiktok']}<span>@{TIKTOK_USER}</span></a>
-</div></div>
-</section>
 """)
 
 # ---------------------------------------------------------------- preguntas frecuentes (sin precios)
@@ -228,26 +214,6 @@ html(f"""
 <div class="head" data-reveal><div class="kicker">{T['faq_kicker']}</div><div class="h2">{T['faq_title']}</div></div>
 <div class="faq">{faq}</div>
 </div></section>
-""")
-
-# ---------------------------------------------------------------- clientes: carrusel de logos (solo autorizados)
-clients = [c for c in CLIENTS if c.get("autorizado")]
-if clients:
-    def tile(c: dict, hidden: bool) -> str:
-        extra = ' aria-hidden="true" tabindex="-1"' if hidden else ""
-        return (f'<a class="lw-tile" href="{c["instagram"]}" {EXT}{extra} title="{c["name"]}">'
-                f'<span class="lw-logo"><img src="{b64(c["logo"])}" alt="Logo de {c["name"]}" loading="lazy"></span>'
-                f'<b>{c["name"]}</b><small>{c[lang]}</small></a>')
-    # El carrusel se mueve media pista y vuelve a empezar: la segunda mitad es copia de la primera.
-    # Solo la primera vuelta de logos es "real" para lectores de pantalla y teclado; las copias se ocultan.
-    reps = max(2, -(-8 // len(clients)))  # cada mitad con al menos 8 logos para llenar pantallas anchas
-    track = "".join(tile(c, hidden=(i >= len(clients))) for i, c in enumerate(clients * reps * 2))
-    html(f"""
-<section class="sec clients-sec" id="clientes"><div class="wrap">
-<div class="head" data-reveal><div class="kicker">{T['clients_kicker']}</div><div class="h2">{T['clients_title']}</div><p class="lead">{T['clients_lead']}</p></div>
-</div>
-<div class="logo-wall" data-reveal><div class="lw-track" style="--n:{len(clients) * reps}">{track}</div></div>
-</section>
 """)
 
 # ---------------------------------------------------------------- contacto: todas las opciones

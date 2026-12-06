@@ -51,14 +51,13 @@ def test_cada_servicio_con_whatsapp_e_instagram():
         assert c.count("<li>") == 4, "cómo funciona en 4 puntos"
 
 
-def test_portada_logo_contacto_y_demo_rapido():
+def test_portada_logo_contacto_y_productos():
     html = page(run("es"))
-    hero = html[html.index('id="inicio"'):html.index('id="como"')]
+    hero = html[html.index('id="inicio"'):html.index('id="servicios"')]
     assert 'class="lockup"' in hero and "data:image/png;base64," in hero, "logo grande en la portada"
     assert "btn btn-wa" in hero and "btn btn-ig" in hero
-    assert "data:video/mp4;base64," in hero and hero.count("data-seek=") == 4
-    video = Path(APP).parent / "assets" / "demo_corto.mp4"
-    assert video.stat().st_size < 300_000
+    assert hero.count('class="orb ') == 4, "los 4 productos en la portada"
+    assert "<video" not in html, "sin demo de la app"
 
 
 def test_todas_las_opciones_de_contacto():
@@ -70,32 +69,26 @@ def test_todas_las_opciones_de_contacto():
         assert enlace in contacto, enlace
 
 
-def test_redes_con_publicaciones_de_instagram_y_tiktok():
-    """Imágenes propias (siempre cargan), no insertos de terceros que fallan o alargan la página."""
-    import content
+def test_sin_deslizar_ni_carruseles():
+    """Todo se ve con solo bajar: nada se desliza a los lados ni se mueve solo."""
+    css = (Path(APP).parent / "assets" / "style.css").read_text(encoding="utf-8")
+    assert "scroll-snap" not in css and "overflow-x:auto" not in css
     html = page(run("es"))
-    sec = html[html.index('id="redes"'):html.index('id="faq"')]
-    assert sec.count('class="fd-it"') == len(content.FEED) == 8
-    assert "https://www.instagram.com/savasoftware" in sec and "https://www.tiktok.com/@sava_tech_ia" in sec
-    assert [r for _, r, _ in content.FEED] == ["ig", "tt"] * 4, "Instagram y TikTok intercalados"
-    for img, _, alt in content.FEED:
-        assert (Path(APP).parent / "static" / "redes" / img).exists(), img
-        assert "$" not in alt
-    src = Path(APP).read_text(encoding="utf-8")
-    assert "embed.js" not in src, "sin insertos de terceros"
+    for viejo in ('id="redes"', "lw-track", "logo-wall", 'class="feed"', "embed.js"):
+        assert viejo not in html, viejo
 
 
 def test_pagina_corta_y_sin_secciones_viejas():
     html = page(run("es"))
     secciones = re.findall(r'<section class="[^"]*" id="(\w+)"', html)
-    assert secciones == ["inicio", "como", "servicios", "redes", "faq", "clientes", "contacto"]
+    assert secciones == ["inicio", "servicios", "como", "clientes", "faq", "contacto"]
     assert 'id="nosotros"' not in html and "SAVA Flow" not in html
 
 
 def test_clientes_solo_autorizados_con_su_instagram():
     import content
     html = page(run("es"))
-    sec = html[html.index('id="clientes"'):html.index('id="contacto"')]
+    sec = html[html.index('id="clientes"'):html.index('id="faq"')]
     autorizados = [c for c in content.CLIENTS if c["autorizado"]]
     assert autorizados, "debe haber al menos un cliente autorizado"
     for c in content.CLIENTS:
@@ -104,9 +97,7 @@ def test_clientes_solo_autorizados_con_su_instagram():
             assert (Path(APP).parent / "assets" / c["logo"]).exists(), c["logo"]
         else:
             assert c["name"] not in sec, f"{c['name']} no ha autorizado"
-    # la primera vuelta es accesible; las copias del carrusel quedan ocultas
-    assert sec.count('class="lw-tile"') >= 2 * len(autorizados)
-    assert sec.count('aria-hidden="true" tabindex="-1"') == sec.count('class="lw-tile"') - len(autorizados)
+    assert sec.count('class="lw-tile"') == len(autorizados), "cada cliente una sola vez, sin copias de carrusel"
 
 
 def test_cliente_sin_autorizacion_no_aparece():

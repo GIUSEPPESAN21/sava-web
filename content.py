@@ -24,19 +24,6 @@ INSTAGRAM_DM = "https://ig.me/m/savasoftware"
 SITE_URL = "https://savasoftware.streamlit.app"
 
 
-# Últimas publicaciones (imagen en static/redes/, red "ig" o "tt", texto alternativo).
-# Solo piezas SIN precios. Se intercalan Instagram y TikTok.
-FEED = [
-    ("ig1.jpg", "ig", "Tu negocio creció. Tu cuaderno no."),
-    ("tt1.jpg", "tt", "SAVA Stock: inventario y ventas en tiempo real"),
-    ("ig2.jpg", "ig", "Esto es todo lo que hacemos"),
-    ("tt2.jpg", "tt", "Solo 3 de cada 10 mipymes superan los 5 años"),
-    ("ig3.jpg", "ig", "Así trabajamos contigo"),
-    ("tt3.jpg", "tt", "De cero a tu negocio en orden, en 5 pasos"),
-    ("ig4.jpg", "ig", "IA en la cadena de suministro: los datos"),
-    ("tt4.jpg", "tt", "Agenda tu diagnóstico gratis"),
-]
-
 # Negocios que trabajan con SAVA (carrusel de logos, antes del contacto).
 # Regla: solo aparecen los que tengan autorizacion escrita del dueño (autorizado=True).
 # Para quitar uno, pon autorizado=False; para agregar uno, suma una línea y su logo en assets/clientes/.
@@ -55,7 +42,7 @@ CLIENTS = [
 TEXT = {
     "es": {
         "page_title": "SAVA Software | Software e IA para pymes",
-        "nav": [("como", "Cómo funciona"), ("servicios", "Servicios"), ("redes", "Redes"), ("contacto", "Contacto")],
+        "nav": [("servicios", "Productos"), ("como", "Cómo funciona"), ("clientes", "Clientes"), ("contacto", "Contacto")],
         "nav_cta": "Escríbenos",
         "wa_default": "Hola SAVA, quiero mi diagnóstico gratis de 30 min. Mi negocio y ciudad: ",
         "mail_subject": "Diagnóstico gratis · SAVA Software",
@@ -65,13 +52,8 @@ TEXT = {
         "hero_title": "Tu negocio,<br><span class='hl'>bajo control.</span>",
         "hero_lead": "Inventario y ventas en un programa con la marca de tu negocio. Lo instalamos en tu local y capacitamos a tu equipo.",
         "hero_wa": "Hablar por WhatsApp",
-        "hero_ig": "Ver Instagram",
+        "hero_ig": "Escribir por Instagram",
         "trust": ["Con tu logo y colores", "Instalado en tu local", "Soporte por WhatsApp"],
-        "demo_label": "Demo en vivo · 12 s",
-        "demo_steps": [(0, "Vende"), (3.5, "Elige el canal"), (5.0, "Cobra"), (10.0, "Cuadra la caja")],
-        "demo_note": "Programa real de SAVA con datos de prueba.",
-        "float1": "Stock bajo · Pedir",
-        "float2": "Resumen del día enviado",
         # Cómo funciona
         "how_kicker": "Cómo funciona",
         "how_title": "De la primera charla a <span class='hl'>tu negocio en orden</span>",
@@ -79,9 +61,8 @@ TEXT = {
                 ("Demo con tus productos", "En 48 horas ves el programa con tu logo y tus productos."),
                 ("Lo instalamos contigo", "Cargamos tu inventario y capacitamos a tu equipo en tu local.")],
         # Servicios
-        "svc_kicker": "Servicios",
+        "svc_kicker": "Productos",
         "svc_title": "Todo lo que tu negocio <span class='hl'>necesita para vender más</span>",
-        "svc_ask": "Pregúntanos por",
         "svc_wa": "WhatsApp",
         "svc_ig": "Instagram",
         "services": [
@@ -106,11 +87,8 @@ TEXT = {
                      "Corrección de fallas", "Mejoras al programa cada mes"],
              "wa": "Hola SAVA, quiero saber cómo funciona el soporte SAVA Care. Mi negocio y ciudad: "},
         ],
-        "svc_swipe": "Desliza para ver más",
         "svc_note": "SAVA trabaja junto a tu facturador electrónico (Alegra, Siigo u otro); no lo reemplaza.",
         # Redes
-        "social_kicker": "Síguenos",
-        "social_title": "Lo último en <span class='hl'>nuestras redes</span>",
         # Preguntas
         "faq_kicker": "Preguntas frecuentes",
         "faq_title": "Lo que más nos <span class='hl'>preguntan</span>",
@@ -123,7 +101,6 @@ TEXT = {
         # Clientes
         "clients_kicker": "Clientes",
         "clients_title": "Negocios que ya <span class='hl'>confían en SAVA</span>",
-        "clients_lead": "Tiendas del Valle del Cauca que ya venden y cobran con nuestras herramientas.",
         # Contacto
         "cta_kicker": "Contacto",
         "cta_title": "Agenda tu <span class='hl'>diagnóstico gratis</span>",
@@ -145,7 +122,7 @@ TEXT = {
     },
     "en": {
         "page_title": "SAVA Software | Software and AI for small businesses",
-        "nav": [("como", "How it works"), ("servicios", "Services"), ("redes", "Social"), ("contacto", "Contact")],
+        "nav": [("servicios", "Products"), ("como", "How it works"), ("clientes", "Clients"), ("contacto", "Contact")],
         "nav_cta": "Message us",
         "wa_default": "Hi SAVA, I would like my free 30-min assessment. My business and city: ",
         "mail_subject": "Free assessment · SAVA Software",
@@ -154,21 +131,15 @@ TEXT = {
         "hero_title": "Your business,<br><span class='hl'>under control.</span>",
         "hero_lead": "Inventory and sales software with your business's brand. We install it on site and train your team.",
         "hero_wa": "Chat on WhatsApp",
-        "hero_ig": "See Instagram",
+        "hero_ig": "Message on Instagram",
         "trust": ["Your logo and colors", "Installed on site", "WhatsApp support"],
-        "demo_label": "Live demo · 12 s",
-        "demo_steps": [(0, "Sell"), (3.5, "Pick the channel"), (5.0, "Charge"), (10.0, "Cash count")],
-        "demo_note": "Real SAVA software shown with test data.",
-        "float1": "Low stock · Reorder",
-        "float2": "Daily summary sent",
         "how_kicker": "How it works",
         "how_title": "From the first chat to <span class='hl'>an organized business</span>",
         "how": [("Free assessment", "30 minutes to understand your business and what you need."),
                 ("Demo with your products", "In 48 hours you see the software with your logo and products."),
                 ("We install it with you", "We load your inventory and train your team on site.")],
-        "svc_kicker": "Services",
+        "svc_kicker": "Products",
         "svc_title": "Everything your business <span class='hl'>needs to sell more</span>",
-        "svc_ask": "Ask us about",
         "svc_wa": "WhatsApp",
         "svc_ig": "Instagram",
         "services": [
@@ -193,10 +164,7 @@ TEXT = {
                      "Bug fixes", "Software upgrades every month"],
              "wa": "Hi SAVA, I would like to know how SAVA Care support works. My business and city: "},
         ],
-        "svc_swipe": "Swipe to see more",
         "svc_note": "SAVA works alongside your e-invoicing tool (Alegra, Siigo or other); it does not replace it.",
-        "social_kicker": "Follow us",
-        "social_title": "Latest from <span class='hl'>our social media</span>",
         "faq_kicker": "FAQ",
         "faq_title": "What people <span class='hl'>ask us</span>",
         "faq": [
@@ -207,7 +175,6 @@ TEXT = {
         ],
         "clients_kicker": "Clients",
         "clients_title": "Businesses that already <span class='hl'>trust SAVA</span>",
-        "clients_lead": "Stores in Valle del Cauca that already sell and get paid with our tools.",
         "cta_kicker": "Contact",
         "cta_title": "Book your <span class='hl'>free assessment</span>",
         "cta_chips": ["30 minutes", "Free", "No strings attached"],
