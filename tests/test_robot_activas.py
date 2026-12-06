@@ -18,6 +18,7 @@ def test_vigila_las_dos_apps():
     assert '"https://savasoftware.streamlit.app/"' in ROBOT
 
 
-def test_corre_antes_de_las_12_horas_de_sueno():
-    m = re.search(r'cron: "(\S+) \*/(\d+) \* \* \*"', FLUJO)
-    assert m and int(m.group(2)) <= 6
+def test_corre_al_menos_cada_hora():
+    """Streamlit duerme las apps a las 12 h; GitHub puede saltarse corridas, así que va cada hora."""
+    m = re.search(r'cron: "(\d+) (\S+) \* \* \*"', FLUJO)
+    assert m and m.group(2) == "*"
