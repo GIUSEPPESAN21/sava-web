@@ -24,6 +24,19 @@ INSTAGRAM_DM = "https://ig.me/m/savasoftware"
 SITE_URL = "https://savasoftware.streamlit.app"
 
 
+# Últimas publicaciones (imagen en static/redes/, red "ig" o "tt", texto alternativo).
+# Solo piezas SIN precios. Se intercalan Instagram y TikTok.
+FEED = [
+    ("ig1.jpg", "ig", "Tu negocio creció. Tu cuaderno no."),
+    ("tt1.jpg", "tt", "SAVA Stock: inventario y ventas en tiempo real"),
+    ("ig2.jpg", "ig", "Esto es todo lo que hacemos"),
+    ("tt2.jpg", "tt", "Solo 3 de cada 10 mipymes superan los 5 años"),
+    ("ig3.jpg", "ig", "Así trabajamos contigo"),
+    ("tt3.jpg", "tt", "De cero a tu negocio en orden, en 5 pasos"),
+    ("ig4.jpg", "ig", "IA en la cadena de suministro: los datos"),
+    ("tt4.jpg", "tt", "Agenda tu diagnóstico gratis"),
+]
+
 # Negocios que trabajan con SAVA (carrusel de logos, antes del contacto).
 # Regla: solo aparecen los que tengan autorizacion escrita del dueño (autorizado=True).
 # Para quitar uno, pon autorizado=False; para agregar uno, suma una línea y su logo en assets/clientes/.
@@ -93,13 +106,11 @@ TEXT = {
                      "Corrección de fallas", "Mejoras al programa cada mes"],
              "wa": "Hola SAVA, quiero saber cómo funciona el soporte SAVA Care. Mi negocio y ciudad: "},
         ],
+        "svc_swipe": "Desliza para ver más",
         "svc_note": "SAVA trabaja junto a tu facturador electrónico (Alegra, Siigo u otro); no lo reemplaza.",
         # Redes
         "social_kicker": "Síguenos",
-        "social_title": "Míranos <span class='hl'>en acción</span>",
-        "social_lead": "Demos, tips de inventario e IA para pymes, y lo último que hacemos con nuestros clientes.",
-        "ig_follow": "Seguir en Instagram",
-        "tt_follow": "Seguir en TikTok",
+        "social_title": "Lo último en <span class='hl'>nuestras redes</span>",
         # Preguntas
         "faq_kicker": "Preguntas frecuentes",
         "faq_title": "Lo que más nos <span class='hl'>preguntan</span>",
@@ -182,12 +193,10 @@ TEXT = {
                      "Bug fixes", "Software upgrades every month"],
              "wa": "Hi SAVA, I would like to know how SAVA Care support works. My business and city: "},
         ],
+        "svc_swipe": "Swipe to see more",
         "svc_note": "SAVA works alongside your e-invoicing tool (Alegra, Siigo or other); it does not replace it.",
         "social_kicker": "Follow us",
-        "social_title": "See us <span class='hl'>in action</span>",
-        "social_lead": "Demos, inventory and AI tips for small businesses, and our latest work with clients.",
-        "ig_follow": "Follow on Instagram",
-        "tt_follow": "Follow on TikTok",
+        "social_title": "Latest from <span class='hl'>our social media</span>",
         "faq_kicker": "FAQ",
         "faq_title": "What people <span class='hl'>ask us</span>",
         "faq": [

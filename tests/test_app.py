@@ -71,12 +71,18 @@ def test_todas_las_opciones_de_contacto():
 
 
 def test_redes_con_publicaciones_de_instagram_y_tiktok():
-    at = run("es")
-    html = page(at)
-    assert 'id="redes"' in html
-    assert "https://www.instagram.com/savasoftware" in html and "https://www.tiktok.com/@sava_tech_ia" in html
+    """Imágenes propias (siempre cargan), no insertos de terceros que fallan o alargan la página."""
+    import content
+    html = page(run("es"))
+    sec = html[html.index('id="redes"'):html.index('id="faq"')]
+    assert sec.count('class="fd-it"') == len(content.FEED) == 8
+    assert "https://www.instagram.com/savasoftware" in sec and "https://www.tiktok.com/@sava_tech_ia" in sec
+    assert [r for _, r, _ in content.FEED] == ["ig", "tt"] * 4, "Instagram y TikTok intercalados"
+    for img, _, alt in content.FEED:
+        assert (Path(APP).parent / "static" / "redes" / img).exists(), img
+        assert "$" not in alt
     src = Path(APP).read_text(encoding="utf-8")
-    assert "instagram.com/embed.js" in src and 'data-embed-type="creator"' in src
+    assert "embed.js" not in src, "sin insertos de terceros"
 
 
 def test_pagina_corta_y_sin_secciones_viejas():

@@ -22,6 +22,7 @@ importlib.reload(content)  # Streamlit Cloud: siempre usa la última versión de
 from content import (
     CLIENTS,
     EMAIL,
+    FEED,
     INSTAGRAM,
     INSTAGRAM_DM,
     INSTAGRAM_USER,
@@ -194,52 +195,30 @@ html(f"""
 <section class="sec bg2" id="servicios"><div class="wrap">
 <div class="head" data-reveal><div class="kicker">{T['svc_kicker']}</div><div class="h2">{T['svc_title']}</div></div>
 <div class="svc-grid">{cards}</div>
+<div class="svc-swipe" aria-hidden="true"><i></i><i></i><i></i><i></i><span>{T['svc_swipe']}</span></div>
 <p class="svc-note">{T['svc_note']}</p>
 </div></section>
 """)
 
-# ---------------------------------------------------------------- redes: últimas publicaciones de Instagram y TikTok
+# ---------------------------------------------------------------- redes: últimas publicaciones (imágenes propias)
+# Se usan imágenes propias en vez de los insertos de Instagram/TikTok: siempre cargan, pesan poco y no alargan la página.
+# Para cambiarlas, reemplaza los archivos de static/redes/ (formato 3:4) y ajusta FEED en content.py.
+feed = "".join(
+    f'<a class="fd-it" href="{INSTAGRAM if red == "ig" else TIKTOK}" {EXT} aria-label="{alt}">'
+    f'<img src="app/static/redes/{img}" alt="{alt}" loading="lazy" width="420" height="560">'
+    f'<span class="fd-red {red}">{SOCIAL_SVG["instagram" if red == "ig" else "tiktok"]}</span></a>'
+    for img, red, alt in FEED)
 html(f"""
 <section class="sec social-sec" id="redes"><div class="wrap">
-<div class="head" data-reveal><div class="kicker">{T['social_kicker']}</div><div class="h2">{T['social_title']}</div><p class="lead">{T['social_lead']}</p></div>
-</div></section>
+<div class="head" data-reveal><div class="kicker">{T['social_kicker']}</div><div class="h2">{T['social_title']}</div></div>
+</div>
+<div class="feed" data-reveal>{feed}</div>
+<div class="wrap"><div class="fd-btns">
+<a class="btn btn-ig" href="{INSTAGRAM}" {EXT}>{SOCIAL_SVG['instagram']}<span>@{INSTAGRAM_USER}</span></a>
+<a class="btn btn-tt" href="{TIKTOK}" {EXT}>{SOCIAL_SVG['tiktok']}<span>@{TIKTOK_USER}</span></a>
+</div></div>
+</section>
 """)
-
-EMBED_CSS = (
-    "<style>html,body{margin:0;background:transparent;font-family:Inter,system-ui,-apple-system,sans-serif}"
-    ".box{display:flex;justify-content:center}"
-    ".fb{box-sizing:border-box;width:100%;max-width:540px;margin:0 auto;padding:34px 24px;border-radius:18px;text-align:center;"
-    "background:linear-gradient(160deg,#0D1117,#1E232B);color:#fff;border:0}"
-    ".fb img{width:84px;height:84px;border-radius:50%;border:3px solid #fff;box-shadow:0 10px 30px rgba(37,99,235,.5)}"
-    ".fb b{display:block;font-size:20px;margin:14px 0 4px}.fb p{margin:0 0 18px;color:#CBD5E1;font-size:14px;line-height:1.5}"
-    ".fb a{display:inline-block;padding:12px 20px;border-radius:12px;color:#fff;font-weight:800;text-decoration:none}"
-    ".ig a{background:linear-gradient(135deg,#F58529,#DD2A7B 50%,#8134AF)}.tt a{background:#000;box-shadow:0 0 0 2px #25F4EE}"
-    "</style>"
-)
-
-
-def fallback(cls: str, url: str, user: str, label: str) -> str:
-    """Tarjeta que se ve mientras carga el inserto oficial (o si la red lo bloquea)."""
-    return (f'<img src="{b64("icono.png")}" alt="SAVA"><b>@{user}</b><p>{T["social_lead"]}</p>'
-            f'<a href="{url}" target="_blank" rel="noopener">{label}</a>')
-
-
-IG_EMBED = (f'{EMBED_CSS}<div class="box"><blockquote class="instagram-media fb ig" '
-            f'data-instgrm-permalink="https://www.instagram.com/{INSTAGRAM_USER}/?utm_source=ig_embed&amp;utm_campaign=loading" '
-            f'data-instgrm-version="14">{fallback("ig", INSTAGRAM, INSTAGRAM_USER, T["ig_follow"])}</blockquote></div>'
-            '<script async src="https://www.instagram.com/embed.js"></script>')
-TT_EMBED = (f'{EMBED_CSS}<div class="box"><blockquote class="tiktok-embed fb tt" cite="{TIKTOK}" data-unique-id="{TIKTOK_USER}" '
-            f'data-embed-type="creator"><section>{fallback("tt", TIKTOK, TIKTOK_USER, T["tt_follow"])}</section></blockquote></div>'
-            '<script async src="https://www.tiktok.com/embed.js"></script>')
-
-with st.container(key="redes_feed"):
-    col_ig, col_tt = st.columns(2, gap="large")
-    with col_ig:
-        embed(IG_EMBED, 600)
-        html(f'<a class="btn btn-ig feed-btn" href="{INSTAGRAM}" {EXT}>{SOCIAL_SVG["instagram"]}<span>{T["ig_follow"]} · @{INSTAGRAM_USER}</span></a>')
-    with col_tt:
-        embed(TT_EMBED, 600)
-        html(f'<a class="btn btn-tt feed-btn" href="{TIKTOK}" {EXT}>{SOCIAL_SVG["tiktok"]}<span>{T["tt_follow"]} · @{TIKTOK_USER}</span></a>')
 
 # ---------------------------------------------------------------- preguntas frecuentes (sin precios)
 faq = "".join(f'<details class="qa" data-reveal><summary>{q}<span class="pm"></span></summary><div class="ans"><p>{a}</p></div></details>'
@@ -295,16 +274,10 @@ html(f"""
 </div></section>
 """)
 
-# ---------------------------------------------------------------- pie de página
-foot_links = "".join(f'<a href="#{a}" target="_self">{label}</a>' for a, label in T["nav"])
+# ---------------------------------------------------------------- pie de página (corto: el contacto completo está arriba)
 html(f"""
 <div class="foot"><div class="wrap">
-<div class="row">
-<div><img src="{b64('logo_blanco.png')}" alt="SAVA Software"><p>{T['footer_tag']}</p></div>
-<div class="flinks">{foot_links}</div>
-<div><b class="follow">{T['follow']}</b>{social_row()}
-<a class="plain" href="{WA_DEFAULT}" {EXT}>WhatsApp {PHONE_DISPLAY}</a><a class="plain" href="{MAIL_LINK}">{EMAIL}</a></div>
-</div>
+<div class="row"><div><img src="{b64('logo_blanco.png')}" alt="SAVA Software"><p>{T['footer_tag']}</p></div></div>
 <details><summary>{T['privacy_title']}</summary><p>{T['privacy']}</p></details>
 <div class="copy">{T['footer_rights']}</div>
 </div></div>
