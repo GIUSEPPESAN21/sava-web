@@ -30,7 +30,7 @@ SITE_URL = "https://savasoftware.streamlit.app"
 CLIENTS = [
     {"name": "Ola Tata", "logo": "clientes/olatata.jpg", "instagram": "https://www.instagram.com/olatata_1",
      "es": "Bolsos y accesorios · Buga y Tuluá", "en": "Bags and accessories · Buga and Tuluá", "autorizado": True},
-    {"name": "Apple CellPro", "logo": "clientes/applecellpro.jpg", "instagram": "https://www.instagram.com/applecellpro",
+    {"name": "Apple CellPro", "logo": "clientes/applecellpro.png", "instagram": "https://www.instagram.com/applecellpro",
      "es": "Celulares y servicio técnico · Buga", "en": "Phones and repairs · Buga", "autorizado": True},
     {"name": "Buga Accesorios", "logo": "clientes/bugaaccesorios.png", "instagram": "https://www.instagram.com/bugaaccesorios",
      "es": "Accesorios y servicio técnico · Buga", "en": "Accessories and repairs · Buga", "autorizado": True},

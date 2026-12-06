@@ -29,8 +29,8 @@ def test_seis_bancos_con_android_e_ios():
 def test_datos_de_la_tarjeta_y_logo_local():
     for dato in ("Carrera 14 # 10-93", "Buga", "319 469 0033", "instagram.com/applecellpro", "Garantía y seguridad"):
         assert dato in HTML, dato
-    assert 'src="applecellpro-logo.jpg"' in HTML
-    assert (Path(__file__).resolve().parents[1] / "static" / "applecellpro-logo.jpg").exists()
+    assert 'src="applecellpro-logo.png"' in HTML
+    assert (Path(__file__).resolve().parents[1] / "static" / "applecellpro-logo.png").exists()
 
 
 # ---------------------------------------------------------------- seguridad
