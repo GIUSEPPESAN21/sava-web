@@ -116,3 +116,9 @@ def test_cliente_sin_autorizacion_no_aparece():
         tmp.unlink()
     assert not at.exception
     assert "Apple CellPro" in html and "NuwandaPlay" not in html
+
+
+def test_oculta_el_perfil_del_creador_de_streamlit():
+    js = (Path(APP).parent / "assets" / "fx.js").read_text(encoding="utf-8")
+    assert "hideCreatorBadge" in js and 'share.streamlit.io/user/' in js
+    assert "try {" in js, "si Streamlit lo bloquea, la página no debe romperse"

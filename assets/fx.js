@@ -155,6 +155,39 @@
   W.addEventListener('scroll', onScroll);
   onScroll();
 
+
+  /* ---------- Ocultar el perfil del creador que pone Streamlit Community Cloud ----------
+     Ese recuadro (avatar y enlace a share.streamlit.io/user/...) está en la página que envuelve
+     a la app, no en la app. Como comparten dominio, se puede ocultar desde aquí.
+     Si Streamlit cambia su página o lo bloquea, no pasa nada: solo vuelve a verse. */
+  (function hideCreatorBadge(){
+    var top;
+    try { top = W.top; if (!top || top === W) return; var td = top.document; if (!td || !td.head) return; } catch (e) { return; }
+    var td = top.document;
+    var SEL = '[class*="profileContainer"],[class*="profilePreview"],[class*="viewerBadge"],' +
+              '[data-testid*="appCreator"],[data-testid*="profile"],a[href*="share.streamlit.io/user/"],' +
+              'a[href*="streamlit.io/cloud"],a[href*="share.streamlit.io/?utm"]';
+    if (!td.getElementById('sava-hide-badge')) {
+      var st = td.createElement('style'); st.id = 'sava-hide-badge';
+      st.textContent = SEL + '{display:none!important;visibility:hidden!important;}';
+      td.head.appendChild(st);
+    }
+    function sweep(){
+      try {
+        td.querySelectorAll('a[href*="share.streamlit.io/user/"]').forEach(function(a){
+          var box = a; for (var i = 0; i < 3 && box.parentElement && box.parentElement !== td.body; i++) {
+            var r = box.parentElement.getBoundingClientRect();
+            if (r.width > 420 || r.height > 160) break;   /* no subir a contenedores grandes */
+            box = box.parentElement;
+          }
+          box.style.setProperty('display', 'none', 'important');
+        });
+      } catch (e) {}
+    }
+    sweep();
+    try { new top.MutationObserver(sweep).observe(td.body, {childList: true, subtree: true}); } catch (e) {}
+  })();
+
   /* ---------- Seguridad: si algo queda oculto, mostrarlo ---------- */
   W.setTimeout(function(){
     D.querySelectorAll('[data-reveal]').forEach(function(el){
