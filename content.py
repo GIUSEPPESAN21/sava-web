@@ -44,19 +44,19 @@ LOCAL_DEMOS = [
     {"name": "Red Wings", "slug": "demo-redwings.html",
      "url": "https://savasoftware.streamlit.app/~/+/app/static/demo-redwings.html",
      "instagram": "https://www.instagram.com/redwingsbga/", "location": "Buga",
-     "accent": "#d6292f", "menu": "pendiente"},
+     "accent": "#b8271c", "logo": "redwings-logo.png", "menu": "ejemplo"},
     {"name": "Café Cero", "slug": "demo-cafe-cero.html",
      "url": "https://savasoftware.streamlit.app/~/+/app/static/demo-cafe-cero.html",
      "instagram": "https://www.instagram.com/cafe.cerobuga/", "location": "Calle 0 sur con Carrera 6 esquina, Buga",
-     "accent": "#a97846", "menu": "no-aplica"},
+     "accent": "#6b4a3a", "logo": "cafecero-logo.png", "menu": "no-aplica"},
     {"name": "Humo Grill", "slug": "demo-humo-grill.html",
      "url": "https://savasoftware.streamlit.app/~/+/app/static/demo-humo-grill.html",
      "instagram": "https://www.instagram.com/humogrill09/", "location": "Esquina carrera 9 con calle 17 sur",
-     "accent": "#e66a32", "menu": "pendiente"},
+     "accent": "#d4271f", "logo": "humogrill-logo.png", "menu": "ejemplo"},
     {"name": "The Cheese House", "slug": "demo-cheese-house.html",
      "url": "https://savasoftware.streamlit.app/~/+/app/static/demo-cheese-house.html",
      "instagram": "https://www.instagram.com/the_cheese_house_losquesudos/", "location": "",
-     "accent": "#e4bd43", "menu": "no-aplica"},
+     "accent": "#ffd21f", "logo": "cheesehouse-logo.png", "menu": "no-aplica"},
 ]
 
 
