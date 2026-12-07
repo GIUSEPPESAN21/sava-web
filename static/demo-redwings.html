@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xJJS2tmHH1x+JKNDD/DMhEH01szV2hEpKd8ISJ0kK+M=' 'sha256-+1HTxyvxTLm2Apztae47nxKuRyurxaM4MZTuAgkZNIs='; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'; manifest-src 'none'; worker-src 'none'">
+<script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){}}else{document.documentElement.classList.add('ok-top')}</script>
+<title>Demo interactiva · Red Wings</title>
+<meta name="description" content="Prototipo interactivo de pedido para Red Wings. Sin pagos ni pedidos reales.">
+<style>
+:root{color-scheme:dark;--bg:#181415;--panel:#241d1e;--ink:#fff8f2;--muted:#d0c0bc;--accent:#e13c38;--line:#57302f}
+*{box-sizing:border-box}html:not(.ok-top) body{display:none}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#652421 0,transparent 58%),var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}main{width:min(100% - 32px,760px);margin:auto;padding:32px 0 56px}.tag{color:#ffaaa2;font-weight:800;letter-spacing:.14em;text-transform:uppercase;font-size:.75rem}.hero,.panel{background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:clamp(20px,5vw,36px);box-shadow:0 16px 48px #0005}h1{font-size:clamp(2rem,8vw,4rem);line-height:1;margin:10px 0 12px;letter-spacing:-.04em}h2{font-size:1.35rem;margin:0 0 12px}.lead,.muted{color:var(--muted)}.badge{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:5px 12px;color:#ffbbb1;font-size:.9rem}.links{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}.button,a{font:inherit}.button,a.link{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:10px 16px;border:1px solid var(--accent);border-radius:12px;background:var(--accent);color:white;text-decoration:none;font-weight:750;cursor:pointer}.button.secondary,a.secondary{background:transparent;color:var(--ink);border-color:var(--line)}.panel{margin-top:20px}.notice{padding:14px 16px;border-left:4px solid var(--accent);border-radius:8px;background:#ffffff09;color:var(--muted)}details{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:14px}summary{cursor:pointer;font-weight:800}summary:focus-visible,button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #ffc9a6;outline-offset:3px}label{display:block;font-weight:700;margin:14px 0 6px}input{width:100%;min-height:46px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#171314;color:var(--ink);font:inherit}input[type=number]{max-width:130px}.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}#status{min-height:1.5em;color:#ffbbb1}footer{margin-top:20px;text-align:center;color:var(--muted);font-size:.85rem} @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header class="hero">
+<span class="tag">Prototipo interactivo · Sin cobro</span>
+<h1>Red Wings</h1>
+<p class="lead">Una muestra de cómo podría verse una experiencia digital para consultar y armar un pedido.</p>
+<span class="badge">Buga</span>
+<nav class="links" aria-label="Redes de Red Wings">
+<a class="link" href="https://www.instagram.com/redwingsbga/" target="_blank" rel="noopener noreferrer">Ver Instagram</a>
+<a class="link secondary" href="https://wa.me/message/QPT6WL2RIJEXD1" target="_blank" rel="noopener noreferrer">WhatsApp del perfil</a>
+</nav>
+</header>
+<section class="panel" aria-labelledby="carta">
+<h2 id="carta">Carta interactiva</h2>
+<p class="notice">No encontramos una carta verificable en la información disponible. No se muestran platos ni precios inventados. Solicita la carta actualizada en el perfil del local.</p>
+<details>
+<summary>Consultar estado de la carta</summary>
+<p class="muted">Carta actualizada pendiente de confirmación por el negocio.</p>
+<a class="link secondary" href="https://www.instagram.com/redwingsbga/" target="_blank" rel="noopener noreferrer">Solicitar carta actualizada</a>
+</details>
+</section>
+<section class="panel" aria-labelledby="pedido">
+<h2 id="pedido">Arma un pedido de demostración</h2>
+<p class="notice">Este es un prototipo: no se envía el pedido, no procesa pagos y no confirma disponibilidad. No ingreses datos personales o de pago.</p>
+<form id="order">
+<label for="item">Producto de ejemplo</label><input id="item" name="item" maxlength="80" autocomplete="off" placeholder="Escribe un producto para probar" required>
+<label for="qty">Cantidad</label><input id="qty" name="qty" type="number" min="1" max="20" value="1" required>
+<div class="actions"><button class="button" type="submit">Añadir a mi demo</button><button class="button secondary" id="clear" type="button">Vaciar demo</button></div>
+</form>
+<ul id="items" aria-label="Artículos del pedido de demostración"></ul>
+<p id="status" role="status" aria-live="polite"></p>
+</section>
+<footer>Prototipo de interfaz · Sin afiliación comercial ni pedidos reales.</footer>
+</main>
+<script>
+(function(){
+var form=document.getElementById('order'),item=document.getElementById('item'),qty=document.getElementById('qty'),status=document.getElementById('status'),list=document.getElementById('items'),entries=[];
+function render(){while(list.firstChild)list.removeChild(list.firstChild);entries.forEach(function(entry){var li=document.createElement('li');li.textContent=entry.count+' × '+entry.name;list.appendChild(li);});}
+form.addEventListener('submit',function(event){event.preventDefault();var name=item.value.trim(),count=Number(qty.value);if(!name||!Number.isInteger(count)||count<1||count>20){status.textContent='Escribe un producto y una cantidad válida (1 a 20).';return}entries.push({name:name,count:count});render();status.textContent='Agregado al pedido demo. No se envió ni se cobró.';item.value='';item.focus();});
+document.getElementById('clear').addEventListener('click',function(){form.reset();qty.value='1';entries=[];render();status.textContent='Pedido de demostración borrado.';item.focus();});
+})();
+</script>
+</body>
+</html>
