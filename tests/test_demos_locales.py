@@ -1,6 +1,7 @@
-"""Seguridad, enlaces y límites de las demos públicas de locales."""
+"""Seguridad, enlaces y límites de las demos públicas de locales (pago Bre-B, carta y cuenta compartida)."""
 import base64
 import hashlib
+import json
 import re
 from pathlib import Path
 
@@ -8,7 +9,7 @@ import content
 
 RAIZ = Path(__file__).resolve().parents[1]
 DEMO_PAGES = [RAIZ / "static" / demo["slug"] for demo in content.LOCAL_DEMOS]
-DOMINIOS_PERMITIDOS = {"www.instagram.com", "wa.me"}
+DOMINIOS_PERMITIDOS = {"www.instagram.com", "wa.me", "apps.apple.com", "play.google.com"}
 
 
 def test_registro_de_demos_no_las_presenta_como_clientes():
@@ -34,7 +35,7 @@ def test_paginas_tienen_csp_hashes_y_protecciones():
         assert '<meta name="robots" content="noindex,nofollow">' in html
 
 
-def test_enlaces_externos_son_solo_perfiles_de_instagram():
+def test_enlaces_externos_son_solo_los_conocidos():
     for path in DEMO_PAGES:
         html = path.read_text(encoding="utf-8")
         assert not re.search(r'<a [^>]*target="_blank"[^>]*>(?![^<]*</a>)', html)
@@ -48,13 +49,41 @@ def test_enlaces_externos_son_solo_perfiles_de_instagram():
             assert unsafe not in html, (path.name, unsafe)
 
 
-def test_catalogos_de_red_wings_y_humo_solicitan_carta_sin_inventar():
+def test_red_wings_y_humo_grill_tienen_carta_interactiva_de_ejemplo():
     for slug, name in (("demo-redwings.html", "Red Wings"), ("demo-humo-grill.html", "Humo Grill")):
         html = (RAIZ / "static" / slug).read_text(encoding="utf-8")
-        assert "carta actualizada" in html.lower(), name
-        assert "no se muestran platos ni precios inventados" in html.lower(), name
-        assert "prototipo" in html.lower() and "no se envía" in html.lower(), name
-        assert not re.search(r"\$\s?\d|COP\s?\d", html), name
+        assert "carta de ejemplo, con precios de ejemplo" in html.lower(), name
+        menu = re.search(r"var MENU=(\[.*?\]);\n", html, re.DOTALL)
+        assert menu, name
+        categorias = json.loads(menu.group(1))
+        assert len(categorias) >= 3, name
+        for categoria in categorias:
+            for plato in categoria["items"]:
+                assert isinstance(plato["p"], int) and plato["p"] > 0, (name, plato["n"])
+        assert 'id="cartbar"' in html and 'id="pedido"' in html, name
+
+
+def test_cafe_cero_y_cheese_house_dividen_la_cuenta_sin_carta():
+    for slug in ("demo-cafe-cero.html", "demo-cheese-house.html"):
+        html = (RAIZ / "static" / slug).read_text(encoding="utf-8")
+        assert "var MENU=[];" in html, slug
+        assert 'id="split"' in html and 'id="cartbar"' not in html, slug
+
+
+def test_datos_de_pago_son_de_ejemplo_y_el_whatsapp_es_de_sava():
+    """Ley 1581 y llave personal: una demo nunca lleva la llave ni el WhatsApp reales de un local."""
+    for path in DEMO_PAGES:
+        html = path.read_text(encoding="utf-8")
+        assert 'data-llave="@LLAVE-DEMO"' in html, path.name
+        assert 'data-whatsapp="573222074527"' in html, path.name
+        assert "demo de sava software" in html.lower(), path.name
+
+
+def test_cada_demo_tiene_su_logo_y_entra_en_el_registro():
+    for demo in content.LOCAL_DEMOS:
+        assert (RAIZ / "static" / demo["logo"]).exists(), demo["name"]
+        html = (RAIZ / "static" / demo["slug"]).read_text(encoding="utf-8")
+        assert f'src="{demo["logo"]}"' in html and demo["name"] in html
 
 
 def test_los_pedidos_no_cobran_ni_envian_datos():
