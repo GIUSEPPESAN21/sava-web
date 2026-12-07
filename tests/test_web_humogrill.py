@@ -61,7 +61,7 @@ def test_pedido_por_whatsapp_sin_cobrar_ni_enviar_datos():
 
 
 def test_datos_del_local():
-    for dato in ("Cra. 9 con Calle 17 Sur", "antiguo Barco", "instagram.com/humogrill09", "Expertos en ahumados"):
+    for dato in ("Cra. 9 con Calle 17 Sur", "antiguo Barco", "Buga, Valle del Cauca", "Domicilio", "instagram.com/humogrill09", "Expertos en ahumados"):
         assert dato in HTML, dato
 
 

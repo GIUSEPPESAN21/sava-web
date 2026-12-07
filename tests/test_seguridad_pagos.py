@@ -69,3 +69,19 @@ def test_un_hash_por_cada_script_real(html):
     reales = len(re.findall(r"<script\b", sin_comentarios))
     hashes = len(re.findall(r"'sha256-", html))
     assert reales == hashes == 2
+
+
+def test_pagina_de_pago_de_sava_tambien_protegida():
+    html = (RAIZ / "static" / "pagar.html").read_text(encoding="utf-8")
+    m = re.search(r'http-equiv="Content-Security-Policy" content="([^"]+)"', html)
+    assert m and m.group(1) == csp_para(html), "corre: python tools/actualizar_csp.py static/pagar.html"
+    assert "window.top!==window.self" in html
+    assert '<meta name="referrer" content="no-referrer">' in html
+
+
+def test_csp_bloquea_inyeccion_y_contenido_inseguro():
+    for pagina in [*PAGINAS, RAIZ / "static" / "pagar.html"]:
+        html = pagina.read_text(encoding="utf-8")
+        for regla in ("require-trusted-types-for 'script'", "trusted-types 'none'", "upgrade-insecure-requests",
+                      "form-action 'none'", "base-uri 'none'", "connect-src 'none'"):
+            assert regla in html, (pagina.name, regla)
