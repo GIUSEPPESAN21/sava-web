@@ -57,6 +57,10 @@ LOCAL_DEMOS = [
      "url": "https://savasoftware.streamlit.app/~/+/app/static/demo-cheese-house.html",
      "instagram": "https://www.instagram.com/the_cheese_house_losquesudos/", "location": "",
      "accent": "#ffd21f", "logo": "cheesehouse-logo.png", "menu": "no-aplica"},
+    {"name": "ZonaTech", "slug": "demo-zonatech.html",
+     "url": "https://savasoftware.streamlit.app/~/+/app/static/demo-zonatech.html",
+     "instagram": "https://www.instagram.com/zona_tech.co/", "location": "Cra. 9 #20-83, Buga",
+     "accent": "#ffd21a", "logo": "zonatech-logo.webp", "menu": "ejemplo"},
 ]
 
 
