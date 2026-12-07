@@ -72,3 +72,19 @@ def test_esta_en_el_robot():
 
 def test_logo_hd_existe():
     assert (RAIZ / "static" / "humogrill-logo-hd.webp").exists()
+
+
+def test_pago_bre_b_visible_y_conectado_al_pedido():
+    assert 'id="pagar"' in HTML and 'id="breb" hidden' not in HTML
+    for paso in ("Copia la llave", "Abre tu banco y paga", "Envía el comprobante"):
+        assert paso in HTML, paso
+    assert 'id="go-pay"' in HTML and 'id="valor"' in HTML, "falta ir a pagar desde el pedido o el valor libre"
+    assert 'href="#pagar"' in HTML
+    assert "Llave pendiente" in HTML
+
+
+def test_pagina_liviana():
+    assert "<canvas" not in HTML
+    assert "backdrop-filter" not in HTML
+    assert "filter:blur" not in HTML
+    assert len(HTML.encode()) < 70_000
