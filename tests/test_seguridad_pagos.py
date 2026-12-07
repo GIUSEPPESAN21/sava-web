@@ -13,7 +13,7 @@ from actualizar_csp import csp_para  # noqa: E402
 PAGINAS = sorted([*(RAIZ / "static").glob("pagar-*.html"), *(RAIZ / "static").glob("demo-*.html"),
                   RAIZ / "static" / "humogrill.html"])
 DOMINIOS = {"wa.me", "www.instagram.com", "www.facebook.com", "www.google.com",
-            "apps.apple.com", "play.google.com"}
+            "apps.apple.com", "play.google.com", "www.tiktok.com"}
 
 
 @pytest.fixture(params=PAGINAS, ids=lambda p: p.name)
