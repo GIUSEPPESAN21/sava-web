@@ -13,6 +13,73 @@ def test_cada_pagina_de_pago_esta_en_el_robot():
         assert url in ROBOT, f"agrega {url} a PAGINAS_DE_PAGO en tools/despertar_apps.py"
 
 
+def test_cada_demo_esta_en_el_robot_y_en_el_registro():
+    import sys
+    sys.path.insert(0, str(RAIZ))
+    import content
+
+    for demo in content.LOCAL_DEMOS:
+        assert demo["url"] in ROBOT, f"agrega {demo['url']} a PAGINAS_DEMO en tools/despertar_apps.py"
+        assert demo["slug"] in ROBOT
+        assert f'"{demo["url"]}", "{demo["name"]}"' in ROBOT
+
+
+def test_robot_verifica_el_nombre_de_la_pagina(monkeypatch):
+    import importlib.util
+    import sys
+    import types
+
+    sync_api = types.ModuleType("playwright.sync_api")
+    sync_api.TimeoutError = TimeoutError
+    sync_api.sync_playwright = lambda: None
+    package = types.ModuleType("playwright")
+    package.sync_api = sync_api
+    monkeypatch.setitem(sys.modules, "playwright", package)
+    monkeypatch.setitem(sys.modules, "playwright.sync_api", sync_api)
+    spec = importlib.util.spec_from_file_location("despertar_apps_test", RAIZ / "tools" / "despertar_apps.py")
+    robot = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(robot)
+
+    class Response:
+        status = 200
+
+    class Page:
+        def __init__(self, html):
+            self.html = html
+
+        def goto(self, url, wait_until, timeout):
+            return Response()
+
+        def content(self):
+            return self.html
+
+        def wait_for_timeout(self, _milliseconds):
+            pass
+
+    ok, _ = robot.pagina_ok(Page("<title>Red Wings</title>"), "https://example.test", "Red Wings")
+    assert ok
+    ok, motivo = robot.pagina_ok(Page("<title>otra ruta</title>"), "https://example.test", "Red Wings")
+    assert not ok and "Red Wings" in motivo
+
+    class Locator:
+        def __init__(self, visible_count):
+            self.visible_count = visible_count
+
+        def count(self):
+            return self.visible_count
+
+    class Frame:
+        def get_by_role(self, *_args, **_kwargs):
+            return Locator(0)
+
+        def locator(self, _selector):
+            return Locator(1)
+
+    awake_page = Page("<title>app lista</title>")
+    awake_page.frames = [Frame()]
+    assert robot.despertar(awake_page, "https://example.test")
+
+
 def test_vigila_las_dos_apps():
     assert '"https://olatata.streamlit.app/"' in ROBOT
     assert '"https://savasoftware.streamlit.app/"' in ROBOT
