@@ -25,6 +25,7 @@ PAGINAS_DE_PAGO = [
     "https://savasoftware.streamlit.app/~/+/app/static/pagar-applecellpro.html",
     "https://savasoftware.streamlit.app/~/+/app/static/pagar-bugaaccesorios.html",
     "https://savasoftware.streamlit.app/~/+/app/static/pagar-nuwandaplay.html",
+    "https://savasoftware.streamlit.app/~/+/app/static/humogrill.html",
 ]
 
 PAGINAS_DEMO = [

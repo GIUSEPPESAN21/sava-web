@@ -10,9 +10,10 @@ import hashlib
 import re
 import sys
 
-BASE = ("default-src 'none'; script-src {hashes}; style-src 'unsafe-inline'; img-src 'self'; "
+BASE = ("default-src 'none'; script-src {hashes}; style-src 'unsafe-inline'; img-src {img}; "
         "base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'; "
-        "manifest-src 'none'; worker-src 'none'")
+        "manifest-src 'none'; worker-src 'none'; upgrade-insecure-requests; "
+        "require-trusted-types-for 'script'; trusted-types 'none'")
 META = re.compile(r'<meta http-equiv="Content-Security-Policy" content="[^"]*">|<!--CSP-->')
 
 
@@ -21,7 +22,9 @@ def csp_para(html: str) -> str:
     scripts = re.findall(r"<script>(.*?)</script>", sin_comentarios, re.S)
     hashes = " ".join("'sha256-%s'" % base64.b64encode(hashlib.sha256(s.encode()).digest()).decode()
                       for s in scripts)
-    return BASE.format(hashes=hashes)
+    # Las imágenes incrustadas (data:image/...) solo se permiten en la página que las usa.
+    img = "'self' data:" if re.search(r'src="data:image/', sin_comentarios) else "'self'"
+    return BASE.format(hashes=hashes, img=img)
 
 
 def actualizar(ruta: str) -> None:

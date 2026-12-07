@@ -14,6 +14,10 @@ Página web de SAVA Software (software e IA para pymes), hecha en Streamlit, en 
 | `assets/fx.js` | Animaciones al bajar y pasos del demo (si se bloquea, la página se ve completa igual) |
 | `assets/` | Logos e ícono |
 
+## Web de Humo & Grill
+
+`static/humogrill.html` es la web del restaurante Humo & Grill (carta oficial completa, pedido por WhatsApp al 317 838 5671 y pago con Bre-B). Se ve en `https://savasoftware.streamlit.app/~/+/app/static/humogrill.html`. La llave Bre-B va en `data-llave` del `<main>`: mientras esté vacía, la sección de pago no aparece. Después de editar el script, corre `python tools/actualizar_csp.py static/humogrill.html`.
+
 ## Contacto
 
 **Regla de SAVA: la web no muestra precios.** Cada servicio explica cómo funciona y lleva botones a WhatsApp (con el mensaje ya escrito) y al chat de Instagram de @savasoftware; la cotización se envía por WhatsApp. La sección **Contacto** reúne todas las opciones: WhatsApp, Instagram, llamada, correo, TikTok, YouTube y LinkedIn. La sección **Redes** muestra las últimas publicaciones de Instagram y TikTok con sus insertos oficiales.
