@@ -1,4 +1,5 @@
-"""Seguridad de TODAS las páginas de pago de clientes (static/pagar-*.html excepto la de SAVA) y de las demos de locales (static/demo-*.html)."""
+"""Seguridad de TODAS las páginas de pago de clientes (static/pagar-*.html excepto la de SAVA), de las demos de locales
+(static/demo-*.html) y de las webs de clientes con pedido y pago (static/humogrill.html)."""
 import re
 import sys
 from pathlib import Path
@@ -9,7 +10,8 @@ RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ / "tools"))
 from actualizar_csp import csp_para  # noqa: E402
 
-PAGINAS = sorted([*(RAIZ / "static").glob("pagar-*.html"), *(RAIZ / "static").glob("demo-*.html")])
+PAGINAS = sorted([*(RAIZ / "static").glob("pagar-*.html"), *(RAIZ / "static").glob("demo-*.html"),
+                  RAIZ / "static" / "humogrill.html"])
 DOMINIOS = {"wa.me", "www.instagram.com", "www.facebook.com", "www.google.com",
             "apps.apple.com", "play.google.com"}
 
