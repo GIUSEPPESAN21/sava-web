@@ -16,6 +16,8 @@ from playwright.sync_api import sync_playwright
 APPS = [
     "https://olatata.streamlit.app/",
     "https://savasoftware.streamlit.app/",
+    "https://laquinta-estanco.streamlit.app/",
+    "https://savasoftwrecompany.streamlit.app/",
 ]
 
 PAGINAS_DE_PAGO = [
