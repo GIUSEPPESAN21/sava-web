@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="format-detection" content="telephone=no">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xJJS2tmHH1x+JKNDD/DMhEH01szV2hEpKd8ISJ0kK+M=' 'sha256-g79ojWzhS1FdFvS9xo9aL47+NAAk+IyhXM8jhAv7pgY='; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'; manifest-src 'none'; worker-src 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xJJS2tmHH1x+JKNDD/DMhEH01szV2hEpKd8ISJ0kK+M=' 'sha256-CUlEIUwBq++1RaZgFhnFPuyNvPkux+diBp82DVdOGu8='; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'; manifest-src 'none'; worker-src 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types 'none'">
 <script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){}}else{document.documentElement.classList.add('ok-top')}</script>
 <meta name="theme-color" content="#0B0807">
 <title>Humo &amp; Grill · Ahumados en Buga · Pide y paga con Bre-B</title>
@@ -271,8 +271,10 @@ button{cursor:pointer}
 .sheet textarea{resize:vertical}
 .sheet footer{padding:10px 18px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
 .sheet footer .cp{margin-top:0}
-.linkbtn{display:block;width:100%;margin-top:8px;padding:10px;border:0;background:transparent;font-size:14px;font-weight:800;color:var(--mut);text-decoration:underline}
-.linkbtn:disabled{opacity:.4;cursor:not-allowed}
+.sheet footer .send{margin-top:0;min-height:58px;font-size:17px;box-shadow:0 10px 24px rgba(31,175,85,.35)}
+.or{margin:6px 0 2px;text-align:center;font-size:12.5px;font-weight:700;color:var(--mut)}
+.alt{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:46px;margin-top:4px;border-radius:14px;border:1.5px solid var(--line2);background:transparent;font-size:15px;font-weight:800;color:var(--parch)}
+.alt:disabled{opacity:.4;cursor:not-allowed}
 
 @media (prefers-reduced-motion:reduce){
  html{scroll-behavior:auto}
@@ -314,7 +316,7 @@ button{cursor:pointer}
     <div class="hero-logo"><img src="humogrill-logo-hd.webp" alt="Logo de Humo &amp; Grill Ahumados" width="537" height="560" fetchpriority="high"></div>
     <span class="eyebrow">Expertos en ahumados · Buga</span>
     <h1 id="h-hero">La esencia del <span>humo y la parrilla</span> en cada mordisco</h1>
-    <p class="lead">Pide de la carta, paga con Bre-B desde la app de tu banco y envía el comprobante por WhatsApp. Para recoger, en tu mesa o a domicilio.</p>
+    <p class="lead">Arma tu pedido de la carta y envíalo por WhatsApp: acuerdas el pago por el chat o pagas con Bre-B. Para recoger, en tu mesa o a domicilio.</p>
     <div class="btns">
       <a class="btn fire" href="#carta"><svg class="ico" aria-hidden="true"><use href="#i-bag"/></svg>Pedir de la carta</a>
       <a class="btn parch" href="#pagar"><svg class="ico" aria-hidden="true"><use href="#i-card"/></svg>Pagar con Bre-B</a>
@@ -343,7 +345,7 @@ button{cursor:pointer}
   <div class="wrap">
     <p class="kick rv">Carta completa</p>
     <h2 class="title rv" id="h-carta">Nuestra <em>carta</em></h2>
-    <p class="sub rv">Toca <b>Agregar</b>, revisa tu pedido y paga con Bre-B. Así de fácil.</p>
+    <p class="sub rv">Toca <b>Agregar</b>, revisa tu pedido y envíalo por WhatsApp. Así de fácil.</p>
     <div class="search">
       <label class="sr" for="q">Buscar en la carta</label>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -485,8 +487,9 @@ button{cursor:pointer}
     </div>
   </div>
   <footer>
-    <button type="button" class="cp" id="go-pay"><svg class="ico" aria-hidden="true"><use href="#i-card"/></svg><span id="go-pay-t">Ir a pagar con Bre-B</span></button>
-    <button type="button" class="linkbtn" id="only-order">Prefiero enviar el pedido y acordar el pago por WhatsApp</button>
+    <button type="button" class="send" id="only-order"><svg class="ico" aria-hidden="true"><use href="#i-wa"/></svg><span id="only-order-t">Enviar pedido por WhatsApp</span></button>
+    <p class="or">Acuerdas el pago con Humo &amp; Grill por el mismo chat · o si prefieres:</p>
+    <button type="button" class="alt" id="go-pay"><svg class="ico" aria-hidden="true"><use href="#i-card"/></svg><span id="go-pay-t">Pagar ya con Bre-B</span></button>
   </footer>
 </aside>
 
@@ -686,7 +689,8 @@ function entregaTxt(){return entrega==='Mesa'&&val('mesa')?'Mesa '+val('mesa'):e
 function renderSheetBtns(){
  var ok=orderReady(),t=$('go-pay-t');
  $('go-pay').disabled=!ok;$('only-order').disabled=!ok;
- t.textContent=!cart.length?'Primero arma tu pedido':(ok?'Ir a pagar '+cop(total())+' con Bre-B':falta());
+ t.textContent=ok?'Pagar ya '+cop(total())+' con Bre-B':'Pagar ya con Bre-B';
+ $('only-order-t').textContent=!cart.length?'Primero arma tu pedido':(ok?'Enviar pedido por WhatsApp':falta());
 }
 
 /* ---- pago ---- */
