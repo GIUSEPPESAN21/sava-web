@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="format-detection" content="telephone=no">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xJJS2tmHH1x+JKNDD/DMhEH01szV2hEpKd8ISJ0kK+M=' 'sha256-EogIGp5dfGBgkcuzDXOkBUGJdVkPaoOXeH5WNnpk0B0='; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'; manifest-src 'none'; worker-src 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types 'none'">
+<script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){}}else{document.documentElement.classList.add('ok-top')}</script>
+<title>Humo &amp; Grill · Comandas · Imprimir pedidos</title>
+<link rel="icon" type="image/webp" href="humogrill-logo-hd.webp">
+<!--
+  =====================================================================
+  COMANDAS DE HUMO & GRILL  —  uso interno, en el computador del local
+  =====================================================================
+  Se pega el mensaje de pedido que llega por WhatsApp (el que arma la
+  página humogrill.html) y sale el ticket de 80 mm en la tiquetera
+  DigitalPOS DIG-E200I (instalada como impresora de Windows).
+  - Nada sale del navegador: no hay servidor, no se guardan pedidos.
+    Solo se guarda en este computador el número de comanda del día y los
+    ajustes (copias, imprimir al pegar).
+  - Los precios se recalculan con la carta (MENU, copia exacta de la de
+    humogrill.html; una prueba exige que sean idénticas). Si el cliente
+    cambió un precio en el chat, el ticket lo avisa.
+  - Para imprimir sin ventana: abrir Chrome con --kiosk-printing
+    (ver docs/humogrill-impresora.md).
+  Si cambias el JavaScript, corre: python tools/actualizar_csp.py static/humogrill-comandas.html
+  =====================================================================
+-->
+<style>
+html:not(.ok-top) body{display:none}
+:root{--bg:#F6F1EC;--card:#fff;--ink:#1A0F0B;--mut:#6B5B50;--line:#E4D8CE;--brand:#0B0807;--fire:#C9231B;--ora:#E2481A;--ok:#14794A;--warn:#8A5A00;--warnbg:#FFF4D6;--r:14px}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.top{display:flex;align-items:center;gap:12px;padding:12px 20px;background:var(--brand);color:#F7EDE0}
+.top img{width:44px;height:44px;border-radius:50%;object-fit:cover}
+.top h1{margin:0;font-size:20px;line-height:1.1}
+.top p{margin:2px 0 0;font-size:13px;color:#CDB8A5}
+.wrap{display:grid;gap:18px;max-width:1180px;margin:0 auto;padding:18px}
+@media (min-width:920px){.wrap{grid-template-columns:minmax(0,1fr) 360px;align-items:start}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.card h2{margin:0 0 4px;font-size:18px}
+.hint{margin:0 0 10px;color:var(--mut);font-size:14px}
+textarea#msg{display:block;width:100%;min-height:230px;resize:vertical;padding:12px;border:2px solid var(--line);border-radius:12px;background:#FFFCFA;font:15px/1.4 ui-monospace,Consolas,"Courier New",monospace}
+textarea#msg:focus{outline:none;border-color:var(--ora)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.btn{min-height:52px;padding:10px 18px;border-radius:12px;border:2px solid var(--ink);background:#fff;font-weight:800}
+.btn.main{flex:1 1 260px;border-color:var(--fire);background:var(--fire);color:#fff;font-size:18px}
+.btn.otro{width:100%;margin-top:10px;border-color:var(--warn);color:var(--warn);background:var(--warnbg)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--ora);outline-offset:2px}
+.opts{display:flex;flex-wrap:wrap;gap:14px 22px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:15px}
+.opts fieldset{border:0;margin:0;padding:0;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.opts legend{float:left;margin-right:6px;font-weight:700}
+.opts label{display:inline-flex;gap:6px;align-items:center;min-height:36px}
+.opts input{width:20px;height:20px;accent-color:var(--fire)}
+.status{margin-top:12px;padding:10px 12px;border-radius:10px;font-weight:700;background:#EEF7F1;color:var(--ok)}
+.status.bad{background:var(--warnbg);color:var(--warn)}
+.avisos{margin:10px 0 0;padding:10px 12px 10px 30px;border-radius:10px;background:var(--warnbg);color:var(--warn);font-size:14px}
+.avisos li{margin:2px 0}
+.hist{margin:0;padding:0;list-style:none}
+.hist li{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.hist li:first-child{border-top:0}
+.hist button{min-height:38px;padding:4px 12px;border-radius:10px;border:1.5px solid var(--ink);background:#fff;font-weight:700}
+details{margin-top:14px;font-size:14px;color:var(--mut)}
+details summary{cursor:pointer;font-weight:700;color:var(--ink)}
+details ol{padding-left:20px}
+code{font-size:12px;word-break:break-all}
+.side{display:grid;gap:18px}
+.paper{background:#E9E2DA;border-radius:var(--r);padding:16px 0;display:flex;flex-direction:column;align-items:center;gap:14px;overflow-x:auto}
+.foot{text-align:center;padding:4px 0 24px;font-size:12px;color:var(--mut)}
+.sava{display:inline-flex;align-items:center;gap:6px;color:var(--mut);text-decoration:none}
+.sava img{width:18px;height:18px}
+/* ---- ticket de 80 mm: 72 mm de ancho útil ---- */
+.tk{width:302px;padding:10px 15px 16px;background:#fff;color:#000;font:13px/1.3 Arial,Helvetica,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.tk .c{text-align:center}
+.tk-brand{font-size:19px;font-weight:900;letter-spacing:.06em;text-align:center}
+.tk-copy{margin-top:2px;font-size:15px;font-weight:900;text-align:center;letter-spacing:.12em}
+.tk-meta{text-align:center;font-size:12px}
+.tk hr{border:0;border-top:1.5px dashed #000;margin:7px 0}
+.tk-dest{font-size:25px;font-weight:900;text-align:center;line-height:1.1;margin:4px 0;word-break:break-word}
+.tk-it{display:flex;justify-content:space-between;gap:8px;font-weight:700}
+.tk-it span:first-child{flex:1;word-break:break-word}
+.tk-it span:last-child{white-space:nowrap}
+.tk.cocina .tk-it{font-size:16px}
+.tk-sub{padding-left:20px;font-size:12px}
+.tk-tot{display:flex;justify-content:space-between;font-size:19px;font-weight:900;margin:2px 0}
+.tk-pay{font-weight:900;text-align:center;margin:4px 0}
+.tk-nota{border:2px solid #000;padding:5px 7px;margin:7px 0;font-size:15px;font-weight:900;word-break:break-word}
+.tk-ojo{font-size:12px;font-weight:700;word-break:break-word}
+.tk-txt{white-space:pre-wrap;word-break:break-word;font-size:14px}
+.tk-end{margin-top:8px;text-align:center;font-size:12px}
+@media print{
+ @page{margin:0}
+ html,body{background:#fff}
+ .top,.wrap>.card,.side>.card,.foot{display:none}
+ .wrap,.side{display:block;max-width:none;margin:0;padding:0}
+ #print{display:block;width:100%;background:#fff;padding:0;border-radius:0}
+ .tk{width:auto;padding:2mm 4mm 6mm;box-shadow:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .tk+.tk{break-before:page}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <img src="humogrill-logo-hd.webp" alt="" width="44" height="44">
+  <div>
+    <h1>Humo &amp; Grill · Comandas</h1>
+    <p>Pega el pedido de WhatsApp y sale el ticket en la tiquetera</p>
+  </div>
+</header>
+<main class="wrap">
+  <section class="card" aria-labelledby="t-in">
+    <h2 id="t-in">1. Pega aquí el mensaje del pedido</h2>
+    <p class="hint">En WhatsApp selecciona el mensaje del cliente, cópialo (Ctrl+C) y pégalo aquí (Ctrl+V). Después de imprimir, el texto queda seleccionado: el siguiente pedido que pegues reemplaza al anterior.</p>
+    <textarea id="msg" spellcheck="false" autocomplete="off" aria-describedby="status" placeholder="Hola Humo &amp; Grill, quiero hacer este pedido:&#10;&#10;• 2 × Ahumada — $ 52.000&#10;&#10;Total: $ 52.000&#10;Entrega: En la mesa&#10;Mesa: 5"></textarea>
+    <div class="row">
+      <button class="btn main" id="imprimir" type="button" disabled>Imprimir ticket</button>
+      <button class="btn" id="nuevo" type="button">Nuevo pedido</button>
+    </div>
+    <button class="btn otro" id="otro" type="button" hidden>Es otro pedido igual: imprimir con número nuevo</button>
+    <div class="opts">
+      <fieldset>
+        <legend>Copias:</legend>
+        <label><input type="radio" name="copias" value="1" id="c1" checked> 1 (caja)</label>
+        <label><input type="radio" name="copias" value="2" id="c2"> 2 (caja + cocina)</label>
+      </fieldset>
+      <label><input type="checkbox" id="auto"> Imprimir apenas pegue el pedido</label>
+    </div>
+    <div class="status bad" id="status" role="status" aria-live="polite">Esperando un pedido.</div>
+    <ul class="avisos" id="avisos" hidden></ul>
+    <details>
+      <summary>Configurar la tiquetera (una sola vez)</summary>
+      <ol>
+        <li>Instala el driver de la DigitalPOS DIG-E200I en Windows y déjala como impresora predeterminada.</li>
+        <li>En las preferencias de la impresora elige papel de 80 mm (rollo) y corte al final del documento.</li>
+        <li>Pulsa «Imprimir ticket de prueba». En la ventana de Chrome: márgenes «Ninguno» y sin encabezados ni pies de página.</li>
+        <li>Para que imprima sin preguntar, abre esta página con un acceso directo de Chrome que tenga <code>--kiosk-printing</code> (la guía completa la tiene SAVA).</li>
+      </ol>
+      <button class="btn" id="prueba" type="button">Imprimir ticket de prueba</button>
+    </details>
+  </section>
+  <div class="side">
+    <div class="paper" id="print" aria-label="Vista previa del ticket"></div>
+    <section class="card" aria-labelledby="t-h">
+      <h2 id="t-h">Impresos en esta sesión</h2>
+      <p class="hint" id="h-empty">Todavía no has impreso pedidos. Esta lista se borra al cerrar la página.</p>
+      <ul class="hist" id="hist"></ul>
+    </section>
+  </div>
+</main>
+<footer class="foot">
+  <a class="sava" href="https://wa.me/573222074527" target="_blank" rel="noopener noreferrer" aria-label="Hecho por SAVA Software. Soporte por WhatsApp al 322 207 4527"><img src="sava-icono.png" alt="" width="18" height="18">Hecho por SAVA Software · Soporte WhatsApp 322 207 4527</a>
+</footer>
+<script>
+(function(){
+var MENU=[
+{"id":"entradas","cat":"Entradas","items":[
+ {"id":"e1","n":"Papas Volcano","d":"Papa a la francesa con una explosión de queso cheddar fundido y tocineta crujiente.","p":12000},
+ {"id":"e2","n":"Papas Pulled Pork","d":"Papas rústicas con queso cheddar, pulled pork ahumado y queso crema.","p":18000},
+ {"id":"e3","n":"Panceta","d":"Panceta de cerdo cocinada lentamente al barril, de piel crujiente y carne jugosa.","p":22000,"o":["Con papa rústica","Con monedas de plátano"]}]},
+{"id":"recomendados","cat":"Recomendados","items":[
+ {"id":"r1","n":"Desgranado Humo Grill","d":"Bondiola al barril y jugoso pollo desmechado, con crujiente ripio de papa, maicitos dulces, abundante queso mozzarella gratinado y tocineta crocante. Finalizado con nuestras salsas de la casa.","p":35000,"fav":1},
+ {"id":"r2","n":"Pancook Mixto","d":"Pan artesanal de finas hierbas relleno con bondiola al barril, pollo desmechado, maicitos, tocineta, salsa de queso y queso mozzarella gratinado.","p":37000,"fav":1},
+ {"id":"r3","n":"Pancook Stroganoff","d":"Pan artesanal relleno con tiernos cubos de lomo fino de res, champiñones salteados en mantequilla, cremosa salsa Stroganoff y queso gratinado.","p":39000,"fav":1}]},
+{"id":"hamburguesas","cat":"Hamburguesas","items":[
+ {"id":"h1","n":"Ahumada","d":"Pan brioche, vegetales frescos, bondiola al barril de cocción lenta, queso cheddar fundido y tocineta crujiente. Ahumada, jugosa e irresistible.","p":26000},
+ {"id":"h2","n":"Blue Hell","d":"Pan brioche, 150 g de carne Angus a la parrilla, 120 g de pulled pork ahumado de cocción lenta, salsa de queso azul y tocineta crujiente. Intensa, ahumada y cremosa.","p":35000},
+ {"id":"h3","n":"Casanova","d":"Pan brioche, 150 g de carne Angus a la parrilla, chorizo artesanal, queso cheddar fundido, tocineta crujiente, vegetales frescos y chimichurri de la casa.","p":29000},
+ {"id":"h4","n":"American Style","d":"Pan brioche, 150 g de carne Angus a la parrilla, pollo crispy glaseado en Hot Honey, tocineta premium crujiente y pepinillos. Dulce, picante y bien americana.","p":32000},
+ {"id":"h5","n":"Despelucada","d":"Pan brioche, vegetales frescos, 150 g de carne Angus a la parrilla, pollo cremoso con un sutil toque picante, queso cheddar fundido y tocineta crujiente.","p":29000},
+ {"id":"h6","n":"Montañera","d":"Pan brioche, jugosa carne Angus a la parrilla, crujiente chicharrón, huevo a la plancha, queso cheddar fundido, tocineta crocante y vegetales frescos. Bien colombiana.","p":29000}]},
+{"id":"perros","cat":"Perros","items":[
+ {"id":"d1","n":"Jhonnie Walker","d":"Pan brioche, salchicha americana glaseada en whisky y miel, pollo cremoso, queso mozzarella fundido y tocineta crujiente.","p":27000},
+ {"id":"d2","n":"El Condenado","d":"Pan brioche, salchicha apanada en panko glaseada con mermelada de maracuyá, pollo cremoso con maicitos y un suave toque picante, coronada con tocineta crujiente.","p":27000},
+ {"id":"d3","n":"Perra Sabrosa","d":"Pan brioche, abundante tocineta crujiente, queso mozzarella fundido y pollo cremoso con maicitos. Para los verdaderos amantes de la tocineta.","p":27000}]},
+{"id":"sandwich","cat":"Sándwiches","items":[
+ {"id":"w1","n":"Aplastado de Pollo","d":"Pan artesanal de finas hierbas con pechuga de pollo a la plancha, vegetales frescos, queso cheddar fundido y tocineta crocante.","p":22000},
+ {"id":"w2","n":"Sándwich TNT","d":"Pan artesanal de finas hierbas con bondiola al barril, queso cheddar fundido, tocineta crujiente, vegetales frescos y nuestra explosiva salsa Dinamita.","p":25000},
+ {"id":"w3","n":"Sándwich Deluxe","d":"Pan artesanal de finas hierbas, pollo apanado en panko, queso cheddar, queso crema, tocineta, vegetales frescos y miel con un ligero toque picante.","p":27000},
+ {"id":"w4","n":"Sweet Fries","d":"Papas a la francesa con salchicha americana, queso fundido, maicitos, pollo apanado en panko bañado en salsa Hot Honey, tocineta crocante, salsa ajo dulce y BBQ.","p":35000}]},
+{"id":"parrilla","cat":"Parrilla","items":[
+ {"id":"p1","n":"New York Steak","d":"Corte premium Angus de 400 g asado a la parrilla, con papas rústicas bañadas en mantequilla de tomillo y ensalada fresca de la casa.","p":80000,"fav":1},
+ {"id":"p2","n":"Baby Beef","d":"Lomo fino de res de 300 g asado a la parrilla, con papas rústicas, dip de uchuvas y ensalada fresca de la casa.","p":40000},
+ {"id":"p3","n":"Lomo Caracho","d":"Lomo caracho de 350 g asado a la parrilla, con papas rústicas, dip de uchuvas y ensalada fresca de la casa.","p":45000},
+ {"id":"p4","n":"Parrillada Humo","d":"Beef chorizo con chimichurri, pollo napolitano gratinado, chorizo de cerdo ahumado, papas rústicas con dip de uchuvas y ensalada fresca de la casa.","p":45000},
+ {"id":"p5","n":"Filete de Ensueño","d":"Pechuga BBQ de 250 g asada a la parrilla, gratinada con queso mozzarella y tocineta, con papas rústicas y ensalada de la casa.","p":36000}]},
+{"id":"barril","cat":"Parrilla & Barril","items":[
+ {"id":"b1","n":"Filete de Pollo","d":"Pechuga de pollo de 300 g asada a la parrilla, con papas rústicas y ensalada fresca de la casa.","p":27000},
+ {"id":"b2","n":"Bondiola al Barril","d":"Bondiola de cerdo de 300 g cocinada lentamente y ahumada al barril, con papas rústicas y ensalada fresca de la casa.","p":35000},
+ {"id":"b3","n":"Costilla Ahumada","d":"Costilla de cerdo de 300 g ahumada lentamente al barril, que se desprende del hueso. Con papas rústicas y ensalada fresca de la casa.","p":40000},
+ {"id":"b4","n":"Picada x2","d":"Bondiola ahumada al barril, pechuga de pollo a la parrilla, costilla ahumada y chorizo artesanal, con papas rústicas, moneditas de plátano, tomate fresco y limón.","p":68000,"fav":1},
+ {"id":"b5","n":"Picada x4","d":"Bondiola ahumada al barril, pechuga de pollo a la parrilla, costilla ahumada y chorizo artesanal, con papas rústicas, moneditas de plátano, tomate fresco y limón.","p":140000}]},
+{"id":"kids","cat":"Humo Kids","items":[
+ {"id":"k1","n":"Chispa Burger","d":"Hamburguesa en pan brioche con carne Angus y queso mozzarella derretido. Con papas a la francesa y gaseosa.","p":27000},
+ {"id":"k2","n":"Rocket Dog","d":"Pan brioche, salchicha americana glaseada en miel, queso mozzarella, ripio de papa, tocineta ahumada y salsas de la casa. Con papas a la francesa y gaseosa.","p":27000},
+ {"id":"k3","n":"Deditos de Pollo","d":"Deditos de pechuga de pollo apanados en panko, con papas a la francesa, salsa de la casa y gaseosa.","p":28000}]},
+{"id":"adicionales","cat":"Adicionales","list":1,"items":[
+ {"id":"a1","n":"Maíz","p":5000},{"id":"a2","n":"Papas","p":7000},{"id":"a3","n":"Queso americano","p":4000},
+ {"id":"a4","n":"Tocineta","p":5000},{"id":"a5","n":"Pollo desmechado","p":8000},{"id":"a6","n":"Carne","p":10000}]},
+{"id":"bebidas","cat":"Bebidas","list":1,"items":[
+ {"id":"v1","n":"Coca-Cola 400 ml","p":5000},{"id":"v2","n":"Coca-Cola 1,5 L","p":10000},{"id":"v3","n":"Jugo Hit personal","p":6000},
+ {"id":"v4","n":"Agua","p":4000},{"id":"v5","n":"H2O","p":5000},{"id":"v6","n":"Agua con gas","p":4000},
+ {"id":"v7","n":"Cerveza","p":7000},{"id":"v8","n":"Cerveza michelada","p":8000}]},
+{"id":"sodas","cat":"Sodas italianas","list":1,"items":[
+ {"id":"s1","n":"Soda Jamaica","p":15000},{"id":"s2","n":"Néctar de verano","p":15000},{"id":"s3","n":"Trilogía de rubí","p":15000},{"id":"s4","n":"Soda michelada","p":8000}]},
+{"id":"limonadas","cat":"Limonadas","list":1,"items":[
+ {"id":"l1","n":"Limonada natural","p":8000},{"id":"l2","n":"Limonada de coco","p":15000},{"id":"l3","n":"Limonada de cereza","p":15000}]}
+];
+var LOCAL='Humo & Grill';
+var $=function(id){return document.getElementById(id)};
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
+function clear(n){while(n.firstChild)n.removeChild(n.firstChild)}
+function cop(n){return '$ '+Math.round(n).toLocaleString('es-CO')}
+function norm(s){return String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s+/g,' ').trim()}
+function pesos(s){var d=String(s).replace(/\D/g,'');return d?Number(d):0}
+var CARTA={};
+MENU.forEach(function(c){c.items.forEach(function(it){CARTA[norm(it.n)]=it})});
+
+/* código de verificación del pedido: lo calcula la web y lo comprueba la página de comandas (misma función en las dos) */
+function firma(items,total){var s=items.map(function(l){return l.q+'x'+l.n+'('+(l.o||'')+')'}).join(';')+'='+total,h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return 'HG-'+h.toString(36).toUpperCase()}
+
+/* ---- leer el mensaje de WhatsApp ---- */
+var PREFIJO=/^\[[^\]]{3,40}\]\s*[^:]{1,60}:\s?/;
+var INVISIBLES=/[​-‏‪-‮⁠﻿]/g;
+var LINEA=/^[•·*-]?\s*(\d{1,3})\s*[×xX]\s*(.+?)\s+[—–-]\s+\$\s*([\d.,]+)$/;
+var CAMPO=/^(total|entrega|mesa|direcci[oó]n|nombre|nota|valor pagado|c[oó]digo de verificaci[oó]n)\s*:\s*(.*)$/i;
+var SALUDO=/^(hola\b.*(pedido|pago)|mi pedido:?$|¿?como les pago\??$|te envio el comprobante:?$)/;
+
+function limpiar(txt){
+ return String(txt).replace(INVISIBLES,'').replace(/[  ]/g,' ').split(/\r?\n/)
+  .map(function(l){return l.replace(PREFIJO,'').trim()});
+}
+function buscar(nombre){
+ var k=norm(nombre);
+ if(CARTA[k])return {it:CARTA[k],o:''};
+ var m=nombre.match(/^(.*?)\s*\(([^()]*)\)$/);
+ if(m&&CARTA[norm(m[1])]){
+  var it=CARTA[norm(m[1])],o=m[2].trim();
+  (it.o||[]).forEach(function(x){if(norm(x)===norm(o))o=x});
+  return {it:it,o:o};
+ }
+ return null;
+}
+function leer(txt){
+ var P={items:[],avisos:[],libre:[],totales:0,mensajeTotal:null,entrega:'',mesa:'',dir:'',nombre:'',nota:'',valorPagado:null,pago:'',total:0,tipo:'vacio',codigo:'',verificado:false,editado:false};
+ var lineas=limpiar(txt),plano=norm(lineas.join(' ')),ultimo='';
+ P.pago=/ya hice el pago por bre-?b/.test(plano)?'pagado':(/como les pago/.test(plano)?'acordar':'');
+ lineas.forEach(function(l){
+  if(!l){ultimo='';return}
+  var m=l.match(LINEA);
+  if(m){
+   ultimo='';
+   var q=Number(m[1]),escrito=m[2].trim(),msg=pesos(m[3]),b=buscar(escrito),it={q:q,n:escrito,o:'',msg:msg,carta:null};
+   if(b){
+    it.n=b.it.n;it.o=b.o;it.carta=b.it.p*q;
+    if(it.o&&!(b.it.o||[]).some(function(x){return norm(x)===norm(it.o)}))P.avisos.push('«'+it.o+'» no es un acompañamiento de '+it.n+' en la carta.');
+    if(it.carta!==msg){P.editado=true;P.avisos.push('Precio cambiado en el mensaje: '+q+' × '+it.n+' decía '+cop(msg)+'. No se tiene en cuenta: según la carta vale '+cop(it.carta)+'.')}
+   }else{
+    P.editado=true;
+    P.avisos.push('«'+escrito+'» no está en la carta: NO tiene precio y no suma al total. Confírmalo con el cliente antes de cobrar.');
+   }
+   if(q<1)P.avisos.push('Cantidad en cero para '+it.n+'.');
+   P.items.push(it);return;
+  }
+  var c=l.match(CAMPO);
+  if(c){
+   var k=norm(c[1]),v=c[2].trim();ultimo=k;
+   if(k==='total'){P.totales++;P.mensajeTotal=pesos(v)}
+   else if(k==='entrega')P.entrega=v;
+   else if(k==='mesa')P.mesa=v.replace(/^mesa\s*/i,'');
+   else if(k==='nombre')P.nombre=v;
+   else if(k==='nota')P.nota=v;
+   else if(k==='valor pagado')P.valorPagado=pesos(v);
+   else if(k.indexOf('codigo')===0)P.codigo=v.toUpperCase();
+   else P.dir=v;
+   return;
+  }
+  if(ultimo==='nota'&&!SALUDO.test(norm(l))){P.nota+=(P.nota?' / ':'')+l;return}
+  P.libre.push(l);
+ });
+ /* el total sale SOLO de la carta: un precio escrito en el mensaje nunca se usa */
+ P.total=P.items.reduce(function(a,it){return a+(it.carta!==null?it.carta:0)},0);
+ if(P.items.length){
+  P.tipo='pedido';
+  if(P.totales>1)P.avisos.unshift('Parece que pegaste más de un pedido. Pega uno a la vez.');
+  if(P.mensajeTotal!==null&&P.mensajeTotal!==P.total){P.editado=true;P.avisos.push('El total del mensaje ('+cop(P.mensajeTotal)+') no coincide con la carta. Se cobra '+cop(P.total)+'.')}
+  P.verificado=!P.editado&&P.totales===1&&P.codigo!==''&&P.codigo===firma(P.items,P.total);
+  if(!P.verificado&&!P.editado)P.avisos.push(P.codigo?'El código de verificación no coincide: el mensaje se editó después de salir de la página. Revisa productos y cantidades con el cliente.':'El mensaje no trae código de verificación (pedido de una versión vieja de la página o editado). Revisa productos y cantidades con el cliente.');
+  if(destino(P)==='DOMICILIO'&&!P.dir)P.avisos.push('Domicilio sin dirección: pídesela al cliente.');
+ }else if(P.valorPagado!==null){
+  P.tipo='pago';
+ }else if(P.libre.filter(function(l){return !SALUDO.test(norm(l))}).join(' ').replace(/\s/g,'').length>=12){
+  P.tipo='libre';
+ }
+ return P;
+}
+function destino(P){
+ var e=norm(P.entrega);
+ if(P.mesa||e.indexOf('mesa')>-1)return 'MESA '+(P.mesa||'¿?');
+ if(e.indexOf('domicilio')>-1)return 'DOMICILIO';
+ if(e.indexOf('recoger')>-1)return 'RECOGER EN EL LOCAL';
+ return 'PEDIDO';
+}
+
+/* ---- hora de Bogotá y número de comanda del día ---- */
+function hoy(){return new Intl.DateTimeFormat('en-CA',{timeZone:'America/Bogota',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())}
+function ahora(){return new Intl.DateTimeFormat('es-CO',{timeZone:'America/Bogota',day:'2-digit',month:'2-digit',year:'numeric',hour:'numeric',minute:'2-digit',hour12:true}).format(new Date())}
+function hora(){return new Intl.DateTimeFormat('es-CO',{timeZone:'America/Bogota',hour:'numeric',minute:'2-digit',hour12:true}).format(new Date())}
+function leerLS(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}}
+function guardarLS(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function siguienteNumero(){
+ var c=leerLS('humogrill.comandas.contador')||{},d=hoy(),n=c.d===d?(Number(c.n)||0)+1:1;
+ guardarLS('humogrill.comandas.contador',{d:d,n:n});return n;
+}
+function pad(n){return n<10?'00'+n:(n<100?'0'+n:String(n))}
+
+/* ---- dibujar el ticket ---- */
+function fila(t,a,b,cls){var r=el('div',cls||'tk-it');r.appendChild(el('span','',a));if(b!==undefined)r.appendChild(el('span','',b));t.appendChild(r)}
+function ticket(P,copia,info){
+ var cocina=copia==='cocina',t=el('section',cocina?'tk cocina':'tk');
+ t.appendChild(el('div','tk-brand','HUMO & GRILL'));
+ if(info.prueba)t.appendChild(el('div','tk-copy','PRUEBA DE IMPRESIÓN'));
+ if(cocina)t.appendChild(el('div','tk-copy','COCINA'));
+ t.appendChild(el('div','tk-meta',(info.num?'Comanda #'+pad(info.num):'Comanda (se numera al imprimir)')+' · '+info.cuando));
+ if(info.reimpresion)t.appendChild(el('div','tk-copy','REIMPRESIÓN'));
+ t.appendChild(el('hr'));
+ if(P.tipo==='pago'){
+  t.appendChild(el('div','tk-dest','AVISO DE PAGO'));
+  t.appendChild(el('div','tk-pay','El cliente dice que pagó '+cop(P.valorPagado)+' por Bre-B'));
+  t.appendChild(el('div','c','Verifica en Bold que el dinero llegó.'));
+  return t;
+ }
+ if(P.tipo==='pedido'||destino(P)!=='PEDIDO')t.appendChild(el('div','tk-dest',destino(P)));
+ if(P.dir)t.appendChild(el('div','tk-pay','Dirección: '+P.dir));
+ if(P.nombre)t.appendChild(el('div','c','Cliente: '+P.nombre));
+ t.appendChild(el('hr'));
+ if(P.tipo==='libre'){
+  t.appendChild(el('div','tk-copy','PEDIDO ESCRITO POR EL CLIENTE'));
+  t.appendChild(el('div','tk-txt',P.libre.filter(function(l){return !SALUDO.test(norm(l))}).join('\n')));
+ }else{
+  P.items.forEach(function(it){
+   fila(t,it.q+' × '+it.n,cocina?undefined:(it.carta!==null?cop(it.carta):'SIN PRECIO'));
+   if(it.o)t.appendChild(el('div','tk-sub','→ '+it.o));
+   if(it.carta===null)t.appendChild(el('div','tk-sub','(NO ESTÁ EN LA CARTA)'));
+  });
+ }
+ if(P.nota)t.appendChild(el('div','tk-nota','NOTA: '+P.nota));
+ if(!cocina&&P.tipo==='pedido'){
+  t.appendChild(el('hr'));
+  fila(t,'TOTAL',cop(P.total),'tk-tot');
+  t.appendChild(el('div','tk-pay',P.pago==='pagado'?'PAGÓ CON BRE-B: VERIFICA EN BOLD QUE LLEGARON '+cop(P.total):(P.pago==='acordar'?'PAGO: POR ACORDAR':'PAGO: CONFIRMAR CON EL CLIENTE')));
+  t.appendChild(el('div','tk-copy',P.verificado?'✓ PEDIDO VERIFICADO':'⚠ REVISAR: MENSAJE EDITADO'));
+  t.appendChild(el('div','tk-end','Precios de la carta oficial · '+(P.codigo||'sin código')));
+  P.avisos.forEach(function(a){t.appendChild(el('div','tk-ojo','OJO: '+a))});
+  t.appendChild(el('div','tk-end','¡Gracias por elegir '+LOCAL+'!'));
+ }
+ return t;
+}
+
+/* ---- estado y pantalla ---- */
+var ta=$('msg'),btn=$('imprimir'),impresos=[],ultimoImpreso=null;
+var ajustes=leerLS('humogrill.comandas.ajustes')||{};
+var copias=ajustes.copias===2?2:1,auto=ajustes.auto===true;
+$('c1').checked=copias===1;$('c2').checked=copias===2;$('auto').checked=auto;
+function guardarAjustes(){guardarLS('humogrill.comandas.ajustes',{copias:copias,auto:auto})}
+function clave(txt){return norm(limpiar(txt).join(' '))}
+/* el mismo texto pegado otra vez en menos de 20 minutos se toma como reimpresión */
+function yaImpreso(k){for(var i=0;i<impresos.length;i++){if(impresos[i].k===k&&Date.now()-impresos[i].t<20*60*1000)return impresos[i]}return null}
+
+function pintar(P,info){
+ var host=$('print');clear(host);
+ if(P.tipo==='vacio')return;
+ host.appendChild(ticket(P,'caja',info));
+ if(copias===2&&P.tipo!=='pago')host.appendChild(ticket(P,'cocina',info));
+}
+function estado(txt,malo){var s=$('status');s.textContent=txt;s.classList.toggle('bad',!!malo)}
+function avisos(P){
+ var u=$('avisos');clear(u);
+ P.avisos.forEach(function(a){u.appendChild(el('li','',a))});
+ u.hidden=!P.avisos.length;
+}
+function actualizar(){
+ var P=leer(ta.value),prev=yaImpreso(clave(ta.value));
+ pintar(P,{num:prev?prev.n:0,cuando:ahora(),reimpresion:!!prev});
+ avisos(P);
+ btn.disabled=P.tipo==='vacio';$('otro').hidden=!prev;
+ btn.textContent=prev?'Reimprimir comanda #'+pad(prev.n):'Imprimir ticket';
+ if(P.tipo==='vacio')estado(ta.value.trim()?'No encontré un pedido en ese texto.':'Esperando un pedido.',true);
+ else if(prev)estado('Este pedido ya se imprimió como comanda #'+pad(prev.n)+' a las '+prev.h,true);
+ else if(P.tipo==='pedido')estado((P.verificado?'✓ Pedido verificado: ':'⚠ Revisa los avisos: ')+P.items.length+(P.items.length===1?' producto':' productos')+' · '+destino(P)+' · '+cop(P.total),!P.verificado);
+ else if(P.tipo==='pago')estado('Es un aviso de pago de '+cop(P.valorPagado)+'. Se imprime como aviso.',false);
+ else estado('Pedido escrito a mano por el cliente: se imprime el texto tal cual.',true);
+ return {P:P,prev:prev};
+}
+function imprimir(nuevo){
+ var r=actualizar();if(r.P.tipo==='vacio')return;
+ var info;
+ if(r.prev&&nuevo!==true){info={num:r.prev.n,cuando:ahora(),reimpresion:true}}
+ else{
+  info={num:siguienteNumero(),cuando:ahora(),reimpresion:false};
+  var reg={k:clave(ta.value),n:info.num,h:hora(),texto:ta.value,t:Date.now(),res:r.P.tipo==='pago'?'Aviso de pago':destino(r.P)+' · '+cop(r.P.total)};
+  impresos.unshift(reg);if(impresos.length>40)impresos.pop();
+  pintarHistorial();
+ }
+ pintar(r.P,info);$('otro').hidden=true;
+ estado('Enviado a la impresora: comanda #'+pad(info.num)+(info.reimpresion?' (reimpresión)':'')+'.',false);
+ btn.textContent='Reimprimir comanda #'+pad(info.num);
+ setTimeout(function(){window.print();ultimoImpreso=ta.value;ta.focus();ta.select()},60);
+}
+function pintarHistorial(){
+ var u=$('hist');clear(u);$('h-empty').hidden=impresos.length>0;
+ impresos.forEach(function(reg){
+  var li=el('li'),b=el('button','','Reimprimir');b.type='button';
+  b.addEventListener('click',function(){ta.value=reg.texto;imprimir(false)});
+  li.appendChild(el('span','','#'+pad(reg.n)+' · '+reg.h+' · '+reg.res));li.appendChild(b);u.appendChild(li);
+ });
+}
+var MUESTRA=['Hola '+LOCAL+', quiero hacer este pedido:','','• 1 × Panceta (Con papa rústica) — $ 22.000','• 2 × Coca-Cola 400 ml — $ 10.000','','Total: $ 32.000','Entrega: En la mesa','Mesa: 0','Nota: ticket de prueba','Código de verificación: '+firma([{q:1,n:'Panceta',o:'Con papa rústica'},{q:2,n:'Coca-Cola 400 ml',o:''}],32000),'','¿Cómo les pago?'].join('\n');
+function prueba(){var P=leer(MUESTRA);pintar(P,{num:0,cuando:ahora(),prueba:true});estado('Ticket de prueba enviado a la impresora.',false);setTimeout(function(){window.print()},60)}
+
+ta.addEventListener('input',actualizar);
+ta.addEventListener('paste',function(){
+ setTimeout(function(){
+  var r=actualizar();
+  if(auto&&r.P.tipo!=='vacio'&&!r.prev)imprimir(false);
+  else if(auto&&r.prev)estado('Este pedido ya se imprimió como comanda #'+pad(r.prev.n)+'. Para otra copia pulsa «Reimprimir»; si es otro pedido igual, usa el botón de número nuevo.',true);
+ },0);
+});
+ta.addEventListener('focus',function(){if(ultimoImpreso!==ta.value)return;ta.select()});
+ta.addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();if(!btn.disabled)imprimir(false)}});
+btn.addEventListener('click',function(){imprimir(false)});
+$('otro').addEventListener('click',function(){imprimir(true)});
+$('nuevo').addEventListener('click',function(){ta.value='';actualizar();ta.focus()});
+$('prueba').addEventListener('click',prueba);
+$('c1').addEventListener('change',function(){copias=1;guardarAjustes();actualizar()});
+$('c2').addEventListener('change',function(){copias=2;guardarAjustes();actualizar()});
+$('auto').addEventListener('change',function(){auto=this.checked;guardarAjustes()});
+actualizar();
+ta.focus();
+})();
+</script>
+</body>
+</html>

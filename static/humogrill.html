@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="format-detection" content="telephone=no">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xJJS2tmHH1x+JKNDD/DMhEH01szV2hEpKd8ISJ0kK+M=' 'sha256-CUlEIUwBq++1RaZgFhnFPuyNvPkux+diBp82DVdOGu8='; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'; manifest-src 'none'; worker-src 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xJJS2tmHH1x+JKNDD/DMhEH01szV2hEpKd8ISJ0kK+M=' 'sha256-iwJH3Zqu2VEKZM1rv0Lo+ZmU15wq6SFJYBamjAgYwoA='; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'; manifest-src 'none'; worker-src 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types 'none'">
 <script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){}}else{document.documentElement.classList.add('ok-top')}</script>
 <meta name="theme-color" content="#0B0807">
 <title>Humo &amp; Grill · Ahumados en Buga · Pide y paga con Bre-B</title>
@@ -708,6 +708,8 @@ function renderPay(){
 $('valor').addEventListener('input',function(){
  var d=this.value.replace(/\D/g,'').slice(0,9);manual=d?Number(d):0;this.value=d?manual.toLocaleString('es-CO'):'';renderPay();
 });
+/* código de verificación del pedido: lo calcula la web y lo comprueba la página de comandas (misma función en las dos) */
+function firma(items,total){var s=items.map(function(l){return l.q+'x'+l.n+'('+(l.o||'')+')'}).join(';')+'='+total,h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return 'HG-'+h.toString(36).toUpperCase()}
 function orderLines(){
  var L=[];
  cart.forEach(function(l){L.push('• '+l.q+' × '+l.n+(l.o?' ('+l.o+')':'')+' — '+cop(l.p*l.q))});
@@ -716,6 +718,7 @@ function orderLines(){
  if(entrega==='Domicilio'&&val('dir'))L.push('Dirección: '+val('dir'));
  if(val('cli'))L.push('Nombre: '+val('cli'));
  if(val('nota'))L.push('Nota: '+val('nota'));
+ L.push('Código de verificación: '+firma(cart,total()));
  return L;
 }
 function payMessage(){
