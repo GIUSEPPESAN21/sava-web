@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="format-detection" content="telephone=no">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xJJS2tmHH1x+JKNDD/DMhEH01szV2hEpKd8ISJ0kK+M=' 'sha256-BMdOL6ZdB63cyuiigPY/Xy4PnFJ/LRVwMHz0+zhinAc='; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'; manifest-src 'none'; worker-src 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types 'none'">
+<script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){}}else{document.documentElement.classList.add('ok-top')}</script>
+<meta name="theme-color" content="#050505">
+<title>Paga fácil · ZonaTech (demo)</title>
+<meta name="description" content="Demo de SAVA Software: página de pago para ZonaTech, tecnología y celulares en Buga.">
+<link rel="icon" type="image/webp" href="zonatech-logo.webp">
+<!--
+  DEMO DE SAVA SOFTWARE PARA ZONATECH. La llave, el titular y los precios son de ejemplo.
+  Si cambias el código JavaScript, corre: python tools/actualizar_csp.py static/demo-zonatech.html
+-->
+<style>
+html:not(.ok-top) body{display:none}
+:root{--y:#FFD21A;--y2:#FFE680;--g:#E0A800;--ink:#050505;--card:#111;--card2:#1A1A1A;--line:#2A2A2A;--txt:#F7F7F7;--mut:#A3A3A3;--ok:#22C55E}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--ink);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+body{overflow-x:hidden;background:
+ linear-gradient(118deg,transparent 0 62%,rgba(255,210,26,.09) 62% 70%,transparent 70%) top/100% 720px no-repeat,
+ linear-gradient(118deg,transparent 0 74%,rgba(255,255,255,.05) 74% 76%,transparent 76%) top/100% 720px no-repeat,
+ radial-gradient(110% 560px at 50% -12%,#2A2200 0,var(--ink) 70%) top/100% 860px no-repeat,var(--ink)}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pop{0%{transform:scale(.92)}60%{transform:scale(1.05)}100%{transform:scale(1)}}
+@keyframes shine{0%{background-position:-160% 0}100%{background-position:260% 0}}
+main{position:relative;max-width:480px;margin:0 auto;padding:14px 16px calc(96px + env(safe-area-inset-bottom))}
+.ribbon{margin:0 auto 14px;width:max-content;max-width:100%;padding:6px 14px;border-radius:99px;font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--y);background:#1A1500;border:1px solid #3D3300}
+.hero{text-align:center;animation:rise .5s ease both}
+.ring{position:relative;width:min(56%,210px);aspect-ratio:1;margin:0 auto;border-radius:50%;padding:5px;overflow:hidden;box-shadow:0 18px 60px rgba(255,210,26,.22)}
+.ring::before{content:"";position:absolute;inset:-40%;background:conic-gradient(from 0deg,var(--y),#fff 18%,transparent 30%,transparent 55%,var(--g) 70%,var(--y));animation:spin 5s linear infinite}
+.ring img{position:relative;display:block;width:100%;height:auto;border-radius:50%;background:#000}
+.brand{margin:16px 0 0;font-size:34px;font-weight:900;font-style:italic;letter-spacing:.02em;line-height:1}
+.brand b{background:linear-gradient(100deg,var(--y),#fff 45%,var(--y) 60%,var(--g));background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 4s ease-in-out infinite}
+.tag{display:inline-block;margin:10px 0 0;padding:6px 14px;font-size:12.5px;font-weight:900;font-style:italic;letter-spacing:.12em;text-transform:uppercase;color:var(--ink);background:var(--y);transform:skew(-10deg);box-shadow:4px 4px 0 #fff}
+.tag span{display:inline-block;transform:skew(10deg)}
+.chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:18px}
+.chip{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 4px;border-radius:14px;font-size:11px;font-weight:800;line-height:1.2;letter-spacing:.04em;text-transform:uppercase;background:var(--card);border:1px solid var(--line)}
+.chip i{font-style:normal;font-size:24px}
+.addr{display:inline-flex;align-items:center;gap:6px;margin-top:14px;padding:7px 14px;border-radius:99px;font-size:13px;font-weight:800;color:var(--y);background:#1A1500;border:1px solid #3D3300}
+.seg{position:relative;display:grid;grid-template-columns:1fr 1fr;margin-top:24px;padding:5px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
+.seg .pill{position:absolute;top:5px;bottom:5px;left:5px;width:calc(50% - 5px);border-radius:12px;background:linear-gradient(135deg,var(--y2),var(--y) 50%,var(--g));box-shadow:0 8px 22px rgba(255,210,26,.3);transition:transform .35s cubic-bezier(.2,.9,.2,1.1)}
+.seg.cr .pill{transform:translateX(100%)}
+.seg button{position:relative;z-index:1;min-height:50px;border:0;background:none;font:inherit;font-size:15px;font-weight:900;color:var(--mut);cursor:pointer;transition:color .3s}
+.seg button[aria-selected="true"]{color:var(--ink)}
+.seg button small{display:block;font-size:10.5px;font-weight:700;opacity:.8}
+.panel{animation:rise .4s ease both}
+.panel[hidden]{display:none}
+.card{position:relative;margin-top:14px;padding:18px 16px;border-radius:20px;background:var(--card);border:1px solid var(--line);overflow:hidden}
+.card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(var(--y),var(--g))}
+.step{display:flex;align-items:center;gap:10px}
+.num{flex:none;width:32px;height:32px;display:grid;place-items:center;font-weight:900;font-style:italic;font-size:16px;color:var(--ink);background:var(--y);transform:skew(-10deg);border-radius:6px}
+.step h2{margin:0;font-size:18px;font-weight:900}
+.note{margin:6px 0 0;font-size:12px;color:var(--mut)}
+.filters{display:flex;gap:6px;margin-top:12px;overflow-x:auto}
+.filters button{flex:none;padding:7px 14px;border-radius:99px;border:1px solid var(--line);background:var(--card2);color:#ddd;font:inherit;font-size:13px;font-weight:800;cursor:pointer;transition:all .2s}
+.filters button.on{background:var(--y);border-color:var(--y);color:var(--ink)}
+.items{display:grid;gap:8px;margin-top:12px}
+.it{display:flex;align-items:center;gap:12px;padding:10px;border-radius:14px;background:var(--card2);border:1.5px solid var(--line);transition:border-color .2s,opacity .25s,transform .25s}
+.it.sel{border-color:var(--y)}
+.it.out{display:none}
+.it .ic{flex:none;width:46px;height:46px;display:grid;place-items:center;font-size:24px;border-radius:12px;background:#000;border:1px solid #333}
+.it .tx{flex:1;min-width:0}
+.it .n{display:block;font-size:14.5px;font-weight:800}
+.it .p{display:block;margin-top:2px;font-size:13.5px;font-weight:800;color:var(--y)}
+.qty{display:flex;align-items:center;gap:6px}
+.qty button{width:34px;height:34px;border-radius:10px;border:1.5px solid var(--line);background:#000;color:#fff;font:inherit;font-size:19px;font-weight:900;cursor:pointer}
+.qty button.add{background:var(--y);border-color:var(--y);color:var(--ink)}
+.qty b{min-width:18px;text-align:center;font-size:15px}
+.key{margin:14px 0 4px;padding:14px 10px;border-radius:16px;text-align:center;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:clamp(26px,8.6vw,34px);font-weight:800;letter-spacing:.05em;color:var(--y);background:#000;border:2px dashed #5C4E00;user-select:all;-webkit-user-select:all}
+.amount{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding:12px 14px;border-radius:14px;background:#1A1500;border:1px solid #3D3300}
+.amount span{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+.amount strong{font-size:22px;font-weight:900;color:var(--y)}
+.meta{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.meta div{padding:10px 12px;border-radius:12px;background:var(--card2);border:1px solid var(--line)}
+.meta span{display:block;font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--mut)}
+.meta strong{display:block;margin-top:3px;font-size:13.5px}
+button.cp{margin-top:14px;width:100%;min-height:56px;border:0;border-radius:14px;font:inherit;font-size:16px;font-weight:900;text-transform:uppercase;letter-spacing:.04em;color:var(--ink);cursor:pointer;background:linear-gradient(135deg,var(--y2),var(--y) 50%,var(--g));box-shadow:0 10px 26px rgba(255,210,26,.25)}
+button.cp:active,a.btn:active{transform:scale(.98)}
+button.cp.ok{color:#fff;background:var(--ok);box-shadow:0 10px 24px rgba(34,197,94,.3);animation:pop .35s ease}
+.msg{min-height:20px;margin:10px 0 0;text-align:center;font-size:13px;font-weight:700;color:var(--y)}
+.banks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.bk{display:flex;align-items:center;justify-content:center;min-height:50px;padding:8px 4px;border-radius:12px;text-align:center;text-decoration:none;font-size:13.5px;font-weight:800;color:#fff;background:var(--card2);border:1.5px solid var(--line);transition:border-color .15s,transform .15s}
+.bk:hover,.bk:focus-visible{border-color:var(--y);transform:translateY(-2px);outline:none}
+.hint{margin:10px 0 0;font-size:13.5px;line-height:1.5;color:var(--mut)}
+.hint b{color:#fff}
+.warn{margin:12px 0 0;padding:10px 12px;border-radius:12px;font-size:13px;line-height:1.45;color:#F5E7A0;background:#1A1500;border:1px solid #3D3300}
+.warn b{color:var(--y)}
+a.btn{display:flex;align-items:center;justify-content:center;gap:9px;margin-top:10px;min-height:54px;border-radius:14px;text-decoration:none;font-weight:900;font-size:15px}
+a.btn svg{width:21px;height:21px;flex:none}
+a.wa{min-height:56px;font-size:16px;color:#fff;background:#1FAF55;box-shadow:0 10px 24px rgba(31,175,85,.3)}
+a.ghost{color:#fff;border:1.5px solid var(--line);background:var(--card2)}
+a.ghost svg{color:var(--y)}
+.links{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.allies{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.ally{padding:16px 10px;border-radius:16px;text-align:center;background:var(--card2);border:1.5px solid var(--line)}
+.ally strong{display:block;font-size:22px;font-weight:900;letter-spacing:-.01em}
+.ally.addi strong{color:#7DB4FF}
+.ally.sis strong{font-size:18px;color:#6FE3A5}
+.ally span{display:block;margin-top:4px;font-size:11.5px;color:var(--mut)}
+.tl{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:10px}
+.tl li{display:flex;gap:12px;align-items:flex-start;font-size:14px;line-height:1.45}
+.tl li b{display:block;color:#fff}
+.tl .num{width:28px;height:28px;font-size:14px}
+.cartsum{margin:12px 0 0;padding:10px 12px;border-radius:12px;font-size:13px;color:#ddd;background:var(--card2);border:1px dashed var(--line)}
+.demo{margin:22px 0 0;padding:12px 14px;border-radius:14px;font-size:12px;line-height:1.5;color:var(--mut);background:#0D0D0D;border:1px solid var(--line)}
+.demo b{color:var(--y)}
+.foot{margin-top:18px;text-align:center;font-size:11px;font-weight:700;letter-spacing:.14em;color:var(--mut)}
+.foot b{color:var(--y)}
+.bar{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));z-index:5;display:flex;align-items:center;justify-content:space-between;gap:10px;width:min(448px,calc(100% - 24px));padding:10px 10px 10px 16px;border-radius:18px;background:rgba(20,20,20,.92);border:1px solid #3D3300;box-shadow:0 14px 40px rgba(0,0,0,.6);transform:translate(-50%,140%);transition:transform .4s cubic-bezier(.2,.9,.2,1.1);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.bar.show{transform:translate(-50%,0)}
+.bar span{display:block;font-size:11px;font-weight:700;color:var(--mut)}
+.bar strong{font-size:19px;font-weight:900;color:var(--y)}
+.bar button{min-height:46px;padding:0 18px;border:0;border-radius:12px;font:inherit;font-weight:900;color:var(--ink);background:var(--y);cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="pago"
+  data-local="ZonaTech"
+  data-llave="@LLAVE-DEMO"
+  data-entidad="Tu banco o billetera (demo)"
+  data-titular="Titular del local (demo)"
+  data-whatsapp="573222074527">
+
+<p class="ribbon">Demo de SAVA Software</p>
+<header class="hero">
+  <h1 style="margin:0"><span class="ring" style="display:block"><img src="zonatech-logo.webp" alt="ZonaTech, tecnología y celulares" width="360" height="360" fetchpriority="high"></span></h1>
+  <p class="brand"><b>ZONATECH</b></p>
+  <p class="tag"><span>Tecnología y celulares</span></p>
+  <div class="chips" aria-label="Lo que ofrecemos">
+    <div class="chip"><i aria-hidden="true">📱</i>Celulares</div>
+    <div class="chip"><i aria-hidden="true">🎧</i>Accesorios</div>
+    <div class="chip"><i aria-hidden="true">🛠️</i>Servicio técnico</div>
+  </div>
+  <span class="addr">📍 Cra. 9 #20-83 · Buga, Valle</span>
+</header>
+
+<section class="card" aria-labelledby="s0">
+  <div class="step"><span class="num">★</span><h2 id="s0">Arma tu compra</h2></div>
+  <p class="note">Catálogo de ejemplo, con precios de ejemplo. En la versión real van los productos y precios de ZonaTech.</p>
+  <div class="filters" id="filters">
+    <button type="button" class="on" data-f="">Todo</button>
+    <button type="button" data-f="cel">Celulares</button>
+    <button type="button" data-f="acc">Accesorios</button>
+    <button type="button" data-f="srv">Servicio técnico</button>
+  </div>
+  <div class="items" id="items"></div>
+</section>
+
+<div class="seg" id="seg" role="tablist" aria-label="Forma de pago">
+  <span class="pill" aria-hidden="true"></span>
+  <button type="button" role="tab" id="t-con" aria-selected="true" aria-controls="p-con">De contado<small>Bre-B, al instante</small></button>
+  <button type="button" role="tab" id="t-cre" aria-selected="false" aria-controls="p-cre">A crédito<small>Addi · Sistecrédito</small></button>
+</div>
+
+<div class="panel" id="p-con" role="tabpanel" aria-labelledby="t-con">
+<section class="card" id="pay" aria-labelledby="s1">
+  <div class="step"><span class="num">1</span><h2 id="s1">Copia la llave Bre-B</h2></div>
+  <div class="key" id="key"></div>
+  <div class="amount"><span>Total a pagar</span><strong id="amt">$0</strong></div>
+  <div class="meta">
+    <div><span>Entidad</span><strong id="ent"></strong></div>
+    <div><span>A nombre de</span><strong id="tit"></strong></div>
+  </div>
+  <button type="button" class="cp" id="cp">Copiar llave</button>
+  <p class="msg" id="msg" role="status" aria-live="polite"></p>
+</section>
+<section class="card" aria-labelledby="s2">
+  <div class="step"><span class="num">2</span><h2 id="s2">Abre tu banco</h2></div>
+  <p class="hint">Toca tu banco: copiamos la llave y te llevamos a la app.</p>
+  <div class="banks">
+    <a class="bk" href="#" data-pkg="com.nequi.MobileApp" data-ios="https://apps.apple.com/co/app/nequi-colombia/id1075378688">Nequi</a>
+    <a class="bk" href="#" data-pkg="co.com.bancolombia.personas.superapp" data-ios="https://apps.apple.com/co/app/id6526460670">Bancolombia</a>
+    <a class="bk" href="#" data-pkg="com.nu.production" data-ios="https://apps.apple.com/co/app/id814456780">Nu</a>
+    <a class="bk" href="#" data-pkg="com.davivienda.daviplataapp" data-ios="https://apps.apple.com/co/app/id1100731780">DaviPlata</a>
+    <a class="bk" href="#" data-pkg="com.davivienda.daviviendaapp" data-ios="https://apps.apple.com/co/app/id1578380253">Davivienda</a>
+    <a class="bk" href="#" data-none="1">Otro banco</a>
+  </div>
+  <p class="hint">En la app entra a <b>Bre-B</b> → <b>enviar con llave</b>, pega la llave y escribe el valor.</p>
+  <p class="warn">Antes de confirmar, revisa que el pago salga a nombre de <b id="tit2"></b>.</p>
+</section>
+<section class="card" aria-labelledby="s3">
+  <div class="step"><span class="num">3</span><h2 id="s3">Envía el comprobante</h2></div>
+  <p class="cartsum" id="sum1">Aún no has agregado productos.</p>
+  <a class="btn wa" id="wa" href="#" target="_blank" rel="noopener noreferrer">💬 Enviar comprobante por WhatsApp</a>
+</section>
+</div>
+
+<div class="panel" id="p-cre" role="tabpanel" aria-labelledby="t-cre" hidden>
+<section class="card" aria-labelledby="c1">
+  <div class="step"><span class="num">%</span><h2 id="c1">Estrena hoy, paga a tu ritmo</h2></div>
+  <div class="allies">
+    <div class="ally addi"><strong>addi</strong><span>Aliado de crédito</span></div>
+    <div class="ally sis"><strong>Sistecrédito</strong><span>Aliado de crédito</span></div>
+  </div>
+  <ol class="tl">
+    <li><span class="num">1</span><div><b>Escoge tu equipo</b>Arma tu compra arriba o escríbenos qué buscas.</div></li>
+    <li><span class="num">2</span><div><b>Solicita tu crédito</b>Te acompañamos en la tienda con Addi o Sistecrédito.</div></li>
+    <li><span class="num">3</span><div><b>Te lo llevas</b>Con el crédito aprobado, sales con tu equipo.</div></li>
+  </ol>
+  <p class="cartsum" id="sum2">Aún no has agregado productos.</p>
+  <a class="btn wa" id="wa2" href="#" target="_blank" rel="noopener noreferrer">💬 Quiero comprar a crédito</a>
+  <p class="hint" style="font-size:12px">La aprobación, el cupo y las condiciones los define cada entidad.</p>
+</section>
+</div>
+
+<section class="card" aria-labelledby="s4">
+  <div class="step"><span class="num">🛠</span><h2 id="s4">Visítanos</h2></div>
+  <p class="hint" style="margin-top:8px">Celulares, accesorios y servicio técnico especializado.<br><b>Cra. 9 #20-83, Buga, Valle del Cauca</b></p>
+  <div>
+    <a class="btn ghost" href="https://www.instagram.com/zona_tech.co/" target="_blank" rel="noopener noreferrer">📷 Instagram @zona_tech.co</a>
+  </div>
+</section>
+
+<p class="demo"><b>Demo de SAVA Software.</b> La llave, los productos, los precios y los datos son de ejemplo. Esta página no procesa pagos: el dinero va de tu banco a la llave del local. No se envía ningún dato a servidores; tu mensaje solo sale por WhatsApp si tú lo envías, y en esta demo llega a SAVA, no al local.</p>
+<footer class="foot">DEMO · <b>ZONATECH</b> · PÁGINA POR SAVA SOFTWARE</footer>
+</main>
+
+<div class="bar" id="bar" aria-live="polite"><div><span id="bar-n">0 productos</span><strong id="bar-t">$0</strong></div><button type="button" id="bar-go">Pagar</button></div>
+
+<script>
+(function(){
+var root=document.getElementById('pago');
+var D={local:root.dataset.local,llave:root.dataset.llave.trim(),entidad:root.dataset.entidad,titular:root.dataset.titular,wa:root.dataset.whatsapp.replace(/\D/g,'')};
+var CAT=[
+ {id:1,f:'cel',ic:'📱',n:'Celular gama media 128 GB',p:899000},
+ {id:2,f:'cel',ic:'📲',n:'Celular gama alta 256 GB',p:2499000},
+ {id:3,f:'acc',ic:'🎧',n:'Audífonos inalámbricos',p:129000},
+ {id:4,f:'acc',ic:'⌚',n:'Reloj inteligente',p:189000},
+ {id:5,f:'acc',ic:'🔌',n:'Cargador rápido 20 W',p:59000},
+ {id:6,f:'acc',ic:'🛡️',n:'Forro + vidrio templado',p:45000},
+ {id:7,f:'srv',ic:'🛠️',n:'Revisión técnica de celular',p:30000}
+];
+var Q={},rows={};
+function $(id){return document.getElementById(id)}
+function money(n){return '$'+String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'.')}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+var box=$('items');
+CAT.forEach(function(it){
+ var r=el('div','it');r.dataset.f=it.f;
+ var ic=el('span','ic',it.ic),tx=el('div','tx');tx.appendChild(el('span','n',it.n));tx.appendChild(el('span','p',money(it.p)));
+ var q=el('div','qty'),mi=el('button',null,'−'),nb=el('b',null,'0'),pl=el('button','add','+');
+ mi.type=pl.type='button';mi.setAttribute('aria-label','Quitar '+it.n);pl.setAttribute('aria-label','Agregar '+it.n);
+ mi.addEventListener('click',function(){set(it,-1)});pl.addEventListener('click',function(){set(it,1)});
+ q.appendChild(mi);q.appendChild(nb);q.appendChild(pl);r.appendChild(ic);r.appendChild(tx);r.appendChild(q);box.appendChild(r);
+ rows[it.id]={r:r,nb:nb};
+});
+Array.prototype.forEach.call($('filters').children,function(b){b.addEventListener('click',function(){
+ Array.prototype.forEach.call($('filters').children,function(x){x.classList.toggle('on',x===b)});
+ CAT.forEach(function(it){rows[it.id].r.classList.toggle('out',!!b.dataset.f&&b.dataset.f!==it.f)});
+})});
+var shown=0,anim=0;
+function countTo(t){cancelAnimationFrame(anim);var s=shown,t0=performance.now();(function f(now){var k=Math.min(1,(now-t0)/350);shown=Math.round(s+(t-s)*(1-Math.pow(1-k,3)));$('amt').textContent=$('bar-t').textContent=money(shown);if(k<1)anim=requestAnimationFrame(f)})(t0)}
+function lines(){return CAT.filter(function(it){return Q[it.id]}).map(function(it){return Q[it.id]+' x '+it.n+' ('+money(it.p*Q[it.id])+')'})}
+function total(){return CAT.reduce(function(s,it){return s+(Q[it.id]||0)*it.p},0)}
+function set(it,d){
+ Q[it.id]=Math.max(0,(Q[it.id]||0)+d);
+ rows[it.id].nb.textContent=Q[it.id];rows[it.id].r.classList.toggle('sel',Q[it.id]>0);
+ refresh();
+}
+function refresh(){
+ var t=total(),n=CAT.reduce(function(s,it){return s+(Q[it.id]||0)},0),L=lines();
+ countTo(t);$('bar-n').textContent=n+(n===1?' producto':' productos');$('bar').classList.toggle('show',n>0);
+ var txt=L.length?L.join(' · ')+' — Total '+money(t):'Aún no has agregado productos.';
+ $('sum1').textContent=$('sum2').textContent=txt;
+ var base=L.length?'\n'+L.join('\n')+'\nTotal: '+money(t):'';
+ $('wa').href='https://wa.me/'+D.wa+'?text='+encodeURIComponent('Hola '+D.local+' (demo de SAVA), ya hice el pago por Bre-B.'+base+'\nTe envío el comprobante:');
+ $('wa2').href='https://wa.me/'+D.wa+'?text='+encodeURIComponent('Hola '+D.local+' (demo de SAVA), quiero comprar a crédito con Addi o Sistecrédito.'+base);
+}
+var seg=$('seg'),tc=$('t-con'),tr=$('t-cre');
+function tab(cr){seg.classList.toggle('cr',cr);tc.setAttribute('aria-selected',!cr);tr.setAttribute('aria-selected',cr);$('p-con').hidden=cr;$('p-cre').hidden=!cr;$('bar-go').textContent=cr?'Pedir crédito':'Pagar'}
+tc.addEventListener('click',function(){tab(false)});tr.addEventListener('click',function(){tab(true)});
+$('bar-go').addEventListener('click',function(){$(seg.classList.contains('cr')?'p-cre':'pay').scrollIntoView({behavior:'smooth',block:'start'})});
+$('key').textContent=D.llave;$('ent').textContent=D.entidad;$('tit').textContent=D.titular;$('tit2').textContent=D.titular;
+var b=$('cp'),m=$('msg');
+var ua=navigator.userAgent||'',android=/Android/i.test(ua),ios=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function copy(){
+ var v=D.llave;
+ return new Promise(function(res){
+  function fb(){var t=document.createElement('textarea');t.value=v;t.style.cssText='position:fixed;opacity:0';document.body.appendChild(t);t.focus();t.select();var ok=false;try{ok=document.execCommand('copy')}catch(e){}document.body.removeChild(t);res(ok)}
+  if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(v).then(function(){res(true)},fb)}else{fb()}
+ });
+}
+function flash(){b.textContent='¡Llave copiada! ✓';b.className='cp ok';setTimeout(function(){b.textContent='Copiar llave';b.className='cp'},2500)}
+b.addEventListener('click',function(){copy().then(function(ok){if(ok){flash();m.textContent='Ahora abre tu banco 👇'}else{m.textContent='Mantén presionada la llave para copiarla'}})});
+function dest(a){
+ if(a.dataset.none)return '';
+ if(android&&a.dataset.pkg){var play='https://play.google.com/store/apps/details?id='+a.dataset.pkg;return 'intent://#Intent;package='+a.dataset.pkg+';S.browser_fallback_url='+encodeURIComponent(play)+';end'}
+ if(ios)return a.dataset.ios||'';
+ return '';
+}
+Array.prototype.forEach.call(document.querySelectorAll('a.bk'),function(a){
+ a.addEventListener('click',function(e){
+  e.preventDefault();var url=dest(a);
+  copy().then(function(ok){
+   flash();
+   m.textContent=ok?(url?'Llave copiada. Pégala en Bre-B → enviar con llave.':'Llave copiada. Abre la app de tu banco y pégala en Bre-B.'):'Copia la llave de arriba y pégala en Bre-B.';
+   if(url){setTimeout(function(){window.location.href=url},700)}else{b.scrollIntoView({behavior:'smooth',block:'center'})}
+  });
+ });
+});
+refresh();
+})();
+</script>
+</body>
+</html>
