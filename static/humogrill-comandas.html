@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="format-detection" content="telephone=no">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xJJS2tmHH1x+JKNDD/DMhEH01szV2hEpKd8ISJ0kK+M=' 'sha256-JAjoQl0zOojw3DuGe8c3omtHkArbcNPXmW+wMAAGQw8='; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'; manifest-src 'none'; worker-src 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xJJS2tmHH1x+JKNDD/DMhEH01szV2hEpKd8ISJ0kK+M=' 'sha256-EogIGp5dfGBgkcuzDXOkBUGJdVkPaoOXeH5WNnpk0B0='; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'; manifest-src 'none'; worker-src 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types 'none'">
 <script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){}}else{document.documentElement.classList.add('ok-top')}</script>
 <title>Humo &amp; Grill · Comandas · Imprimir pedidos</title>
 <link rel="icon" type="image/webp" href="humogrill-logo-hd.webp">
@@ -221,11 +221,14 @@ function pesos(s){var d=String(s).replace(/\D/g,'');return d?Number(d):0}
 var CARTA={};
 MENU.forEach(function(c){c.items.forEach(function(it){CARTA[norm(it.n)]=it})});
 
+/* código de verificación del pedido: lo calcula la web y lo comprueba la página de comandas (misma función en las dos) */
+function firma(items,total){var s=items.map(function(l){return l.q+'x'+l.n+'('+(l.o||'')+')'}).join(';')+'='+total,h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return 'HG-'+h.toString(36).toUpperCase()}
+
 /* ---- leer el mensaje de WhatsApp ---- */
 var PREFIJO=/^\[[^\]]{3,40}\]\s*[^:]{1,60}:\s?/;
 var INVISIBLES=/[​-‏‪-‮⁠﻿]/g;
 var LINEA=/^[•·*-]?\s*(\d{1,3})\s*[×xX]\s*(.+?)\s+[—–-]\s+\$\s*([\d.,]+)$/;
-var CAMPO=/^(total|entrega|mesa|direcci[oó]n|nombre|nota|valor pagado)\s*:\s*(.*)$/i;
+var CAMPO=/^(total|entrega|mesa|direcci[oó]n|nombre|nota|valor pagado|c[oó]digo de verificaci[oó]n)\s*:\s*(.*)$/i;
 var SALUDO=/^(hola\b.*(pedido|pago)|mi pedido:?$|¿?como les pago\??$|te envio el comprobante:?$)/;
 
 function limpiar(txt){
@@ -236,11 +239,15 @@ function buscar(nombre){
  var k=norm(nombre);
  if(CARTA[k])return {it:CARTA[k],o:''};
  var m=nombre.match(/^(.*?)\s*\(([^()]*)\)$/);
- if(m&&CARTA[norm(m[1])])return {it:CARTA[norm(m[1])],o:m[2].trim()};
+ if(m&&CARTA[norm(m[1])]){
+  var it=CARTA[norm(m[1])],o=m[2].trim();
+  (it.o||[]).forEach(function(x){if(norm(x)===norm(o))o=x});
+  return {it:it,o:o};
+ }
  return null;
 }
 function leer(txt){
- var P={items:[],avisos:[],libre:[],totales:0,mensajeTotal:null,entrega:'',mesa:'',dir:'',nombre:'',nota:'',valorPagado:null,pago:'',total:0,tipo:'vacio'};
+ var P={items:[],avisos:[],libre:[],totales:0,mensajeTotal:null,entrega:'',mesa:'',dir:'',nombre:'',nota:'',valorPagado:null,pago:'',total:0,tipo:'vacio',codigo:'',verificado:false,editado:false};
  var lineas=limpiar(txt),plano=norm(lineas.join(' ')),ultimo='';
  P.pago=/ya hice el pago por bre-?b/.test(plano)?'pagado':(/como les pago/.test(plano)?'acordar':'');
  lineas.forEach(function(l){
@@ -252,9 +259,10 @@ function leer(txt){
    if(b){
     it.n=b.it.n;it.o=b.o;it.carta=b.it.p*q;
     if(it.o&&!(b.it.o||[]).some(function(x){return norm(x)===norm(it.o)}))P.avisos.push('«'+it.o+'» no es un acompañamiento de '+it.n+' en la carta.');
-    if(it.carta!==msg)P.avisos.push('Precio cambiado en el mensaje: '+q+' × '+it.n+' decía '+cop(msg)+', la carta dice '+cop(it.carta)+'.');
+    if(it.carta!==msg){P.editado=true;P.avisos.push('Precio cambiado en el mensaje: '+q+' × '+it.n+' decía '+cop(msg)+'. No se tiene en cuenta: según la carta vale '+cop(it.carta)+'.')}
    }else{
-    P.avisos.push('«'+escrito+'» no está en la carta: se imprime con el precio del mensaje ('+cop(msg)+').');
+    P.editado=true;
+    P.avisos.push('«'+escrito+'» no está en la carta: NO tiene precio y no suma al total. Confírmalo con el cliente antes de cobrar.');
    }
    if(q<1)P.avisos.push('Cantidad en cero para '+it.n+'.');
    P.items.push(it);return;
@@ -268,17 +276,21 @@ function leer(txt){
    else if(k==='nombre')P.nombre=v;
    else if(k==='nota')P.nota=v;
    else if(k==='valor pagado')P.valorPagado=pesos(v);
+   else if(k.indexOf('codigo')===0)P.codigo=v.toUpperCase();
    else P.dir=v;
    return;
   }
   if(ultimo==='nota'&&!SALUDO.test(norm(l))){P.nota+=(P.nota?' / ':'')+l;return}
   P.libre.push(l);
  });
- P.total=P.items.reduce(function(a,it){return a+(it.carta!==null?it.carta:it.msg)},0);
+ /* el total sale SOLO de la carta: un precio escrito en el mensaje nunca se usa */
+ P.total=P.items.reduce(function(a,it){return a+(it.carta!==null?it.carta:0)},0);
  if(P.items.length){
   P.tipo='pedido';
   if(P.totales>1)P.avisos.unshift('Parece que pegaste más de un pedido. Pega uno a la vez.');
-  if(P.mensajeTotal!==null&&P.mensajeTotal!==P.total)P.avisos.push('El total del mensaje ('+cop(P.mensajeTotal)+') no coincide con la carta ('+cop(P.total)+'). Verifica antes de cobrar.');
+  if(P.mensajeTotal!==null&&P.mensajeTotal!==P.total){P.editado=true;P.avisos.push('El total del mensaje ('+cop(P.mensajeTotal)+') no coincide con la carta. Se cobra '+cop(P.total)+'.')}
+  P.verificado=!P.editado&&P.totales===1&&P.codigo!==''&&P.codigo===firma(P.items,P.total);
+  if(!P.verificado&&!P.editado)P.avisos.push(P.codigo?'El código de verificación no coincide: el mensaje se editó después de salir de la página. Revisa productos y cantidades con el cliente.':'El mensaje no trae código de verificación (pedido de una versión vieja de la página o editado). Revisa productos y cantidades con el cliente.');
   if(destino(P)==='DOMICILIO'&&!P.dir)P.avisos.push('Domicilio sin dirección: pídesela al cliente.');
  }else if(P.valorPagado!==null){
   P.tipo='pago';
@@ -332,16 +344,18 @@ function ticket(P,copia,info){
   t.appendChild(el('div','tk-txt',P.libre.filter(function(l){return !SALUDO.test(norm(l))}).join('\n')));
  }else{
   P.items.forEach(function(it){
-   fila(t,it.q+' × '+it.n,cocina?undefined:cop(it.carta!==null?it.carta:it.msg));
+   fila(t,it.q+' × '+it.n,cocina?undefined:(it.carta!==null?cop(it.carta):'SIN PRECIO'));
    if(it.o)t.appendChild(el('div','tk-sub','→ '+it.o));
-   if(it.carta===null&&!cocina)t.appendChild(el('div','tk-sub','(no está en la carta)'));
+   if(it.carta===null)t.appendChild(el('div','tk-sub','(NO ESTÁ EN LA CARTA)'));
   });
  }
  if(P.nota)t.appendChild(el('div','tk-nota','NOTA: '+P.nota));
  if(!cocina&&P.tipo==='pedido'){
   t.appendChild(el('hr'));
   fila(t,'TOTAL',cop(P.total),'tk-tot');
-  t.appendChild(el('div','tk-pay',P.pago==='pagado'?'PAGADO CON BRE-B · VERIFICAR COMPROBANTE':(P.pago==='acordar'?'PAGO: POR ACORDAR':'PAGO: CONFIRMAR CON EL CLIENTE')));
+  t.appendChild(el('div','tk-pay',P.pago==='pagado'?'PAGÓ CON BRE-B: VERIFICA EN BOLD QUE LLEGARON '+cop(P.total):(P.pago==='acordar'?'PAGO: POR ACORDAR':'PAGO: CONFIRMAR CON EL CLIENTE')));
+  t.appendChild(el('div','tk-copy',P.verificado?'✓ PEDIDO VERIFICADO':'⚠ REVISAR: MENSAJE EDITADO'));
+  t.appendChild(el('div','tk-end','Precios de la carta oficial · '+(P.codigo||'sin código')));
   P.avisos.forEach(function(a){t.appendChild(el('div','tk-ojo','OJO: '+a))});
   t.appendChild(el('div','tk-end','¡Gracias por elegir '+LOCAL+'!'));
  }
@@ -378,7 +392,7 @@ function actualizar(){
  btn.textContent=prev?'Reimprimir comanda #'+pad(prev.n):'Imprimir ticket';
  if(P.tipo==='vacio')estado(ta.value.trim()?'No encontré un pedido en ese texto.':'Esperando un pedido.',true);
  else if(prev)estado('Este pedido ya se imprimió como comanda #'+pad(prev.n)+' a las '+prev.h,true);
- else if(P.tipo==='pedido')estado('Pedido listo: '+P.items.length+(P.items.length===1?' producto':' productos')+' · '+destino(P)+' · '+cop(P.total)+(P.avisos.length?' · revisa los avisos':''),P.avisos.length>0);
+ else if(P.tipo==='pedido')estado((P.verificado?'✓ Pedido verificado: ':'⚠ Revisa los avisos: ')+P.items.length+(P.items.length===1?' producto':' productos')+' · '+destino(P)+' · '+cop(P.total),!P.verificado);
  else if(P.tipo==='pago')estado('Es un aviso de pago de '+cop(P.valorPagado)+'. Se imprime como aviso.',false);
  else estado('Pedido escrito a mano por el cliente: se imprime el texto tal cual.',true);
  return {P:P,prev:prev};
@@ -406,7 +420,7 @@ function pintarHistorial(){
   li.appendChild(el('span','','#'+pad(reg.n)+' · '+reg.h+' · '+reg.res));li.appendChild(b);u.appendChild(li);
  });
 }
-var MUESTRA=['Hola '+LOCAL+', quiero hacer este pedido:','','• 1 × Panceta (Con papa rústica) — $ 22.000','• 2 × Coca-Cola 400 ml — $ 10.000','','Total: $ 32.000','Entrega: En la mesa','Mesa: 0','Nota: ticket de prueba','','¿Cómo les pago?'].join('\n');
+var MUESTRA=['Hola '+LOCAL+', quiero hacer este pedido:','','• 1 × Panceta (Con papa rústica) — $ 22.000','• 2 × Coca-Cola 400 ml — $ 10.000','','Total: $ 32.000','Entrega: En la mesa','Mesa: 0','Nota: ticket de prueba','Código de verificación: '+firma([{q:1,n:'Panceta',o:'Con papa rústica'},{q:2,n:'Coca-Cola 400 ml',o:''}],32000),'','¿Cómo les pago?'].join('\n');
 function prueba(){var P=leer(MUESTRA);pintar(P,{num:0,cuando:ahora(),prueba:true});estado('Ticket de prueba enviado a la impresora.',false);setTimeout(function(){window.print()},60)}
 
 ta.addEventListener('input',actualizar);

@@ -50,6 +50,26 @@ Valor pagado: $ 54.000
 Te envío el comprobante:"""
 
 
+def firma(items, total):
+    """Copia en Python de firma() de las dos páginas (FNV-1a de 32 bits en base 36)."""
+    texto = ";".join(f"{q}x{n}({o})" for q, n, o in items) + f"={total}"
+    h = 2166136261
+    for ch in texto:
+        h = ((h ^ ord(ch)) * 16777619) & 0xFFFFFFFF
+    digitos, out = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ", ""
+    while True:
+        h, d = divmod(h, 36)
+        out = digitos[d] + out
+        if not h:
+            return "HG-" + out
+
+
+CODIGO_MESA = firma([(1, "Panceta", "Con monedas de plátano"), (2, "Blue Hell", ""), (1, "Coca-Cola 400 ml", "")], 97000)
+CODIGO_PAGADO = firma([(1, "Picada x2", ""), (1, "Limonada de coco", "")], 83000)
+PEDIDO_MESA = PEDIDO_MESA.replace("salsas aparte\n", f"salsas aparte\nCódigo de verificación: {CODIGO_MESA}\n")
+PEDIDO_PAGADO = PEDIDO_PAGADO.replace("Nombre: Luis\n", f"Nombre: Luis\nCódigo de verificación: {CODIGO_PAGADO}\n")
+
+
 def carta(html):
     m = re.search(r"var MENU=\[.*?\];\n", html, re.DOTALL)
     assert m, "falta la carta"
@@ -60,6 +80,20 @@ def carta(html):
 
 def test_carta_identica_a_la_de_la_web():
     assert carta(HTML) == carta(WEB), "copia la variable MENU de humogrill.html sin cambios"
+
+
+def test_misma_firma_en_la_web_y_en_comandas():
+    def funcion(html):
+        m = re.search(r"function firma\(items,total\)\{.*?\}return 'HG-'.*?\}\n", html, re.DOTALL)
+        assert m, "falta firma()"
+        return m.group(0)
+    assert funcion(HTML) == funcion(WEB)
+    assert "L.push('Código de verificación: '+firma(cart,total()))" in WEB
+
+
+def test_el_total_nunca_sale_del_mensaje():
+    assert "return a+(it.carta!==null?it.carta:0)" in HTML
+    assert "it.msg" not in HTML.replace("it={q:q,n:escrito,o:'',msg:msg,carta:null}", "")
 
 
 def test_csp_al_dia_y_protecciones():
@@ -141,10 +175,11 @@ def pegar(page, texto):
 
 def test_pedido_a_la_mesa(pagina):
     r = pegar(pagina, "[6:34 p. m., 8/12/2026] Ana: " + PEDIDO_MESA)
-    assert r["avisos"] == []
+    assert r["avisos"] == [] and r["estado"].startswith("✓ Pedido verificado")
     t = r["tickets"][0]
     for texto in ("MESA 5", "1 × Panceta", "Con monedas de plátano", "2 × Blue Hell", "$ 70.000",
-                  "TOTAL$ 97.000", "PAGO: POR ACORDAR", "NOTA: sin cebolla / salsas aparte", "Cliente: Ana"):
+                  "TOTAL$ 97.000", "PAGO: POR ACORDAR", "NOTA: sin cebolla / salsas aparte", "Cliente: Ana",
+                  "✓ PEDIDO VERIFICADO", CODIGO_MESA):
         assert texto in t, texto
     assert pagina.errores == []
 
@@ -153,7 +188,8 @@ def test_pedido_pagado_a_domicilio(pagina):
     r = pegar(pagina, PEDIDO_PAGADO)
     t = r["tickets"][0]
     assert "DOMICILIO" in t and "Dirección: Cra 14 # 5-20, barrio El Carmen" in t
-    assert "TOTAL$ 83.000" in t and "PAGADO CON BRE-B · VERIFICAR COMPROBANTE" in t
+    assert "TOTAL$ 83.000" in t and "PAGÓ CON BRE-B: VERIFICA EN BOLD QUE LLEGARON $ 83.000" in t
+    assert "✓ PEDIDO VERIFICADO" in t
 
 
 def test_aviso_de_pago_sin_pedido(pagina):
@@ -164,14 +200,33 @@ def test_aviso_de_pago_sin_pedido(pagina):
 def test_precio_cambiado_en_el_chat_se_avisa_y_manda_la_carta(pagina):
     trampa = PEDIDO_MESA.replace("Blue Hell — $ 70.000", "Blue Hell — $ 50.000").replace("$ 97.000", "$ 77.000")
     r = pegar(pagina, trampa)
-    assert any("Blue Hell decía $ 50.000, la carta dice $ 70.000" in a for a in r["avisos"])
-    assert any("no coincide con la carta ($ 97.000)" in a for a in r["avisos"])
+    assert any("Blue Hell decía $ 50.000. No se tiene en cuenta: según la carta vale $ 70.000" in a
+               for a in r["avisos"])
+    assert any("no coincide con la carta. Se cobra $ 97.000" in a for a in r["avisos"])
+    t = r["tickets"][0]
+    assert "TOTAL$ 97.000" in t and "$ 50.000" not in t.split("OJO:")[0] and "⚠ REVISAR: MENSAJE EDITADO" in t
+
+
+def test_cantidad_cambiada_con_precio_ajustado_no_pasa_la_verificacion(pagina):
+    """Si alguien cambia cantidad, precio y total para que cuadren, el código delata la edición."""
+    trampa = PEDIDO_MESA.replace("• 2 × Blue Hell — $ 70.000", "• 1 × Blue Hell — $ 35.000")
+    trampa = trampa.replace("Total: $ 97.000", "Total: $ 62.000")
+    r = pegar(pagina, trampa)
+    assert any("código de verificación no coincide" in a for a in r["avisos"])
+    assert "⚠ REVISAR: MENSAJE EDITADO" in r["tickets"][0] and "TOTAL$ 62.000" in r["tickets"][0]
+
+
+def test_mensaje_sin_codigo_pide_revisar(pagina):
+    r = pegar(pagina, PEDIDO_MESA.replace(f"Código de verificación: {CODIGO_MESA}\n", ""))
+    assert any("no trae código de verificación" in a for a in r["avisos"])
     assert "TOTAL$ 97.000" in r["tickets"][0]
 
 
 def test_plato_que_no_esta_en_la_carta(pagina):
     r = pegar(pagina, PEDIDO_MESA.replace("Coca-Cola 400 ml", "Pizza hawaiana"))
-    assert any("«Pizza hawaiana» no está en la carta" in a for a in r["avisos"])
+    assert any("«Pizza hawaiana» no está en la carta: NO tiene precio" in a for a in r["avisos"])
+    t = r["tickets"][0]
+    assert "SIN PRECIO" in t and "TOTAL$ 92.000" in t, "lo que no está en la carta no suma"
 
 
 def test_numero_de_comanda_copias_y_reimpresion(pagina):

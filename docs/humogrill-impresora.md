@@ -15,8 +15,14 @@ USB + LAN, 200 mm/s, con puerto para cajón monedero.
    número de comanda del día, hora de Bogotá, **MESA N / DOMICILIO / RECOGER** en grande,
    productos con acompañamiento, nota en recuadro, total y estado del pago
    (`PAGO: POR ACORDAR` o `PAGADO CON BRE-B · VERIFICAR COMPROBANTE`).
-4. Si el cliente cambió un precio en el chat, o pidió algo que no está en la carta, el ticket
-   lo imprime con «OJO:» y el total sale con los precios de la carta.
+4. **Precios blindados.** El ticket nunca usa un precio escrito en el mensaje: cada precio y el
+   total salen de la carta oficial que está dentro de la página. Si el cliente cambió un precio
+   o el total en el chat, se ignora y el ticket lo imprime con «OJO:». Un plato que no está en
+   la carta sale «SIN PRECIO» y no suma.
+   Cada pedido de la web trae un **código de verificación** (ej. `HG-AV0BL0`) calculado con los
+   productos, cantidades y total. Si coincide, el ticket dice «✓ PEDIDO VERIFICADO»; si alguien
+   editó el mensaje, dice «⚠ REVISAR: MENSAJE EDITADO». Si el cliente dice que ya pagó, el ticket
+   dice cuánto debe haber llegado a Bold (el total de la carta).
 5. Opción de 2 copias: caja (con precios) y cocina (sin precios, letra más grande).
 6. Si se pega otra vez el mismo pedido en menos de 20 minutos, sale como REIMPRESIÓN con el
    mismo número. Si de verdad es otro pedido igual, hay un botón para darle número nuevo.
