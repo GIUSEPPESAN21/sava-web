@@ -102,3 +102,10 @@ def test_pedido_a_la_mesa():
     assert "['Recoger en el local','Domicilio','Mesa']" in HTML
     assert 'id="mesa"' in HTML and "Escribe el número de mesa" in HTML
     assert "'Mesa: '+val('mesa')" in HTML
+
+
+def test_enviar_pedido_por_whatsapp_es_la_opcion_principal():
+    pie = HTML.split('<footer>', 1)[1].split('</footer>', 1)[0]
+    assert pie.index('id="only-order"') < pie.index('id="go-pay"'), "WhatsApp va primero"
+    assert 'class="send" id="only-order"' in pie and 'class="alt" id="go-pay"' in pie
+    assert "Enviar pedido por WhatsApp" in pie
