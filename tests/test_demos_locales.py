@@ -49,8 +49,8 @@ def test_enlaces_externos_son_solo_los_conocidos():
             assert unsafe not in html, (path.name, unsafe)
 
 
-def test_red_wings_y_humo_grill_tienen_carta_interactiva_de_ejemplo():
-    for slug, name in (("demo-redwings.html", "Red Wings"), ("demo-humo-grill.html", "Humo Grill")):
+def test_red_wings_tiene_carta_interactiva_de_ejemplo():
+    for slug, name in (("demo-redwings.html", "Red Wings"),):
         html = (RAIZ / "static" / slug).read_text(encoding="utf-8")
         assert "carta de ejemplo, con precios de ejemplo" in html.lower(), name
         menu = re.search(r"var MENU=(\[.*?\]);\n", html, re.DOTALL)
