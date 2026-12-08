@@ -85,3 +85,16 @@ def test_csp_bloquea_inyeccion_y_contenido_inseguro():
         for regla in ("require-trusted-types-for 'script'", "trusted-types 'none'", "upgrade-insecure-requests",
                       "form-action 'none'", "base-uri 'none'", "connect-src 'none'"):
             assert regla in html, (pagina.name, regla)
+
+
+CLIENTES = [p for p in PAGINAS if p.name.startswith("pagar-") or p.name == "humogrill.html"]
+
+
+@pytest.mark.parametrize("pagina", CLIENTES, ids=lambda p: p.name)
+def test_credito_discreto_de_sava(pagina):
+    """Cada página de cliente lleva abajo el logo, el nombre y el WhatsApp de SAVA, sin competir con la marca del local."""
+    html = pagina.read_text(encoding="utf-8")
+    assert html.count('class="sava"') == 1
+    assert '<a class="sava" href="https://wa.me/573222074527" target="_blank" rel="noopener noreferrer"' in html
+    assert 'src="sava-icono.png"' in html and "SAVA Software" in html and "322 207 4527" in html
+    assert html.index('class="sava"') > html.index("data-llave="), "el crédito va abajo, después del pago"

@@ -20,7 +20,9 @@ def test_datos_de_pago_dados_por_el_local():
     assert 'data-entidad="Bold"' in HTML
     assert 'data-titular="Cindy Gómez"' in HTML
     assert "317 838 5671" in HTML
-    assert "573222074527" not in HTML, "la web del local no debe llevar el WhatsApp de SAVA"
+    # El WhatsApp de SAVA solo va en el crédito discreto del pie; pedidos y pagos van al local.
+    assert HTML.count("573222074527") == 1
+    assert '<a class="sava" href="https://wa.me/573222074527"' in HTML
 
 
 def test_carta_completa_con_precios_de_la_carta_oficial():
