@@ -94,3 +94,9 @@ def test_pagina_liviana():
 def test_la_demo_vieja_ya_no_existe():
     assert not (RAIZ / "static" / "demo-humo-grill.html").exists()
     assert "demo-humo-grill" not in ROBOT
+
+
+def test_pedido_a_la_mesa():
+    assert "['Recoger en el local','Domicilio','Mesa']" in HTML
+    assert 'id="mesa"' in HTML and "Escribe el número de mesa" in HTML
+    assert "'Mesa: '+val('mesa')" in HTML
