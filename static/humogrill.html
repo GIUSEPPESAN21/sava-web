@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="format-detection" content="telephone=no">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xJJS2tmHH1x+JKNDD/DMhEH01szV2hEpKd8ISJ0kK+M=' 'sha256-VKjlQezeKp9OUNd9Cu7JzsZOet/YnikVrPXhAXBEt1k='; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'; manifest-src 'none'; worker-src 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xJJS2tmHH1x+JKNDD/DMhEH01szV2hEpKd8ISJ0kK+M=' 'sha256-g79ojWzhS1FdFvS9xo9aL47+NAAk+IyhXM8jhAv7pgY='; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'; manifest-src 'none'; worker-src 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types 'none'">
 <script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){}}else{document.documentElement.classList.add('ok-top')}</script>
 <meta name="theme-color" content="#0B0807">
 <title>Humo &amp; Grill · Ahumados en Buga · Pide y paga con Bre-B</title>
@@ -313,7 +313,7 @@ button{cursor:pointer}
     <div class="hero-logo"><img src="humogrill-logo-hd.webp" alt="Logo de Humo &amp; Grill Ahumados" width="537" height="560" fetchpriority="high"></div>
     <span class="eyebrow">Expertos en ahumados · Buga</span>
     <h1 id="h-hero">La esencia del <span>humo y la parrilla</span> en cada mordisco</h1>
-    <p class="lead">Pide de la carta, paga con Bre-B desde la app de tu banco y envía el comprobante por WhatsApp. Para recoger o a domicilio.</p>
+    <p class="lead">Pide de la carta, paga con Bre-B desde la app de tu banco y envía el comprobante por WhatsApp. Para recoger, en tu mesa o a domicilio.</p>
     <div class="btns">
       <a class="btn fire" href="#carta"><svg class="ico" aria-hidden="true"><use href="#i-bag"/></svg>Pedir de la carta</a>
       <a class="btn parch" href="#pagar"><svg class="ico" aria-hidden="true"><use href="#i-card"/></svg>Pagar con Bre-B</a>
@@ -471,6 +471,11 @@ button{cursor:pointer}
         <label class="lbl" for="dir">Dirección de entrega en Buga</label>
         <input id="dir" type="text" maxlength="90" autocomplete="street-address" placeholder="Barrio, calle y número">
         <p class="hint">El local te confirma el valor del domicilio por WhatsApp.</p>
+      </div>
+      <div id="mesabox" hidden>
+        <label class="lbl" for="mesa">Número de mesa</label>
+        <input id="mesa" type="text" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="Ej.: 5">
+        <p class="hint">Te llevamos el pedido a tu mesa.</p>
       </div>
       <label class="lbl" for="cli">Tu nombre</label>
       <input id="cli" type="text" maxlength="40" autocomplete="name">
@@ -674,11 +679,13 @@ function renderBar(bump){
  $('cb-n').textContent=String(n);$('cb-p').textContent=cop(total());$('cb-t').textContent=n+(n===1?' producto':' productos');
  if(bump&&!reduce){bar.classList.remove('bump');void bar.offsetWidth;bar.classList.add('bump')}
 }
-function orderReady(){return cart.length&&!(entrega==='Domicilio'&&!val('dir'))}
+function falta(){return entrega==='Domicilio'&&!val('dir')?'Escribe la dirección':(entrega==='Mesa'&&!val('mesa')?'Escribe el número de mesa':'')}
+function orderReady(){return cart.length&&!falta()}
+function entregaTxt(){return entrega==='Mesa'&&val('mesa')?'Mesa '+val('mesa'):entrega}
 function renderSheetBtns(){
  var ok=orderReady(),t=$('go-pay-t');
  $('go-pay').disabled=!ok;$('only-order').disabled=!ok;
- t.textContent=!cart.length?'Primero arma tu pedido':(ok?'Ir a pagar '+cop(total())+' con Bre-B':'Escribe la dirección');
+ t.textContent=!cart.length?'Primero arma tu pedido':(ok?'Ir a pagar '+cop(total())+' con Bre-B':falta());
 }
 
 /* ---- pago ---- */
@@ -686,7 +693,7 @@ function amount(){return cart.length?total():manual}
 function renderPay(){
  var a=amount();
  $('amt').textContent=cop(a);
- $('amt-from').textContent=cart.length?('Tu pedido · '+count()+(count()===1?' producto':' productos')+' · '+entrega):'Escribe el valor de tu cuenta';
+ $('amt-from').textContent=cart.length?('Tu pedido · '+count()+(count()===1?' producto':' productos')+' · '+entregaTxt()):'Escribe el valor de tu cuenta';
  $('amtin').hidden=cart.length>0;
  var w=$('wa'),t=$('wa-t');
  if(!D.wa){w.disabled=true;t.textContent='WhatsApp pendiente'}
@@ -699,7 +706,8 @@ $('valor').addEventListener('input',function(){
 function orderLines(){
  var L=[];
  cart.forEach(function(l){L.push('• '+l.q+' × '+l.n+(l.o?' ('+l.o+')':'')+' — '+cop(l.p*l.q))});
- L.push('','Total: '+cop(total()),'Entrega: '+entrega);
+ L.push('','Total: '+cop(total()),'Entrega: '+(entrega==='Mesa'?'En la mesa':entrega));
+ if(entrega==='Mesa'&&val('mesa'))L.push('Mesa: '+val('mesa'));
  if(entrega==='Domicilio'&&val('dir'))L.push('Dirección: '+val('dir'));
  if(val('cli'))L.push('Nombre: '+val('cli'));
  if(val('nota'))L.push('Nota: '+val('nota'));
@@ -722,12 +730,13 @@ $('go-pay').addEventListener('click',function(){if(this.disabled)return;closeShe
 function refresh(bump){renderLines();renderBadges();renderBar(bump);renderSheetBtns();renderPay()}
 
 var seg=$('seg-ent');
-['Recoger en el local','Domicilio'].forEach(function(name,i){
+['Recoger en el local','Domicilio','Mesa'].forEach(function(name,i){
  var x=el('button','sg',name);x.type='button';x.setAttribute('aria-pressed',i===0?'true':'false');
- x.addEventListener('click',function(){entrega=name;Array.prototype.forEach.call(seg.children,function(c){c.setAttribute('aria-pressed',c===x?'true':'false')});$('dirbox').hidden=name!=='Domicilio';renderSheetBtns();renderPay()});
+ x.addEventListener('click',function(){entrega=name;Array.prototype.forEach.call(seg.children,function(c){c.setAttribute('aria-pressed',c===x?'true':'false')});$('dirbox').hidden=name!=='Domicilio';$('mesabox').hidden=name!=='Mesa';if(name==='Mesa')$('mesa').focus();renderSheetBtns();renderPay()});
  seg.appendChild(x);
 });
 $('dir').addEventListener('input',renderSheetBtns);
+$('mesa').addEventListener('input',function(){this.value=this.value.replace(/[^0-9A-Za-z -]/g,'');renderSheetBtns();renderPay()});
 
 /* ---- hoja del pedido ---- */
 var sheet=$('pedido'),sbg=$('sheet-bg'),lastFocus=null;
