@@ -14,9 +14,11 @@ def carta():
     return json.loads(m.group(1))
 
 
-def test_whatsapp_del_local_y_llave_pendiente():
+def test_datos_de_pago_dados_por_el_local():
     assert 'data-whatsapp="573178385671"' in HTML
-    assert 'data-llave=""' in HTML, "la llave Bre-B aún no la ha dado el local"
+    assert 'data-llave="1115078432"' in HTML
+    assert 'data-entidad="Bold"' in HTML
+    assert 'data-titular="Cindy Gómez"' in HTML
     assert "317 838 5671" in HTML
     assert "573222074527" not in HTML, "la web del local no debe llevar el WhatsApp de SAVA"
 
@@ -80,7 +82,6 @@ def test_pago_bre_b_visible_y_conectado_al_pedido():
         assert paso in HTML, paso
     assert 'id="go-pay"' in HTML and 'id="valor"' in HTML, "falta ir a pagar desde el pedido o el valor libre"
     assert 'href="#pagar"' in HTML
-    assert "Llave pendiente" in HTML
 
 
 def test_pagina_liviana():
@@ -88,3 +89,8 @@ def test_pagina_liviana():
     assert "backdrop-filter" not in HTML
     assert "filter:blur" not in HTML
     assert len(HTML.encode()) < 70_000
+
+
+def test_la_demo_vieja_ya_no_existe():
+    assert not (RAIZ / "static" / "demo-humo-grill.html").exists()
+    assert "demo-humo-grill" not in ROBOT

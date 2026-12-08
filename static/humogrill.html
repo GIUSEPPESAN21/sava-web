@@ -22,8 +22,8 @@
   data-titular   : nombre del titular tal como sale en el banco
   data-whatsapp  : número de pedidos y comprobantes, solo dígitos con 57
                    (317 838 5671, dado por el local)
-  Mientras la llave esté vacía, el paso 1 muestra "Llave pendiente" y no deja copiar;
-  todo lo demás (carta, pedido, bancos y WhatsApp) ya funciona.
+  Datos dados por el local (8 dic 2026): llave 1115078432 en Bold, a nombre de Cindy Gómez.
+  Si la llave queda vacía, el paso 1 muestra "Llave pendiente" y no deja copiar.
   La carta (platos y precios) está en la variable MENU del script, copiada de
   la carta oficial del local. Si cambia un precio, se cambia solo ahí.
   Si cambias el código JavaScript, corre: python tools/actualizar_csp.py static/humogrill.html
@@ -294,9 +294,9 @@ button{cursor:pointer}
 
 <main id="pago"
   data-local="Humo &amp; Grill"
-  data-llave=""
-  data-entidad=""
-  data-titular=""
+  data-llave="1115078432"
+  data-entidad="Bold"
+  data-titular="Cindy Gómez"
   data-whatsapp="573178385671">
 
 <header class="top">

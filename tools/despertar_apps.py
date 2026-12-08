@@ -32,7 +32,6 @@ PAGINAS_DE_PAGO = [
 PAGINAS_DEMO = [
     ("https://savasoftware.streamlit.app/~/+/app/static/demo-redwings.html", "Red Wings"),
     ("https://savasoftware.streamlit.app/~/+/app/static/demo-cafe-cero.html", "Café Cero"),
-    ("https://savasoftware.streamlit.app/~/+/app/static/demo-humo-grill.html", "Humo Grill"),
     ("https://savasoftware.streamlit.app/~/+/app/static/demo-cheese-house.html", "The Cheese House"),
     ("https://savasoftware.streamlit.app/~/+/app/static/demo-zonatech.html", "ZonaTech"),
 ]
