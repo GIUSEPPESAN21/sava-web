@@ -202,7 +202,7 @@ if clients:
     html(f"""
 <section class="sec clients-sec" id="clientes"><div class="wrap">
 <div class="head" data-reveal><div class="kicker">{T['clients_kicker']}</div><div class="h2">{T['clients_title']}</div></div>
-<div class="logo-grid">{tiles}</div>
+<div class="logo-grid" style="--cols:{3 if len(clients) % 3 == 0 else 4}">{tiles}</div>
 </div></section>
 """)
 

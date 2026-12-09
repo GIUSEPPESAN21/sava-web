@@ -36,6 +36,10 @@ CLIENTS = [
      "es": "Accesorios y servicio técnico · Buga", "en": "Accessories and repairs · Buga", "autorizado": True},
     {"name": "NuwandaPlay", "logo": "clientes/nuwandaplay.jpg", "instagram": "https://www.instagram.com/nuwandaplay",
      "es": "Figuras y videojuegos · Buga", "en": "Figures and video games · Buga", "autorizado": True},
+    {"name": "Forro Motos", "logo": "clientes/forromotos.png", "instagram": "https://www.instagram.com/forro_motos_",
+     "es": "Tapizados de motocicleta · Buga", "en": "Motorcycle upholstery · Buga", "autorizado": True},
+    {"name": "Humo & Grill", "logo": "clientes/humogrill.png", "instagram": "https://www.instagram.com/humogrill09",
+     "es": "Ahumados y parrilla · Buga", "en": "Smokehouse and grill · Buga", "autorizado": True},
 ]
 
 # Demos públicas (prototipos, no implican relación comercial ni autorización de marca).
