@@ -1,0 +1,42 @@
+name: CI
+
+# Corre las pruebas de la web en cada cambio. Antes solo se corrían a mano,
+# y las pruebas de navegador de las comandas de Humo & Grill no corrían en ningún lado.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  pruebas:
+    # Fijo en 24.04 por la misma razón que el robot (Playwright 1.49 y fuentes de 26.04)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+      - name: Instalar dependencias
+        run: pip install -r requirements.txt pytest playwright==1.49.1 pip-audit
+      - name: Instalar navegador para las pruebas de comandas
+        run: |
+          for i in 1 2 3; do
+            python -m playwright install --with-deps chromium && exit 0
+            echo "Intento $i falló; reintento en 30 s"; sleep 30
+          done
+          exit 1
+      - name: Auditoría de dependencias (vulnerabilidades conocidas)
+        run: pip-audit -r requirements.txt
+      - name: Pruebas (ninguna debe saltarse en el CI)
+        run: |
+          set -o pipefail
+          python -m pytest -q -rs | tee salida.txt
+          if grep -q "SKIPPED" salida.txt; then
+            echo "Hay pruebas saltadas: revisa que Playwright y Chromium estén instalados."; exit 1
+          fi
