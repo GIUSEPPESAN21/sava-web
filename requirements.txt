@@ -1,3 +1,6 @@
-streamlit>=1.40
-requests>=2.31
-Pillow>=10.0
+# Versiones fijas: sin ellas, cada redespliegue en Streamlit Cloud instala la última
+# versión y un cambio de Streamlit puede romper la web sin que nadie toque el código.
+# Para actualizar: cambia la versión, corre `python -m pytest -q` y deja que pase el CI.
+streamlit==1.68.0
+requests==2.34.2
+Pillow==13.0.0

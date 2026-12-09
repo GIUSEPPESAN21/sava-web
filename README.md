@@ -24,7 +24,11 @@ Página web de SAVA Software (software e IA para pymes), hecha en Streamlit, en 
 
 ## Probar en tu computador
 
-Pruebas automáticas (carga de la página, que no haya precios, contacto en cada servicio y redes): `pip install pytest` y luego `python -m pytest -q`.
+Pruebas automáticas (carga de la página, que no haya precios, contacto en cada servicio y redes): `pip install pytest` y luego `python -m pytest -q`. GitHub las corre solo en cada cambio (`.github/workflows/ci.yml`), incluidas las de navegador de las comandas de Humo & Grill.
+
+## Robot que mantiene activas las apps
+
+`.github/workflows/mantener-activas.yml` abre cada hora las apps de Streamlit y verifica las páginas de pago, las demos y las comandas. Como GitHub salta muchas corridas programadas, un servicio externo lo dispara cada hora: ver `docs/robot-externo.md`.
 
 
 ```bash

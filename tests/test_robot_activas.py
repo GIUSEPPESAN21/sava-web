@@ -89,3 +89,16 @@ def test_corre_al_menos_cada_hora():
     """Streamlit duerme las apps a las 12 h; GitHub puede saltarse corridas, así que va cada hora."""
     m = re.search(r'cron: "(\d+) (\S+) \* \* \*"', FLUJO)
     assert m and m.group(2) == "*"
+
+
+def test_robot_vigila_las_comandas_de_humo_grill():
+    """La página de comandas se usa a diario en el local: si la app se duerme, no imprimen pedidos."""
+    url = "https://savasoftware.streamlit.app/~/+/app/static/humogrill-comandas.html"
+    assert (RAIZ / "static" / "humogrill-comandas.html").exists()
+    assert f'"{url}", "Comandas"' in ROBOT
+    assert "Comandas" in (RAIZ / "static" / "humogrill-comandas.html").read_text(encoding="utf-8")
+
+
+def test_robot_se_puede_disparar_desde_afuera():
+    """cron-job.org dispara el robot por la API de GitHub: necesita workflow_dispatch."""
+    assert "workflow_dispatch" in FLUJO
