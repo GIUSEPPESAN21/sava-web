@@ -102,3 +102,8 @@ def test_robot_vigila_las_comandas_de_humo_grill():
 def test_robot_se_puede_disparar_desde_afuera():
     """cron-job.org dispara el robot por la API de GitHub: necesita workflow_dispatch."""
     assert "workflow_dispatch" in FLUJO
+
+
+def test_robot_cubre_las_demos_de_los_planes():
+    for app in ("sava-basic", "sava-stock", "sava-stock-licencia"):
+        assert f'"https://{app}.streamlit.app/"' in ROBOT, app
