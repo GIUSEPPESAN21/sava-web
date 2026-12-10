@@ -2,7 +2,7 @@
 
 Página web de SAVA Software (software e IA para pymes), hecha en Streamlit, en español e inglés (`?lang=es` / `?lang=en`).
 
-**Productos:** SAVA Stock (inventario y ventas), SAVA Flow (automatización e IA), SAVA Setup (instalación y capacitación) y SAVA Care (soporte mensual).
+**Productos:** SAVA Stock (inventario y ventas, con SAVA Basic como plan de entrada), SAVA Setup (instalación y capacitación), SAVA Care (soporte y mejoras) y SAVA NFC (etiquetas para seguidores y reseñas). SAVA Flow ya no hace parte del portafolio.
 
 ## Estructura
 
