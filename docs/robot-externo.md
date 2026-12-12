@@ -53,3 +53,10 @@ hora. Si el robot encuentra una app caída, la corrida termina en rojo y GitHub 
 
 Si cambias `tools/despertar_apps.py` en un repo, copia el mismo archivo al otro: los dos
 robots deben vigilar lo mismo.
+
+Hay dos copias extra del robot, sin disparo externo, en `GIUSEPPESAN21/GIUSEPPESAN21`
+(minuto 8) y `GIUSEPPESAN21/dev-workflow-badges` (minuto 38). Esas copias usan siempre el
+script de `sava-web`, así que no hay que copiarles nada.
+
+Todos los robots terminan con un paso que vuelve a activar su propio flujo, para que GitHub
+no los desactive tras 60 días sin commits en el repo.

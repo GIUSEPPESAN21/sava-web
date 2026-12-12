@@ -107,3 +107,47 @@ def test_robot_se_puede_disparar_desde_afuera():
 def test_robot_cubre_las_demos_de_los_planes():
     for app in ("sava-basic", "sava-stock", "sava-stock-licencia"):
         assert f'"https://{app}.streamlit.app/"' in ROBOT, app
+
+
+def _cargar_robot(monkeypatch):
+    import importlib.util
+    import sys
+    import types
+
+    sync_api = types.ModuleType("playwright.sync_api")
+    sync_api.TimeoutError = TimeoutError
+    sync_api.sync_playwright = lambda: None
+    package = types.ModuleType("playwright")
+    package.sync_api = sync_api
+    monkeypatch.setitem(sys.modules, "playwright", package)
+    monkeypatch.setitem(sys.modules, "playwright.sync_api", sync_api)
+    spec = importlib.util.spec_from_file_location("despertar_apps_reintento", RAIZ / "tools" / "despertar_apps.py")
+    robot = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(robot)
+    return robot
+
+
+def test_app_lenta_se_reintenta_y_no_cuenta_como_falla(monkeypatch):
+    """LaQuinta tardó más de 240 s el 10 dic 2026: un segundo intento evita la falsa alarma."""
+    robot = _cargar_robot(monkeypatch)
+    intentos = {}
+
+    def falso_despertar(_page, url):
+        intentos[url] = intentos.get(url, 0) + 1
+        return url != "lenta" or intentos[url] >= 2
+
+    assert robot.despertar_todas(None, ["rapida", "lenta"], falso_despertar) == []
+    assert intentos == {"rapida": 1, "lenta": 2}
+
+
+def test_app_que_no_arranca_dos_veces_si_es_falla(monkeypatch):
+    robot = _cargar_robot(monkeypatch)
+    assert robot.despertar_todas(None, ["ok", "caida"], lambda _p, u: u == "ok") == ["caida"]
+
+
+def test_robot_se_reactiva_para_que_github_no_lo_desactive():
+    """GitHub desactiva los flujos programados tras 60 días sin commits."""
+    assert "actions: write" in FLUJO
+    assert "actions/workflows/mantener-activas.yml/enable" in FLUJO
+    paso = FLUJO.split("Evitar que GitHub desactive este robot", 1)[1]
+    assert "if: always()" in paso
