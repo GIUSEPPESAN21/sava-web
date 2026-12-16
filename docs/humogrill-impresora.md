@@ -19,6 +19,8 @@ USB + LAN, 200 mm/s, con puerto para cajón monedero.
    total salen de la carta oficial que está dentro de la página. Si el cliente cambió un precio
    o el total en el chat, se ignora y el ticket lo imprime con «OJO:». Un plato que no está en
    la carta sale «SIN PRECIO» y no suma.
+   Los pedidos a **domicilio** suman $ 4.000 fijos (línea «Domicilio» en el ticket); mesa y
+   recoger no pagan domicilio. Si el mensaje trae otro valor de domicilio, se ignora.
    Cada pedido de la web trae un **código de verificación** (ej. `HG-AV0BL0`) calculado con los
    productos, cantidades y total. Si coincide, el ticket dice «✓ PEDIDO VERIFICADO»; si alguien
    editó el mensaje, dice «⚠ REVISAR: MENSAJE EDITADO». Si el cliente dice que ya pagó, el ticket

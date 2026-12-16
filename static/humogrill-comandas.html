@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="format-detection" content="telephone=no">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xJJS2tmHH1x+JKNDD/DMhEH01szV2hEpKd8ISJ0kK+M=' 'sha256-EogIGp5dfGBgkcuzDXOkBUGJdVkPaoOXeH5WNnpk0B0='; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'; manifest-src 'none'; worker-src 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xJJS2tmHH1x+JKNDD/DMhEH01szV2hEpKd8ISJ0kK+M=' 'sha256-kbAMsY7edvG+rWHtP6NKKjoSXgIOuZrLk9dIci7xZoo='; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'; manifest-src 'none'; worker-src 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types 'none'">
 <script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){}}else{document.documentElement.classList.add('ok-top')}</script>
 <title>Humo &amp; Grill · Comandas · Imprimir pedidos</title>
 <link rel="icon" type="image/webp" href="humogrill-logo-hd.webp">
@@ -25,6 +25,8 @@
     cambió un precio en el chat, el ticket lo avisa.
   - Para imprimir sin ventana: abrir Chrome con --kiosk-printing
     (ver docs/humogrill-impresora.md).
+  - Domicilio: $ 4.000 fijos (variable DOMICILIO, igual a la de humogrill.html); se suman
+    al total solo si el pedido dice "Entrega: Domicilio".
   Si cambias el JavaScript, corre: python tools/actualizar_csp.py static/humogrill-comandas.html
   =====================================================================
 -->
@@ -218,6 +220,7 @@ function clear(n){while(n.firstChild)n.removeChild(n.firstChild)}
 function cop(n){return '$ '+Math.round(n).toLocaleString('es-CO')}
 function norm(s){return String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s+/g,' ').trim()}
 function pesos(s){var d=String(s).replace(/\D/g,'');return d?Number(d):0}
+var DOMICILIO=4000;
 var CARTA={};
 MENU.forEach(function(c){c.items.forEach(function(it){CARTA[norm(it.n)]=it})});
 
@@ -228,7 +231,7 @@ function firma(items,total){var s=items.map(function(l){return l.q+'x'+l.n+'('+(
 var PREFIJO=/^\[[^\]]{3,40}\]\s*[^:]{1,60}:\s?/;
 var INVISIBLES=/[​-‏‪-‮⁠﻿]/g;
 var LINEA=/^[•·*-]?\s*(\d{1,3})\s*[×xX]\s*(.+?)\s+[—–-]\s+\$\s*([\d.,]+)$/;
-var CAMPO=/^(total|entrega|mesa|direcci[oó]n|nombre|nota|valor pagado|c[oó]digo de verificaci[oó]n)\s*:\s*(.*)$/i;
+var CAMPO=/^(total|entrega|mesa|direcci[oó]n|nombre|nota|valor pagado|domicilio|c[oó]digo de verificaci[oó]n)\s*:\s*(.*)$/i;
 var SALUDO=/^(hola\b.*(pedido|pago)|mi pedido:?$|¿?como les pago\??$|te envio el comprobante:?$)/;
 
 function limpiar(txt){
@@ -247,7 +250,7 @@ function buscar(nombre){
  return null;
 }
 function leer(txt){
- var P={items:[],avisos:[],libre:[],totales:0,mensajeTotal:null,entrega:'',mesa:'',dir:'',nombre:'',nota:'',valorPagado:null,pago:'',total:0,tipo:'vacio',codigo:'',verificado:false,editado:false};
+ var P={items:[],avisos:[],libre:[],totales:0,mensajeTotal:null,entrega:'',mesa:'',dir:'',nombre:'',nota:'',valorPagado:null,pago:'',total:0,tipo:'vacio',domicilioMsg:null,domicilio:0,codigo:'',verificado:false,editado:false};
  var lineas=limpiar(txt),plano=norm(lineas.join(' ')),ultimo='';
  P.pago=/ya hice el pago por bre-?b/.test(plano)?'pagado':(/como les pago/.test(plano)?'acordar':'');
  lineas.forEach(function(l){
@@ -276,6 +279,7 @@ function leer(txt){
    else if(k==='nombre')P.nombre=v;
    else if(k==='nota')P.nota=v;
    else if(k==='valor pagado')P.valorPagado=pesos(v);
+   else if(k==='domicilio')P.domicilioMsg=pesos(v);
    else if(k.indexOf('codigo')===0)P.codigo=v.toUpperCase();
    else P.dir=v;
    return;
@@ -284,7 +288,9 @@ function leer(txt){
   P.libre.push(l);
  });
  /* el total sale SOLO de la carta: un precio escrito en el mensaje nunca se usa */
- P.total=P.items.reduce(function(a,it){return a+(it.carta!==null?it.carta:0)},0);
+ P.domicilio=P.items.length&&destino(P)==='DOMICILIO'?DOMICILIO:0;
+ P.total=P.items.reduce(function(a,it){return a+(it.carta!==null?it.carta:0)},0)+P.domicilio;
+ if(P.domicilioMsg!==null&&P.domicilioMsg!==P.domicilio){P.editado=true;P.avisos.push('El mensaje dice domicilio de '+cop(P.domicilioMsg)+'. No se tiene en cuenta: '+(P.domicilio?'el domicilio vale '+cop(DOMICILIO)+'.':'este pedido no es a domicilio.'))}
  if(P.items.length){
   P.tipo='pedido';
   if(P.totales>1)P.avisos.unshift('Parece que pegaste más de un pedido. Pega uno a la vez.');
@@ -352,6 +358,7 @@ function ticket(P,copia,info){
  if(P.nota)t.appendChild(el('div','tk-nota','NOTA: '+P.nota));
  if(!cocina&&P.tipo==='pedido'){
   t.appendChild(el('hr'));
+  if(P.domicilio)fila(t,'Domicilio',cop(P.domicilio));
   fila(t,'TOTAL',cop(P.total),'tk-tot');
   t.appendChild(el('div','tk-pay',P.pago==='pagado'?'PAGÓ CON BRE-B: VERIFICA EN BOLD QUE LLEGARON '+cop(P.total):(P.pago==='acordar'?'PAGO: POR ACORDAR':'PAGO: CONFIRMAR CON EL CLIENTE')));
   t.appendChild(el('div','tk-copy',P.verificado?'✓ PEDIDO VERIFICADO':'⚠ REVISAR: MENSAJE EDITADO'));

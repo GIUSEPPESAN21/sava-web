@@ -43,6 +43,7 @@ Dirección: Cra 14 # 5-20, barrio El Carmen
 Nombre: Luis
 
 Te envío el comprobante:"""
+PEDIDO_PAGADO = PEDIDO_PAGADO.replace("\nTotal: $ 83.000", "\nDomicilio: $ 4.000\nTotal: $ 87.000")
 
 SOLO_PAGO = """Hola Humo & Grill, ya hice el pago por Bre-B.
 Valor pagado: $ 54.000
@@ -65,7 +66,7 @@ def firma(items, total):
 
 
 CODIGO_MESA = firma([(1, "Panceta", "Con monedas de plátano"), (2, "Blue Hell", ""), (1, "Coca-Cola 400 ml", "")], 97000)
-CODIGO_PAGADO = firma([(1, "Picada x2", ""), (1, "Limonada de coco", "")], 83000)
+CODIGO_PAGADO = firma([(1, "Picada x2", ""), (1, "Limonada de coco", "")], 87000)  # 83.000 + 4.000 de domicilio
 PEDIDO_MESA = PEDIDO_MESA.replace("salsas aparte\n", f"salsas aparte\nCódigo de verificación: {CODIGO_MESA}\n")
 PEDIDO_PAGADO = PEDIDO_PAGADO.replace("Nombre: Luis\n", f"Nombre: Luis\nCódigo de verificación: {CODIGO_PAGADO}\n")
 
@@ -188,8 +189,46 @@ def test_pedido_pagado_a_domicilio(pagina):
     r = pegar(pagina, PEDIDO_PAGADO)
     t = r["tickets"][0]
     assert "DOMICILIO" in t and "Dirección: Cra 14 # 5-20, barrio El Carmen" in t
-    assert "TOTAL$ 83.000" in t and "PAGÓ CON BRE-B: VERIFICA EN BOLD QUE LLEGARON $ 83.000" in t
-    assert "✓ PEDIDO VERIFICADO" in t
+    assert "Domicilio$ 4.000" in t and "TOTAL$ 87.000" in t
+    assert "PAGÓ CON BRE-B: VERIFICA EN BOLD QUE LLEGARON $ 87.000" in t
+    assert "✓ PEDIDO VERIFICADO" in t and r["avisos"] == []
+
+
+def test_domicilio_editado_o_quitado_no_cambia_el_total(pagina):
+    sin_domicilio = PEDIDO_PAGADO.replace("Domicilio: $ 4.000\n", "").replace("Total: $ 87.000", "Total: $ 83.000")
+    r = pegar(pagina, sin_domicilio)
+    assert "TOTAL$ 87.000" in r["tickets"][0] and "⚠ REVISAR: MENSAJE EDITADO" in r["tickets"][0]
+    r = pegar(pagina, PEDIDO_PAGADO.replace("Domicilio: $ 4.000", "Domicilio: $ 0"))
+    assert any("El mensaje dice domicilio de $ 0. No se tiene en cuenta" in a for a in r["avisos"])
+    assert "TOTAL$ 87.000" in r["tickets"][0]
+
+
+def test_mesa_y_recoger_no_pagan_domicilio(pagina):
+    t = pegar(pagina, PEDIDO_MESA)["tickets"][0]
+    assert "Domicilio" not in t and "TOTAL$ 97.000" in t
+
+
+def test_misma_tarifa_de_domicilio_en_las_dos_paginas():
+    assert HTML.count("var DOMICILIO=4000;") == 1 and WEB.count("var DOMICILIO=4000;") == 1
+    assert "function total(){return subtotal()+domicilio()}" in WEB
+    assert "return entrega==='Domicilio'&&cart.length?DOMICILIO:0" in WEB
+    assert "if(domicilio())L.push('Domicilio: '+cop(DOMICILIO));" in WEB
+
+
+def test_web_suma_4000_al_elegir_domicilio(pagina):
+    web = pagina.context.browser.new_page()
+    web.goto((RAIZ / "static" / "humogrill.html").as_uri())
+    web.evaluate("document.querySelector('[aria-label=\"Agregar Blue Hell al pedido\"]').click()")
+
+    def ver(entrega):
+        web.evaluate("(n)=>[...document.querySelectorAll('#seg-ent .sg')].find(b=>b.textContent===n).click()", entrega)
+        return web.evaluate("[document.getElementById('tot').textContent, document.getElementById('cb-p').textContent,"
+                            " document.getElementById('amt').textContent, document.getElementById('feebox').hidden]")
+
+    assert ver("Domicilio") == ["$ 39.000", "$ 39.000", "$ 39.000", False]
+    assert ver("Mesa") == ["$ 35.000", "$ 35.000", "$ 35.000", True]
+    assert ver("Recoger en el local") == ["$ 35.000", "$ 35.000", "$ 35.000", True]
+    web.close()
 
 
 def test_aviso_de_pago_sin_pedido(pagina):
