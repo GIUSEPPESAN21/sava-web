@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="format-detection" content="telephone=no">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xJJS2tmHH1x+JKNDD/DMhEH01szV2hEpKd8ISJ0kK+M=' 'sha256-iwJH3Zqu2VEKZM1rv0Lo+ZmU15wq6SFJYBamjAgYwoA='; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'; manifest-src 'none'; worker-src 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xJJS2tmHH1x+JKNDD/DMhEH01szV2hEpKd8ISJ0kK+M=' 'sha256-3J9ggZy6bgUnYC75uRqZ2tAMq184A9OfoAf/D723USA='; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'; manifest-src 'none'; worker-src 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types 'none'">
 <script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){}}else{document.documentElement.classList.add('ok-top')}</script>
 <meta name="theme-color" content="#0B0807">
 <title>Humo &amp; Grill · Ahumados en Buga · Pide y paga con Bre-B</title>
@@ -24,6 +24,9 @@
                    (317 838 5671, dado por el local)
   Datos dados por el local (8 dic 2026): llave 1115078432 en Bold, a nombre de Cindy Gómez.
   Si la llave queda vacía, el paso 1 muestra "Llave pendiente" y no deja copiar.
+  Domicilio: $ 4.000 fijos (pedido de Joseph, 15 dic 2026), en la variable DOMICILIO del
+  script. Se suma al total solo cuando el cliente elige "Domicilio". Si cambia, cambiarlo
+  también en humogrill-comandas.html (una prueba exige que sean iguales).
   La carta (platos y precios) está en la variable MENU del script, copiada de
   la carta oficial del local. Si cambia un precio, se cambia solo ahí.
   Si cambias el código JavaScript, corre: python tools/actualizar_csp.py static/humogrill.html
@@ -261,6 +264,8 @@ button{cursor:pointer}
 .empty{margin-top:14px;padding:20px 14px;border-radius:14px;text-align:center;font-size:14.5px;color:var(--mut);border:1.5px dashed var(--line2)}
 .tot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;padding:12px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
 .tot span{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+.fee{margin:6px 2px 0;text-align:right;font-size:13px;font-weight:700;color:var(--mut)}
+.fee b{color:var(--parch)}
 .tot strong{font-family:var(--fh);font-weight:400;font-size:30px;color:var(--gold)}
 .lbl{display:block;margin:14px 0 6px;font-size:13px;font-weight:800}
 .seg{display:flex;flex-wrap:wrap;gap:8px}
@@ -468,12 +473,13 @@ button{cursor:pointer}
     <div class="empty" id="empty">Aún no hay nada en tu pedido.<br>Agrega platos desde la carta.</div>
     <div id="orderopts" hidden>
       <div class="tot"><span>Total</span><strong id="tot">$ 0</strong></div>
+      <p class="fee" id="feebox" hidden>Incluye domicilio: <b id="fee">$ 4.000</b></p>
       <p class="lbl">¿Cómo lo recibes?</p>
       <div class="seg" id="seg-ent" role="group" aria-label="Forma de entrega"></div>
       <div id="dirbox" hidden>
         <label class="lbl" for="dir">Dirección de entrega en Buga</label>
         <input id="dir" type="text" maxlength="90" autocomplete="street-address" placeholder="Barrio, calle y número">
-        <p class="hint">El local te confirma el valor del domicilio por WhatsApp.</p>
+        <p class="hint">El domicilio vale $ 4.000 y ya quedó sumado al total.</p>
       </div>
       <div id="mesabox" hidden>
         <label class="lbl" for="mesa">Número de mesa</label>
@@ -566,7 +572,10 @@ Array.prototype.forEach.call(document.querySelectorAll('.wa-link'),function(a){a
 
 /* ---- pedido ---- */
 var cart=[],entrega='Recoger en el local',sel={},manual=0;
-function total(){return cart.reduce(function(s,l){return s+l.p*l.q},0)}
+var DOMICILIO=4000;
+function subtotal(){return cart.reduce(function(s,l){return s+l.p*l.q},0)}
+function domicilio(){return entrega==='Domicilio'&&cart.length?DOMICILIO:0}
+function total(){return subtotal()+domicilio()}
 function count(){return cart.reduce(function(s,l){return s+l.q},0)}
 function inCart(id){return cart.reduce(function(s,l){return s+(l.id===id?l.q:0)},0)}
 function addItem(it){
@@ -671,7 +680,7 @@ function renderLines(){
   s.appendChild(mi);s.appendChild(q);s.appendChild(pl);right.appendChild(s);right.appendChild(el('div','lt',cop(l.p*l.q)));
   r.appendChild(left);r.appendChild(right);host.appendChild(r);
  });
- $('empty').hidden=cart.length>0;$('orderopts').hidden=!cart.length;$('tot').textContent=cop(total());
+ $('empty').hidden=cart.length>0;$('orderopts').hidden=!cart.length;$('tot').textContent=cop(total());$('feebox').hidden=!domicilio();
 }
 function renderBadges(){
  Object.keys(badges).forEach(function(id){var n=inCart(id);badges[id].forEach(function(b){b.textContent=n?(b.dataset.short?'✓ '+n:'✓ '+n+' en tu pedido'):''})});
@@ -713,7 +722,9 @@ function firma(items,total){var s=items.map(function(l){return l.q+'x'+l.n+'('+(
 function orderLines(){
  var L=[];
  cart.forEach(function(l){L.push('• '+l.q+' × '+l.n+(l.o?' ('+l.o+')':'')+' — '+cop(l.p*l.q))});
- L.push('','Total: '+cop(total()),'Entrega: '+(entrega==='Mesa'?'En la mesa':entrega));
+ L.push('');
+ if(domicilio())L.push('Domicilio: '+cop(DOMICILIO));
+ L.push('Total: '+cop(total()),'Entrega: '+(entrega==='Mesa'?'En la mesa':entrega));
  if(entrega==='Mesa'&&val('mesa'))L.push('Mesa: '+val('mesa'));
  if(entrega==='Domicilio'&&val('dir'))L.push('Dirección: '+val('dir'));
  if(val('cli'))L.push('Nombre: '+val('cli'));
@@ -740,7 +751,7 @@ function refresh(bump){renderLines();renderBadges();renderBar(bump);renderSheetB
 var seg=$('seg-ent');
 ['Recoger en el local','Domicilio','Mesa'].forEach(function(name,i){
  var x=el('button','sg',name);x.type='button';x.setAttribute('aria-pressed',i===0?'true':'false');
- x.addEventListener('click',function(){entrega=name;Array.prototype.forEach.call(seg.children,function(c){c.setAttribute('aria-pressed',c===x?'true':'false')});$('dirbox').hidden=name!=='Domicilio';$('mesabox').hidden=name!=='Mesa';if(name==='Mesa')$('mesa').focus();renderSheetBtns();renderPay()});
+ x.addEventListener('click',function(){entrega=name;Array.prototype.forEach.call(seg.children,function(c){c.setAttribute('aria-pressed',c===x?'true':'false')});$('dirbox').hidden=name!=='Domicilio';$('mesabox').hidden=name!=='Mesa';if(name==='Mesa')$('mesa').focus();refresh()});
  seg.appendChild(x);
 });
 $('dir').addEventListener('input',renderSheetBtns);
