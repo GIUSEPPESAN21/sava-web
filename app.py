@@ -243,7 +243,10 @@ html(f"""
 # ---------------------------------------------------------------- pie de página (corto: el contacto completo está arriba)
 html(f"""
 <div class="foot"><div class="wrap">
-<div class="row"><div><img src="{b64('logo_blanco.png')}" alt="SAVA Software"><p>{T['footer_tag']}</p></div></div>
+<div class="row"><div><img src="{b64('logo_blanco.png')}" alt="SAVA Software"><div class="foot-name">SAVA Software</div><p class="foot-lema">{T['footer_tag']}</p>
+<a class="foot-web" href="https://savasoftware.streamlit.app" target="_self">savasoftware.streamlit.app</a>
+<div class="foot-btns"><a class="btn btn-wa btn-sm" href="{WA_DEFAULT}" {EXT}>{SOCIAL_SVG['whatsapp']}<span>WhatsApp</span></a>
+<a class="btn btn-ig btn-sm" href="{INSTAGRAM}" {EXT}>{SOCIAL_SVG['instagram']}<span>Instagram</span></a></div></div></div>
 <details><summary>{T['privacy_title']}</summary><p>{T['privacy']}</p></details>
 <div class="copy">{T['footer_rights']}</div>
 </div></div>

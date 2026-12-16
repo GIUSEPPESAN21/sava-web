@@ -122,3 +122,15 @@ def test_oculta_el_perfil_del_creador_de_streamlit():
     js = (Path(APP).parent / "assets" / "fx.js").read_text(encoding="utf-8")
     assert "hideCreatorBadge" in js and 'share.streamlit.io/user/' in js
     assert "try {" in js, "si Streamlit lo bloquea, la página no debe romperse"
+
+
+def test_lema_y_pie_de_marca():
+    """Lema nuevo en portada y pie; el pie lleva logo, nombre, enlace y botones de WhatsApp e Instagram."""
+    for lang, lema in (("es", "SAVA lleva la tecnología a tu negocio para hacerlo crecer"),
+                       ("en", "SAVA brings technology to your business to help it grow")):
+        html = page(run(lang))
+        assert "IA para pymes" not in html and "AI for small businesses" not in html
+        pie = html[html.index('class="foot"'):]
+        assert lema in html[html.index('id="inicio"'):html.index('id="servicios"')] and lema in pie
+        assert 'class="foot-name">SAVA Software' in pie and ">savasoftware.streamlit.app</a>" in pie
+        assert "btn btn-wa" in pie and 'href="https://www.instagram.com/savasoftware"' in pie
