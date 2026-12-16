@@ -98,3 +98,12 @@ def test_credito_discreto_de_sava(pagina):
     assert '<a class="sava" href="https://wa.me/573222074527" target="_blank" rel="noopener noreferrer"' in html
     assert 'src="sava-icono.png"' in html and "SAVA Software" in html and "322 207 4527" in html
     assert html.index('class="sava"') > html.index("data-llave="), "el crédito va abajo, después del pago"
+
+
+@pytest.mark.parametrize("nombre", ["humogrill.html", "pagar-applecellpro.html", "pagar-bugaaccesorios.html",
+                                    "pagar-forromotos.html", "pagar-nuwandaplay.html"])
+def test_credito_de_sava_con_lema_e_instagram(nombre):
+    html = (Path(__file__).resolve().parent.parent / "static" / nombre).read_text(encoding="utf-8")
+    assert "SAVA lleva la tecnología a tu negocio para hacerlo crecer" in html
+    assert '<a class="sava-ig" href="https://www.instagram.com/savasoftware" target="_blank"' in html
+    assert "IA para pymes" not in html
