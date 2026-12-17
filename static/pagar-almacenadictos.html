@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="format-detection" content="telephone=no">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xJJS2tmHH1x+JKNDD/DMhEH01szV2hEpKd8ISJ0kK+M=' 'sha256-yGQVv8R+FEfSuOMJ1aEIfRuvhuGnzbUGz0nlQySddB4='; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'; manifest-src 'none'; worker-src 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types 'none'">
+<script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){}}else{document.documentElement.classList.add('ok-top')}</script>
+<meta name="theme-color" content="#070707">
+<title>Paga con Bre-B · Almacén Adictos</title>
+<meta name="description" content="Paga a Almacén Adictos con Bre-B desde la app de tu banco. Prendas para toda la familia.">
+<!--
+  =====================================================================
+  DATOS DE PAGO DE ALMACÉN ADICTOS  —  llenar aquí y en ningún otro lado
+  =====================================================================
+  data-llave     : la llave Bre-B tal cual, sin espacios
+  data-entidad   : banco o billetera donde está la llave
+  data-titular   : nombre del titular tal como sale en el banco
+  data-whatsapp  : número principal para comprobantes, solo dígitos con 57
+  data-whatsapp2 : segundo número para comprobantes (opcional)
+  Si cambias el código JavaScript, corre: python tools/actualizar_csp.py esta página.
+  =====================================================================
+-->
+<style>
+html:not(.ok-top) body{display:none}
+:root{--g:#D9B25B;--g2:#F6E3A1;--g3:#9C7426;--ink:#070707;--card:#121212;--card2:#1A1A1A;--line:#2E2A22;--txt:#F5F1E8;--mut:#A8A196;--ok:#22C55E}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--ink);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+body{overflow-x:hidden;background:
+ linear-gradient(128deg,transparent 0 41%,rgba(217,178,91,.16) 41.3%,transparent 41.8%) top/100% 900px no-repeat,
+ linear-gradient(62deg,transparent 0 57%,rgba(255,255,255,.07) 57.2%,transparent 57.6%) top/100% 900px no-repeat,
+ linear-gradient(150deg,transparent 0 70%,rgba(217,178,91,.10) 70.2%,transparent 70.5%) top/100% 900px no-repeat,
+ radial-gradient(90% 520px at 20% 0,#24211B 0,transparent 70%) top/100% 900px no-repeat,
+ radial-gradient(70% 420px at 90% 30%,#1B1915 0,transparent 70%) top/100% 900px no-repeat,var(--ink)}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.92)}60%{transform:scale(1.04)}100%{transform:scale(1)}}
+@keyframes shine{0%,70%{background-position:-200% 0}100%{background-position:200% 0}}
+main{position:relative;max-width:480px;margin:0 auto;padding:30px 16px calc(28px + env(safe-area-inset-bottom))}
+.hero{text-align:center;animation:rise .5s ease both}
+.brand{margin:0;line-height:1}
+.brand .alm{display:block;font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:700;font-size:26px;letter-spacing:.02em;color:var(--g2)}
+.brand .adi{display:block;margin-top:2px;font-family:Impact,"Arial Black","Helvetica Neue",sans-serif;font-weight:900;font-size:clamp(58px,19vw,88px);letter-spacing:.03em;color:var(--g);background:linear-gradient(100deg,var(--g3) 0%,var(--g) 25%,var(--g2) 45%,#fff8dc 50%,var(--g2) 55%,var(--g) 75%,var(--g3) 100%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 4px 14px rgba(217,178,91,.25));animation:shine 6s ease-in-out infinite}
+.tag{margin:8px 0 0;font-size:15px;font-weight:700;letter-spacing:.06em;color:var(--txt)}
+.lema{margin:14px auto 0;font-family:Georgia,"Times New Roman",serif;font-style:italic;font-size:18px;font-weight:700;color:var(--g2)}
+.rule{width:120px;height:2px;margin:14px auto 0;background:linear-gradient(90deg,transparent,var(--g),transparent)}
+.chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:18px}
+.chip{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 4px;border-radius:14px;font-size:11.5px;font-weight:800;line-height:1.2;letter-spacing:.04em;text-transform:uppercase;color:#fff;background:var(--card);border:1px solid var(--line)}
+.chip svg{width:28px;height:28px}
+.addr{display:inline-flex;align-items:center;gap:6px;margin-top:14px;padding:7px 14px;border-radius:99px;font-size:13px;font-weight:800;color:var(--g2);background:#1C1810;border:1px solid #3E3420}
+.addr svg{width:15px;height:15px;flex:none}
+.pay-title{margin:26px 0 0;text-align:center;font-size:28px;font-weight:900;line-height:1.1;letter-spacing:.01em}
+.pay-title b{color:var(--g)}
+.pay-sub{margin:6px 0 0;text-align:center;font-size:14px;color:var(--mut)}
+.card{position:relative;margin-top:14px;padding:20px 16px;border-radius:20px;background:var(--card);border:1px solid var(--line);overflow:hidden;animation:rise .5s ease both}
+.card::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,var(--g3),var(--g2),var(--g3))}
+.c2{animation-delay:.06s}.c3{animation-delay:.12s}.c4{animation-delay:.18s}
+.step{display:flex;align-items:center;gap:10px}
+.num{flex:none;width:34px;height:34px;display:grid;place-items:center;font-weight:900;font-size:17px;color:var(--ink);background:linear-gradient(135deg,var(--g2),var(--g));border-radius:50%}
+.step h2{margin:0;font-size:18px;font-weight:900}
+.key{margin:16px 0 4px;padding:16px 10px;border-radius:16px;text-align:center;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:clamp(26px,8.6vw,38px);font-weight:800;letter-spacing:.04em;white-space:nowrap;color:var(--g2);background:#070707;border:2px dashed #6B5726;user-select:all;-webkit-user-select:all}
+.key.empty{color:var(--mut);font-size:17px;letter-spacing:.16em;user-select:none}
+.meta{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.meta div{padding:10px 12px;border-radius:12px;background:var(--card2);border:1px solid var(--line)}
+.meta span{display:block;font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--mut)}
+.meta strong{display:block;margin-top:3px;font-size:15px;word-break:break-word}
+.meta strong.empty{color:var(--mut);font-weight:500;font-style:italic}
+button.cp{margin-top:14px;width:100%;min-height:58px;border:0;border-radius:14px;font-size:17px;font-weight:900;text-transform:uppercase;letter-spacing:.04em;color:var(--ink);cursor:pointer;background:linear-gradient(135deg,var(--g2),var(--g) 60%,var(--g3));box-shadow:0 10px 26px rgba(217,178,91,.25)}
+button.cp:active{transform:scale(.98)}
+button.cp.ok{color:#fff;background:var(--ok);box-shadow:0 10px 24px rgba(34,197,94,.3);animation:pop .35s ease}
+button.cp:disabled{background:#333;color:var(--mut);box-shadow:none;cursor:not-allowed}
+.msg{min-height:20px;margin:10px 0 0;text-align:center;font-size:13px;font-weight:700;color:var(--g2)}
+.banks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.bk{display:flex;align-items:center;justify-content:center;min-height:52px;padding:8px 4px;border-radius:12px;text-align:center;text-decoration:none;font-size:13.5px;font-weight:800;line-height:1.15;color:#fff;background:var(--card2);border:1.5px solid var(--line);transition:border-color .15s,transform .15s}
+.bk:hover,.bk:focus-visible{border-color:var(--g);transform:translateY(-2px);outline:none}
+.bk.main{grid-column:1 / -1;flex-direction:column;gap:2px;min-height:58px;font-size:16px;color:var(--ink);background:linear-gradient(135deg,var(--g2),var(--g));border-color:var(--g)}
+.bk.main small{display:block;font-size:11px;font-weight:700;opacity:.75}
+.bk.sm{min-height:44px;font-size:12.5px;font-weight:700;color:#DADADA;background:transparent}
+.sub{margin:16px 0 0;font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--mut)}
+.hint{margin:10px 0 0;font-size:13.5px;line-height:1.5;color:var(--mut)}
+.hint b{color:#fff}
+.warn{margin:12px 0 0;padding:10px 12px;border-radius:12px;font-size:13px;line-height:1.45;color:#EFE2BF;background:#1C1810;border:1px solid #4A3D20}
+.warn b{color:var(--g2)}
+a.btn{display:flex;align-items:center;justify-content:center;gap:9px;margin-top:10px;min-height:54px;border-radius:14px;text-decoration:none;font-weight:900;font-size:15px}
+a.btn svg{width:21px;height:21px;flex:none}
+a.wa{min-height:58px;font-size:16px;color:#fff;background:#1FAF55;box-shadow:0 10px 24px rgba(31,175,85,.3)}
+a.wa small{display:block;font-size:12px;font-weight:700;opacity:.9}
+a.wa span{display:flex;flex-direction:column;align-items:flex-start;line-height:1.2}
+a.wa2{background:transparent;color:#fff;border:1.5px solid #1FAF55;box-shadow:none}
+a.wa2 svg{color:#1FAF55}
+a.wa[aria-disabled="true"]{opacity:.45;pointer-events:none}
+[hidden]{display:none!important}
+a.ghost{color:#fff;border:1.5px solid var(--line);background:var(--card2)}
+a.ghost svg{color:var(--g)}
+a.ghost:hover,a.ghost:focus-visible{border-color:var(--g);outline:none}
+.links{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.foot{margin-top:26px;text-align:center;font-size:11px;font-weight:700;letter-spacing:.14em;color:var(--mut)}
+.sava{display:inline-flex;align-items:center;gap:7px;margin-top:10px;font-size:11px;font-weight:500;letter-spacing:.02em;text-transform:none;color:inherit;text-decoration:none;opacity:.85}.sava img{width:18px;height:18px;border-radius:5px;flex:none}.foot .sava b{font-weight:700;color:inherit}.foot .sava{font-size:12px}.foot .sava img{width:26px;height:26px}.foot .sava span{display:inline-flex;flex-direction:column;align-items:flex-start;text-align:left;line-height:1.35}.sava-lema{display:block;font-size:11px;font-weight:500;opacity:.9}.sava-ig{display:block;margin-top:6px;font-size:11px;font-weight:600;letter-spacing:.02em;text-transform:none;color:inherit;opacity:.85;text-decoration:none}
+.foot b{color:var(--g)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="pago"
+  data-llave="3183780124"
+  data-entidad="Nequi"
+  data-titular="José Gallego"
+  data-whatsapp="573183780124"
+  data-whatsapp2="573157636174">
+
+<header class="hero">
+  <h1 class="brand"><span class="alm">Almacén</span><span class="adi">ADICTOS</span></h1>
+  <p class="tag">Prendas para toda la familia</p>
+  <div class="rule" aria-hidden="true"></div>
+  <p class="lema">Calidad al mejor precio</p>
+  <div class="chips" aria-label="Lo que ofrecemos">
+    <div class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="#D9B25B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3l4 2 4-2 5 4-3 4-2-1v11H8V10l-2 1-3-4z"/></svg>Moda</div>
+    <div class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="#D9B25B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="6" r="2.5"/><circle cx="16" cy="6" r="2.5"/><circle cx="12" cy="13" r="2"/><path d="M4 21v-5a4 4 0 0 1 4-4M20 21v-5a4 4 0 0 0-4-4M9 21v-2a3 3 0 0 1 6 0v2"/></svg>Toda la familia</div>
+    <div class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="#D9B25B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>Mejor precio</div>
+  </div>
+  <span class="addr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Cra. 13 # 8-75 · Frente al parqueadero del Éxito</span>
+</header>
+
+<h2 class="pay-title">Paga fácil con <b>Bre-B</b></h2>
+<p class="pay-sub">Desde la app de cualquier banco, en segundos y sin costo.</p>
+
+<section class="card c1" aria-labelledby="s1">
+  <div class="step"><span class="num">1</span><h2 id="s1">Copia nuestra llave</h2></div>
+  <div class="key" id="key"></div>
+  <div class="meta">
+    <div><span>Entidad</span><strong id="ent"></strong></div>
+    <div><span>A nombre de</span><strong id="tit"></strong></div>
+  </div>
+  <button type="button" class="cp" id="cp">Copiar llave</button>
+  <p class="msg" id="msg" role="status" aria-live="polite"></p>
+</section>
+
+<section class="card c2" aria-labelledby="s2">
+  <div class="step"><span class="num">2</span><h2 id="s2">Abre tu banco</h2></div>
+  <p class="hint">Toca tu banco: copiamos la llave y te llevamos a la app.</p>
+  <div class="banks">
+    <a class="bk main" href="#" data-pkg="com.nequi.MobileApp" data-ios="https://apps.apple.com/co/app/nequi-colombia/id1075378688">Nequi<small>Misma entidad: llega al instante</small></a>
+    <a class="bk" href="#" data-pkg="co.com.bancolombia.personas.superapp" data-ios="https://apps.apple.com/co/app/id6526460670">Bancolombia</a>
+    <a class="bk" href="#" data-pkg="com.nu.production" data-ios="https://apps.apple.com/co/app/id814456780">Nu</a>
+    <a class="bk" href="#" data-pkg="com.davivienda.daviplataapp" data-ios="https://apps.apple.com/co/app/id1100731780">DaviPlata</a>
+    <a class="bk" href="#" data-pkg="com.davivienda.daviviendaapp" data-ios="https://apps.apple.com/co/app/id1578380253">Davivienda</a>
+    <a class="bk" href="#" data-pkg="co.com.bbva.mb" data-ios="https://apps.apple.com/co/app/id823508982">BBVA</a>
+    <a class="bk" href="#" data-none="1">Otro banco</a>
+  </div>
+  <p class="sub">También desde</p>
+  <div class="banks">
+    <a class="bk sm" href="#" data-none="1">Banco de Bogotá</a>
+    <a class="bk sm" href="#" data-none="1">Occidente</a>
+    <a class="bk sm" href="#" data-none="1">Banco Popular</a>
+    <a class="bk sm" href="#" data-none="1">AV Villas</a>
+    <a class="bk sm" href="#" data-none="1">Caja Social</a>
+    <a class="bk sm" href="#" data-none="1">Scotiabank Colpatria</a>
+    <a class="bk sm" href="#" data-none="1">Banco Agrario</a>
+    <a class="bk sm" href="#" data-none="1">Itaú</a>
+    <a class="bk sm" href="#" data-none="1">Lulo Bank</a>
+    <a class="bk sm" href="#" data-none="1">Dale!</a>
+    <a class="bk sm" href="#" data-none="1">Falabella</a>
+    <a class="bk sm" href="#" data-none="1">MOVii</a>
+  </div>
+  <p class="hint">En la app entra a <b>Bre-B</b> → <b>enviar con llave</b>, pega la llave y escribe el valor. Sirve cualquier banco o billetera que tenga Bre-B.</p>
+  <p class="warn">Antes de confirmar, revisa que el pago salga a nombre de <b id="tit2"></b>.</p>
+</section>
+
+<section class="card c3" aria-labelledby="s3">
+  <div class="step"><span class="num">3</span><h2 id="s3">Envíanos el comprobante</h2></div>
+  <p class="hint">Mándalo a cualquiera de nuestros dos WhatsApp:</p>
+  <a class="btn wa" id="wa" href="#" target="_blank" rel="noopener noreferrer">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1.7-5A8.5 8.5 0 1 1 8 19.3L3 21z"/><path d="M9 10c0 3 2 5 5 5l1.3-1.3-2-1-1 .8c-1-.4-1.8-1.2-2.2-2.2l.8-1-1-2L9 10z"/></svg>
+    <span id="wa-t">WhatsApp 318 378 0124</span>
+  </a>
+  <a class="btn wa wa2" id="wa2" href="#" target="_blank" rel="noopener noreferrer">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1.7-5A8.5 8.5 0 1 1 8 19.3L3 21z"/><path d="M9 10c0 3 2 5 5 5l1.3-1.3-2-1-1 .8c-1-.4-1.8-1.2-2.2-2.2l.8-1-1-2L9 10z"/></svg>
+    <span id="wa2-t">WhatsApp 315 763 6174</span>
+  </a>
+  <p class="hint" style="text-align:center">¡Listo! Te confirmamos tu pago por el mismo chat.</p>
+</section>
+
+<section class="card c4" aria-labelledby="s4">
+  <div class="step"><span class="num">★</span><h2 id="s4">Visítanos</h2></div>
+  <p class="hint" style="margin-top:8px">Prendas para toda la familia.<br><b>Cra. 13 # 8-75, frente al parqueadero del Éxito</b></p>
+  <div class="links">
+    <a class="btn ghost" href="https://www.google.com/maps/search/?api=1&amp;query=Carrera%2013%20%238-75%2C%20Buga%2C%20Valle%20del%20Cauca" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Cómo llegar</a>
+    <a class="btn ghost" href="tel:+573157636174"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>315 763 6174</a>
+  </div>
+</section>
+
+<footer class="foot"><b>ALMACÉN ADICTOS</b><br><a class="sava" href="https://wa.me/573222074527" target="_blank" rel="noopener noreferrer" aria-label="Hecho por SAVA Software. Escribir a SAVA por WhatsApp al 322 207 4527"><img src="sava-icono.png" alt="" width="26" height="26" loading="lazy"><span>Hecho por <b>SAVA Software</b> · WhatsApp 322 207 4527<small class="sava-lema">SAVA lleva la tecnología a tu negocio para hacerlo crecer</small></span></a><a class="sava-ig" href="https://www.instagram.com/savasoftware" target="_blank" rel="noopener noreferrer">Instagram @savasoftware</a></footer>
+</main>
+
+<script>
+(function(){
+var root=document.getElementById('pago');
+var D={llave:(root.dataset.llave||'').trim(),entidad:(root.dataset.entidad||'').trim(),titular:(root.dataset.titular||'').trim(),wa:(root.dataset.whatsapp||'').replace(/\D/g,''),wa2:(root.dataset.whatsapp2||'').replace(/\D/g,'')};
+var b=document.getElementById('cp'),m=document.getElementById('msg');
+function fill(id,v){var e=document.getElementById(id);e.textContent=v||'Pendiente';if(!v)e.classList.add('empty')}
+var shown=/^3\d{9}$/.test(D.llave)?D.llave.replace(/^(\d{3})(\d{3})(\d{4})$/,'$1 $2 $3'):D.llave;
+fill('key',shown);fill('ent',D.entidad);fill('tit',D.titular);
+document.getElementById('tit2').textContent=D.titular?D.titular+' (titular de Almacén Adictos)':'Almacén Adictos';
+if(!D.llave){b.disabled=true;b.textContent='Llave pendiente'}
+function setWa(id,n){var a=document.getElementById(id);if(!a)return;
+ if(n){a.href='https://wa.me/'+n+'?text='+encodeURIComponent('Hola Almacén Adictos, ya hice el pago por Bre-B. Te envío el comprobante:');document.getElementById(id+'-t').textContent='WhatsApp '+n.replace(/^57/,'').replace(/^(\d{3})(\d{3})(\d{4})$/,'$1 $2 $3')}
+ else{a.setAttribute('aria-disabled','true');a.removeAttribute('href');a.hidden=(id==='wa2');document.getElementById(id+'-t').textContent='WhatsApp pendiente'}}
+setWa('wa',D.wa);setWa('wa2',D.wa2);
+
+var ua=navigator.userAgent||'',android=/Android/i.test(ua),ios=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function copy(){
+ var v=D.llave;
+ return new Promise(function(res){
+  if(!v){res(false);return}
+  function fb(){var t=document.createElement('textarea');t.value=v;t.style.cssText='position:fixed;opacity:0';document.body.appendChild(t);t.focus();t.select();var ok=false;try{ok=document.execCommand('copy')}catch(e){}document.body.removeChild(t);res(ok)}
+  if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(v).then(function(){res(true)},fb)}else{fb()}
+ });
+}
+function flash(){b.textContent='¡Llave copiada! ✓';b.className='cp ok';setTimeout(function(){b.textContent='Copiar llave';b.className='cp'},2500)}
+b.addEventListener('click',function(){copy().then(function(ok){if(ok){flash();m.textContent='Ahora abre tu banco 👇'}else{m.textContent='Mantén presionada la llave para copiarla'}})});
+function dest(a){
+ if(a.dataset.none)return '';
+ if(android&&a.dataset.pkg){var play='https://play.google.com/store/apps/details?id='+a.dataset.pkg;return 'intent://#Intent;package='+a.dataset.pkg+';S.browser_fallback_url='+encodeURIComponent(play)+';end'}
+ if(ios)return a.dataset.ios||'';
+ return '';
+}
+Array.prototype.forEach.call(document.querySelectorAll('a.bk'),function(a){
+ a.addEventListener('click',function(e){
+  e.preventDefault();
+  if(!D.llave){m.textContent='La llave de pago aún no está configurada.';return}
+  var url=dest(a);
+  copy().then(function(ok){
+   flash();
+   var pc=!android&&!ios;
+   m.textContent=ok?(pc?'Llave copiada. Ábrela en la app de tu banco en el celular.':(url?'Llave copiada. Pégala en Bre-B → enviar con llave.':'Llave copiada. Abre la app de tu banco y pégala en Bre-B.')):'Copia la llave de arriba y pégala en Bre-B.';
+   if(url){setTimeout(function(){window.location.href=url},700)}
+   else{b.scrollIntoView({behavior:'smooth',block:'center'})}
+  });
+ });
+});
+})();
+</script>
+</body>
+</html>

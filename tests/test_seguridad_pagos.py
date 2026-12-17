@@ -101,7 +101,8 @@ def test_credito_discreto_de_sava(pagina):
 
 
 @pytest.mark.parametrize("nombre", ["humogrill.html", "pagar-applecellpro.html", "pagar-bugaaccesorios.html",
-                                    "pagar-forromotos.html", "pagar-nuwandaplay.html"])
+                                    "pagar-forromotos.html", "pagar-nuwandaplay.html",
+                                    "pagar-almacenadictos.html"])
 def test_credito_de_sava_con_lema_e_instagram(nombre):
     html = (Path(__file__).resolve().parent.parent / "static" / nombre).read_text(encoding="utf-8")
     assert "SAVA lleva la tecnología a tu negocio para hacerlo crecer" in html
