@@ -160,6 +160,8 @@ def pagina():
     page.on("pageerror", lambda e: errores.append(str(e)))
     page.add_init_script("window.__impresiones=0;window.print=function(){window.__impresiones++};")
     page.goto(PAGINA.as_uri())
+    # Modo suspensión (pago pendiente): se quita el aviso para probar el programa que sigue intacto debajo.
+    page.evaluate("document.documentElement.classList.remove('suspendida')")
     page.errores = errores
     yield page
     navegador.close()
@@ -218,6 +220,7 @@ def test_misma_tarifa_de_domicilio_en_las_dos_paginas():
 def test_web_suma_4000_al_elegir_domicilio(pagina):
     web = pagina.context.browser.new_page()
     web.goto((RAIZ / "static" / "humogrill.html").as_uri())
+    web.evaluate("document.documentElement.classList.remove('suspendida')")
     web.evaluate("document.querySelector('[aria-label=\"Agregar Blue Hell al pedido\"]').click()")
 
     def ver(entrega):
@@ -290,3 +293,14 @@ def test_numero_de_comanda_copias_y_reimpresion(pagina):
 def test_texto_sin_pedido_no_se_imprime(pagina):
     r = pegar(pagina, "hola")
     assert r["tickets"] == [] and pagina.is_disabled("#imprimir")
+
+
+def test_en_suspension_solo_se_ve_el_aviso(pagina):
+    for nombre in ("humogrill.html", "humogrill-comandas.html"):
+        vista = pagina.context.browser.new_page()
+        vista.goto((RAIZ / "static" / nombre).as_uri())
+        if vista.evaluate("document.documentElement.classList.contains('suspendida')"):
+            texto = vista.evaluate("document.body.innerText")
+            assert "suspendid" in texto or "fuera de servicio" in texto, nombre
+            assert "Bre-B" not in texto and "Imprimir" not in texto, nombre
+        vista.close()
