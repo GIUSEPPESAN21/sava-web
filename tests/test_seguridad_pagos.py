@@ -108,3 +108,11 @@ def test_credito_de_sava_con_lema_e_instagram(nombre):
     assert "SAVA lleva la tecnología a tu negocio para hacerlo crecer" in html
     assert '<a class="sava-ig" href="https://www.instagram.com/savasoftware" target="_blank"' in html
     assert "IA para pymes" not in html
+
+
+@pytest.mark.parametrize("pagina", CLIENTES, ids=lambda p: p.name)
+def test_credito_de_sava_con_el_diseno_nuevo(pagina):
+    """Todos los portales de pago llevan la misma tarjeta de SAVA (17 dic 2026): logo grande y botones."""
+    html = pagina.read_text(encoding="utf-8")
+    assert html.count('<div class="sava-box">') == 1 and html.count(".sava-box{") == 1
+    assert 'width="52" height="52"' in html and ">WhatsApp</a>" in html and ">Instagram</a>" in html
