@@ -151,3 +151,20 @@ def test_robot_se_reactiva_para_que_github_no_lo_desactive():
     assert "actions/workflows/mantener-activas.yml/enable" in FLUJO
     paso = FLUJO.split("Evitar que GitHub desactive este robot", 1)[1]
     assert "if: always()" in paso
+
+
+def test_relevo_encadena_el_robot_sin_depender_del_cron():
+    """El cron de GitHub dejó huecos de hasta 17 h (dic 2026); el relevo relanza el robot cada ~3 h."""
+    texto = (RAIZ / ".github" / "workflows" / "mantener-activas.yml").read_text(encoding="utf-8")
+    despertar, relevo = texto.split("\n  relevo:\n", 1)
+    assert "needs: despertar" in relevo and "if: always()" in relevo
+    assert "sleep 10800" in relevo and "timeout-minutes: 200" in relevo
+    assert "mantener-activas.yml/dispatches" in relevo
+    assert "select(.id > $MIA" in relevo, "sin esto se multiplicarían las cadenas"
+    # El relevo no puede estar en el grupo de concurrencia, o dejaría en cola las corridas programadas
+    assert "concurrency" not in relevo and "\nconcurrency" not in despertar
+    assert "    concurrency:\n      group: mantener-activas" in despertar
+
+def test_flujos_con_permisos_minimos():
+    for ruta in (RAIZ / ".github" / "workflows").glob("*.yml"):
+        assert "\npermissions:" in ruta.read_text(encoding="utf-8"), ruta.name
