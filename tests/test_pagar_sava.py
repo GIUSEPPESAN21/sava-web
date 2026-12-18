@@ -1,0 +1,49 @@
+"""Portal de pago de SAVA (static/pagar.html), rediseño del 18 dic 2026: solo la llave de la empresa y la marca de SAVA."""
+import re
+from pathlib import Path
+
+RAIZ = Path(__file__).resolve().parents[1]
+HTML = (RAIZ / "static" / "pagar.html").read_text(encoding="utf-8")
+LLAVE_SAVA = "0093777379"
+
+
+def test_solo_la_llave_de_la_empresa():
+    assert HTML.count(LLAVE_SAVA) == 1
+    assert "Nequi Negocios" in HTML
+    # Nada de la llave personal ni del selector de llaves
+    for x in ("@UXK614", "Personal", 'role="tab"', "data-key=", "tablist"):
+        assert x not in HTML, x
+
+
+def test_marca_de_sava_visible():
+    assert re.search(r'<img src="data:image/png;base64,[A-Za-z0-9+/=]{1000,}" alt="SAVA Software"', HTML)
+    assert "SAVA lleva la tecnología a tu negocio para hacerlo crecer" in HTML
+    assert "IA para pymes" not in HTML
+    assert "#0D1117" in HTML and "#2563EB" in HTML
+
+
+def test_sigue_mostrando_bre_b_para_el_robot_diario():
+    assert "Bre-B" in HTML and "<title>Paga con Bre-B · SAVA Software</title>" in HTML
+
+
+def test_enlaces_externos_aislados_y_conocidos():
+    for tag in re.findall(r'<a [^>]*target="_blank"[^>]*>', HTML):
+        assert 'rel="noopener noreferrer"' in tag, tag
+    assert '<a class="wa" href="https://wa.me/573222074527" target="_blank" rel="noopener noreferrer"' in HTML
+    assert '<a class="ig" href="https://www.instagram.com/savasoftware" target="_blank" rel="noopener noreferrer"' in HTML
+    assert set(re.findall(r"https://([a-z0-9.-]+)", HTML)) <= {"wa.me", "www.instagram.com", "apps.apple.com",
+                                                              "play.google.com"}
+
+
+def test_sin_codigo_peligroso_ni_recursos_de_terceros():
+    for x in ("innerHTML", "outerHTML", "insertAdjacentHTML", "document.write", "eval(", "new Function",
+              "location.search", "location.hash", "postMessage", "dataset.key"):
+        assert x not in HTML, x
+    assert not re.search(r"<script[^>]+src=", HTML)
+    assert not re.search(r"<link[^>]+", HTML)
+    assert "@import" not in HTML and "url(http" not in HTML
+
+
+def test_dos_scripts_con_hash_en_la_csp():
+    sin_comentarios = re.sub(r"<!--.*?-->", "", HTML, flags=re.DOTALL)
+    assert len(re.findall(r"<script\b", sin_comentarios)) == len(re.findall(r"'sha256-", HTML)) == 2
