@@ -19,8 +19,21 @@ def test_marca_de_sava_visible():
     assert re.search(r'<img src="data:image/png;base64,[A-Za-z0-9+/=]{1000,}" alt="SAVA Software"', HTML)
     assert "SAVA lleva la tecnología a tu negocio para hacerlo crecer" in HTML
     assert "IA para pymes" not in HTML
-    assert "#0D1117" in HTML and "#2563EB" in HTML
+    assert "#0D1117" in HTML and "#1D4ED8" in HTML
     assert "html{background:#1E232B}" in HTML and "background-attachment:fixed" not in HTML, "fondo oscuro hasta abajo"
+
+
+def test_un_solo_azul_de_sava():
+    # Pedido de Joseph (18-dic-2026): solo el azul oscuro de SAVA, ningún otro azul.
+    otros = ["#2563EB", "#3B82F6", "#7FA8FF", "#EFF4FF", "#C9D8FF", "#9DB8FF", "#BFD3FF",
+             "37,99,235", "59,130,246", "127,168,255"]
+    for color in otros:
+        assert color.lower() not in HTML.lower(), color
+
+
+def test_animaciones_respetan_movimiento_reducido():
+    assert "@keyframes" in HTML
+    assert "prefers-reduced-motion:reduce" in HTML
 
 
 def test_sigue_mostrando_bre_b_para_el_robot_diario():
