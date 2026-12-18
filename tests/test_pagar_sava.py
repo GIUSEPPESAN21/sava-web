@@ -20,6 +20,7 @@ def test_marca_de_sava_visible():
     assert "SAVA lleva la tecnología a tu negocio para hacerlo crecer" in HTML
     assert "IA para pymes" not in HTML
     assert "#0D1117" in HTML and "#2563EB" in HTML
+    assert "html{background:#1E232B}" in HTML and "background-attachment:fixed" not in HTML, "fondo oscuro hasta abajo"
 
 
 def test_sigue_mostrando_bre_b_para_el_robot_diario():
