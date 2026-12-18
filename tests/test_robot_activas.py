@@ -168,3 +168,7 @@ def test_relevo_encadena_el_robot_sin_depender_del_cron():
 def test_flujos_con_permisos_minimos():
     for ruta in (RAIZ / ".github" / "workflows").glob("*.yml"):
         assert "\npermissions:" in ruta.read_text(encoding="utf-8"), ruta.name
+
+
+def test_robot_cubre_la_app_de_fidelizacion():
+    assert '"https://sava-fidelizacion.streamlit.app/"' in ROBOT
