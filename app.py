@@ -193,7 +193,7 @@ html(f"""
 <section class="sec nfc-sec" id="nfc"><div class="wrap pair">
 <div>{h2(T['nfc_title'])}<p class="sub">{T['nfc_lead']}</p>
 <div class="duo">{wa_btn(T['nfc_wa'], T['nfc_cta'], 'btn-lg')}{ig_btn(T['hero_ig'], 'btn-lg')}</div><p class="note">{T['nfc_note']}</p></div>
-<div class="film" data-tabs="nfc" data-auto="4500">{pause_btn()}
+<div class="film" data-tabs="nfc" data-auto="3825">{pause_btn()}
 <div class="stage" role="img" aria-label="{NM['alt']}">
 <div class="stand">{ICONS['shop']}<b>{NM['biz']}</b><i class="chip">{ICONS['nfc']}</i><span>{NM['stand']}</span></div>
 <div class="ph"><div class="ph-in">
@@ -222,7 +222,7 @@ html(f"""
 <section class="sec inv-sec" id="inventario"><div class="gridlines"></div><div class="wrap pair">
 <div class="inv-copy">{h2(T['inv_title'])}<p class="sub">{T['inv_lead']}</p>
 <div class="duo">{wa_btn(T['inv_wa'], T['inv_cta'], 'btn-lg')}{ig_btn(T['hero_ig'], 'btn-lg')}</div>{promo_card}</div>
-<div class="film" data-tabs="inv" data-auto="4500">{pause_btn()}
+<div class="film" data-tabs="inv" data-auto="3825">{pause_btn()}
 <div class="stage inv" role="img" aria-label="{IM['alt']}">
 <div class="app-w"><div class="app-top"><i>{ICONS['shop']}</i><b>{IM['biz']}</b><small>{IM['tag']}</small></div>
 <ul>{rows}</ul><div class="app-msg">{msgs}</div></div></div>
@@ -239,7 +239,7 @@ for i, b in enumerate(T["biz"]):
     biz_tabs += f'<button type="button" class="biz-b {on}" data-tab="{i}" aria-pressed="{"true" if on else "false"}">{ICONS[b["icon"]]}<span>{b["label"]}</span></button>'
     biz_panels += f"""<div class="panel biz-p {on}" data-panel="{i}"><b>{b['line']}</b><ul>{fits}</ul>{wa_btn(T['biz_wa'].format(biz=b['value']), b['cta'])}</div>"""
 html(f"""
-<section class="sec bg2 biz-sec" id="negocios"><div class="wrap pair" data-tabs="biz" data-auto="5500">
+<section class="sec bg2 biz-sec" id="negocios"><div class="wrap pair" data-tabs="biz" data-auto="4675">
 <div>{h2(T['biz_title'])}<p class="sub">{T['biz_hint']}</p><div class="biz-grid">{biz_tabs}</div></div>
 <div class="biz-out">{pause_btn()}{biz_panels}</div>
 </div></section>
@@ -297,7 +297,7 @@ for i, (label, question, answer) in enumerate(T["faq"]):
     doubts += f'<button type="button" class="doubt {on}" data-tab="{i}" aria-pressed="{"true" if on else "false"}">{label}</button>'
     answers += f'<div class="panel talk {on}" data-panel="{i}"><p class="me">{question}</p><p class="sava">{answer}</p></div>'
 html(f"""
-<section class="sec faq-sec" id="faq"><div class="wrap pair" data-tabs="faq" data-auto="8000">
+<section class="sec faq-sec" id="faq"><div class="wrap pair" data-tabs="faq" data-auto="6800">
 <div>{h2(T['faq_title'])}<div class="doubts">{doubts}</div></div>
 <div class="chat"><div class="chat-top"><img src="{b64('logo_blanco.png')}" alt="SAVA Software">{pause_btn()}</div>
 <div class="chat-body">{answers}</div>
