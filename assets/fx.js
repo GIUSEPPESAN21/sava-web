@@ -20,7 +20,7 @@
 
   function each(list, fn){ Array.prototype.forEach.call(list, fn); }
 
-  /* ---------- Escenas: negocios y dudas avanzan solos mientras se ven ----------
+  /* ---------- Escenas: chip NFC, negocios y dudas avanzan solos mientras se ven ----------
      Tocar un botón muestra esa escena un rato y luego siguen; la pausa detiene o reanuda; el cursor o el foco sobre un botón esperan. */
   function show(box, i){
     each(box.querySelectorAll('[data-tab]'), function(b){
@@ -29,7 +29,7 @@
     each(box.querySelectorAll('[data-panel]'), function(p){
       var on = +p.dataset.panel === i; p.classList.toggle('on', on);
     });
-    box.savaI = i;
+    box.savaI = i; box.dataset.step = i;
   }
   function run(box, extra){
     var go = box.savaSeen && !box.savaWait && !box.classList.contains('held') && !reduce, ms = extra || +box.dataset.auto;
@@ -54,9 +54,9 @@
   }, {threshold: 0.35});
   function film(box){
     if (box.dataset.ready) return;
-    box.dataset.ready = '1'; box.savaI = 0;
+    box.dataset.ready = '1'; box.savaI = 0; box.dataset.step = 0;
     if (reduce) return;
-    var out = box.querySelector('.biz-out,.chat');
+    var out = box.querySelector('.biz-out,.chat,.stage');
     each(out.querySelectorAll('.btn'), function(b){
       function wait(on){ return function(ev){ if (ev.pointerType === 'touch') return; box.savaWait = on; run(box); }; }
       b.addEventListener('pointerenter', wait(true)); b.addEventListener('pointerleave', wait(false));
@@ -72,13 +72,13 @@
     W.clearTimeout(sec.savaT);
     sec.savaT = W.setTimeout(function(){
       var on = !sec.classList.contains('yes'); setSwap(sec, on);
-      if (!reduce) swapNext(sec, on ? 3400 : 1900);
+      if (!reduce) swapNext(sec, on ? 6500 : 4500);
     }, ms);
   }
   var swapIo = new W.IntersectionObserver(function(entries){
     entries.forEach(function(en){
       var sec = en.target.closest('.swap');
-      if (en.isIntersecting) swapNext(sec, 1100); else { W.clearTimeout(sec.savaT); setSwap(sec, false); }
+      if (en.isIntersecting) swapNext(sec, 2600); else { W.clearTimeout(sec.savaT); setSwap(sec, false); }
     });
   }, {threshold: 0.3});
 
@@ -107,8 +107,8 @@
     if (!ev.target.closest) return;
     var b = ev.target.closest('[data-tab],.switch,.pause'); if (!b) return;
     var box = b.closest('[data-tabs]'), sec = b.closest('.swap');
-    if (sec) { setSwap(sec, !sec.classList.contains('yes')); W.clearTimeout(sec.savaT); if (!reduce) swapNext(sec, 9000); }
-    else if (b.dataset.tab) { show(box, +b.dataset.tab); if (box.classList.contains('held')) return; box.savaWait = false; run(box, 9000); }
+    if (sec) { setSwap(sec, !sec.classList.contains('yes')); W.clearTimeout(sec.savaT); if (!reduce) swapNext(sec, 15000); }
+    else if (b.dataset.tab) { show(box, +b.dataset.tab); if (box.classList.contains('held')) return; box.savaWait = false; run(box, 15000); }
     else hold(box, !box.classList.contains('held'));
   });
 
