@@ -9,7 +9,7 @@ funciona y lleva botones directos a WhatsApp e Instagram.
 El verde se reserva para el botón de WhatsApp: es la acción que buscamos en toda la página.
 """
 import base64
-import importlib
+import importlib.util
 import json
 from html import escape
 from pathlib import Path
@@ -19,26 +19,27 @@ import streamlit as st
 import streamlit.components.v1 as components
 from PIL import Image
 
-import content
-
-importlib.reload(content)  # Streamlit Cloud: siempre usa la última versión de content.py
-from content import (
-    CLIENTS,
-    EMAIL,
-    INSTAGRAM,
-    INSTAGRAM_DM,
-    INSTAGRAM_USER,
-    LINKEDIN_COMPANY,
-    PHONE_DISPLAY,
-    PHONE_TEL,
-    TEXT,
-    TIKTOK,
-    TIKTOK_USER,
-    WHATSAPP_NUMBER,
-    YOUTUBE,
-)
-
 BASE = Path(__file__).parent
+
+
+def load_content():
+    """Lee content.py desde el archivo en cada visita.
+
+    Así Streamlit Cloud siempre usa la última versión. No se usa importlib.reload: si dos personas
+    entran al tiempo justo después de publicar, una puede recibir los textos viejos y ver un error.
+    """
+    spec = importlib.util.spec_from_file_location("sava_content", BASE / "content.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+C = load_content()
+CLIENTS, TEXT = C.CLIENTS, C.TEXT
+EMAIL, PHONE_DISPLAY, PHONE_TEL, WHATSAPP_NUMBER = C.EMAIL, C.PHONE_DISPLAY, C.PHONE_TEL, C.WHATSAPP_NUMBER
+INSTAGRAM, INSTAGRAM_DM, INSTAGRAM_USER = C.INSTAGRAM, C.INSTAGRAM_DM, C.INSTAGRAM_USER
+LINKEDIN_COMPANY, TIKTOK, TIKTOK_USER, YOUTUBE = C.LINKEDIN_COMPANY, C.TIKTOK, C.TIKTOK_USER, C.YOUTUBE
+
 ASSETS = BASE / "assets"
 
 # ---------------------------------------------------------------- idioma
@@ -190,16 +191,6 @@ if clients:
 </div></section>
 """)
 
-# ---------------------------------------------------------------- lo que cambia: hoy y con SAVA
-rows = "".join(f'<div class="ch-row"><p class="ch-now">{a}</p><p class="ch-sava">{ICONS["check"]}<span>{b}</span></p></div>' for a, b in T["change"])
-html(f"""
-<section class="sec" id="cambio"><div class="wrap">
-{h2(T['change_title'])}
-<div class="change"><div class="ch-row ch-head"><b>{T['change_now']}</b><b>{T['change_sava']}</b></div>{rows}</div>
-{wa_btn(T['wa_default'], T['change_cta'], 'btn-lg')}
-</div></section>
-""")
-
 # ---------------------------------------------------------------- productos (sin precios: qué hacen + WhatsApp e Instagram)
 SM, NM = T["stock_mock"], T["nfc_mock"]
 order_rows = "".join(f"<tr><td>{n}</td><td>{q}</td><td><b>{o}</b></td></tr>" for n, q, o in SM["rows"])
@@ -219,7 +210,7 @@ for s in T["services"]:
 <div class="svc-copy"><div class="svc-name">SAVA {s['name']}<span>{s['tag']}</span></div>
 <div class="svc-line" role="heading" aria-level="3">{s['line']}</div>
 <ul class="svc-how">{items}</ul>
-<div class="svc-btns">{wa_btn(s['wa'], f"{T['svc_wa']} SAVA {s['name']}")}<a class="txt-link" href="{INSTAGRAM_DM}" {EXT}>{T['svc_ig']}</a></div></div>
+<div class="svc-btns">{wa_btn(s['wa'], f"{T['svc_wa']}<i> {T['svc_por']} SAVA {s['name']}</i>")}<a class="txt-link" href="{INSTAGRAM_DM}" {EXT}>{T['svc_ig']}</a></div></div>
 {VISUAL.get(s['key'], '')}
 </article>"""
 html(f"""

@@ -51,13 +51,13 @@ def test_cada_servicio_con_whatsapp_e_instagram():
     for c in cards:
         assert "https://wa.me/573222074527?text=" in c and "c%C3%B3mo%20funciona" in c, "WhatsApp con mensaje escrito"
         assert "https://ig.me/m/savasoftware" in c, "Instagram directo"
-        assert c.count("<li>") == 4, "cómo funciona en 4 puntos"
+        assert c.count("<li>") == 3, "cómo funciona en 3 puntos"
 
 
 def test_portada_promesa_contacto_y_programa():
     html = page(run("es"))
     hero = html[html.index('id="inicio"'):html.index('id="clientes"')]
-    assert "Tu negocio,<br>bajo control." in hero and "data:image/png;base64," in hero, "promesa y colibrí"
+    assert "Tu negocio,<br><em>bajo control.</em>" in hero and "data:image/png;base64," in hero, "promesa y colibrí"
     assert "btn btn-wa" in hero and "btn btn-ig" in hero
     assert '<figure class="app"' in hero and "datos ficticios" in hero, "el programa se muestra como ejemplo"
     assert "<video" not in html
@@ -114,13 +114,13 @@ def test_sin_deslizar_ni_carruseles():
 def test_orden_de_secciones_y_sin_secciones_viejas():
     html = page(run("es"))
     secciones = re.findall(r'<section class="[^"]*" id="(\w+)"', html)
-    assert secciones == ["inicio", "clientes", "cambio", "servicios", "como", "planes", "faq", "contacto"]
+    assert secciones == ["inicio", "clientes", "servicios", "como", "planes", "faq", "contacto"]
     assert 'id="nosotros"' not in html and "SAVA Flow" not in html
 
 
 def test_clientes_solo_autorizados_con_su_instagram():
     html = page(run("es"))
-    sec = html[html.index('id="clientes"'):html.index('id="cambio"')]
+    sec = html[html.index('id="clientes"'):html.index('id="servicios"')]
     autorizados = [c for c in content.CLIENTS if c["autorizado"]]
     assert autorizados, "debe haber al menos un cliente autorizado"
     for c in content.CLIENTS:

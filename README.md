@@ -8,7 +8,7 @@ Página web de SAVA Software («SAVA lleva la tecnología a tu negocio para hace
 
 | Archivo | Para qué sirve |
 |---|---|
-| `app.py` | Diseño de la página: portada, clientes, antes y después, productos, cómo trabajamos, planes, preguntas y contacto |
+| `app.py` | Diseño de la página: portada, clientes, productos, cómo trabajamos, planes, preguntas y contacto |
 | `content.py` | Todos los textos en español e inglés: servicios, preguntas, mensajes de WhatsApp y datos de contacto |
 | `assets/style.css` | Colores de marca, tipografía (Poppins e Inter), animaciones y diseño para celular |
 | `assets/fx.js` | Animaciones y «arma tu mensaje» de WhatsApp (si se bloquea, la página se ve completa y los botones funcionan igual) |
