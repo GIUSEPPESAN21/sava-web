@@ -1,6 +1,6 @@
 # SAVA Software · Página web
 
-Página web de SAVA Software («SAVA lleva la tecnología a tu negocio para hacerlo crecer»), hecha en Streamlit, en español e inglés (`?lang=es` / `?lang=en`).
+Página web de SAVA Software («SAVA Lleva La Tecnología A Tu Negocio Para Hacerlo Crecer»), hecha en Streamlit, en español e inglés (`?lang=es` / `?lang=en`).
 
 **Productos:** SAVA Stock (inventario y ventas, con SAVA Basic como plan de entrada), SAVA Setup (instalación y capacitación), SAVA Care (soporte y mejoras) y SAVA NFC (etiqueta que abre la página web del negocio, con pago Bre-B). SAVA Flow ya no hace parte del portafolio.
 
