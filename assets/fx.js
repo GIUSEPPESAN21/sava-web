@@ -20,59 +20,25 @@
 
   function each(list, fn){ Array.prototype.forEach.call(list, fn); }
 
-  /* ---------- Escenas: negocios, productos y dudas avanzan solos mientras se ven ----------
-     Tocar un botón deja esa escena quieta; la pausa detiene o reanuda; el cursor encima o el foco esperan. */
-  function setText(el, t){ if (el) el.textContent = t; }
-  function kick(el, cls){ el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
-
-  function later(box, fn, ms){ if (reduce) fn(); else box.savaT.push(W.setTimeout(fn, ms)); }
-  function clear(box){ (box.savaT || []).forEach(function(t){ W.clearTimeout(t); }); box.savaT = []; }
-
-  /* Un día de ventas: baja el inventario y sale el aviso */
-  function sellOne(box, li, T){
-    var em = li.querySelector('em'), d = li.dataset, n = Math.max(0, +em.textContent - 1), al = box.querySelector('.alert');
-    em.textContent = n; kick(em, 'pop'); kick(li.querySelector('.sell-b'), 'press');
-    li.querySelector('i').style.setProperty('--w', (100 * n / +d.n) + '%');
-    if (n > +d.min) return;
-    li.classList.add('low');
-    setText(al.querySelector('b'), T.alert.replace('{n}', n).replace('{p}', d.p));
-    setText(al.querySelector('span'), T.alert_sub.replace('{o}', d.o));
-    kick(al, 'hot');
-  }
-  function scene(box, p){
-    var s = p.querySelector('[data-sell]'), nfc = p.querySelector('.v-nfc');
-    if (s) {
-      var T = JSON.parse(s.dataset.sell), rows = s.querySelectorAll('li'), al = s.querySelector('.alert');
-      each(rows, function(li){ setText(li.querySelector('em'), li.dataset.n); li.classList.remove('low'); li.querySelector('i').style.setProperty('--w', '100%'); });
-      al.classList.remove('hot'); setText(al.querySelector('b'), T.ok); setText(al.querySelector('span'), T.ok_sub);
-      [0, 2, 0, 1, 0, 0].forEach(function(r, k){ later(box, function(){ sellOne(s, rows[r], T); }, 900 + k * 620); });
-    }
-    if (nfc) {
-      var tag = nfc.querySelector('.v-tag'), copy = nfc.querySelector('.v-copy');
-      nfc.classList.remove('open'); copy.classList.remove('ok'); setText(copy, copy.dataset.copy);
-      later(box, function(){ kick(tag, 'press'); nfc.classList.add('open'); }, 1100);
-      later(box, function(){ setText(copy, copy.dataset.done); copy.classList.add('ok'); }, 3200);
-    }
-  }
+  /* ---------- Escenas: negocios y dudas avanzan solos mientras se ven ----------
+     Tocar un botón muestra esa escena un rato y luego siguen; la pausa detiene o reanuda; el cursor o el foco sobre un botón esperan. */
   function show(box, i){
-    clear(box);
     each(box.querySelectorAll('[data-tab]'), function(b){
       var on = +b.dataset.tab === i; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on));
     });
     each(box.querySelectorAll('[data-panel]'), function(p){
-      var on = +p.dataset.panel === i; p.classList.toggle('on', on); if (on) scene(box, p);
+      var on = +p.dataset.panel === i; p.classList.toggle('on', on);
     });
     box.savaI = i;
   }
-  function run(box, again){
-    var go = box.savaSeen && !box.savaWait && !box.classList.contains('held') && !reduce;
+  function run(box, extra){
+    var go = box.savaSeen && !box.savaWait && !box.classList.contains('held') && !reduce, ms = extra || +box.dataset.auto;
     W.clearTimeout(box.savaNext); box.classList.remove('play');
     if (!go) return;
-    if (again) show(box, box.savaI);
-    void box.offsetWidth; box.classList.add('play');
+    box.style.setProperty('--dur', ms + 'ms'); void box.offsetWidth; box.classList.add('play');
     box.savaNext = W.setTimeout(function(){
       show(box, (box.savaI + 1) % box.querySelectorAll('[data-tab]').length); run(box);
-    }, +box.dataset.auto);
+    }, ms);
   }
   function hold(box, on){
     var b = box.querySelector('.pause');
@@ -83,28 +49,36 @@
   var seen = new W.IntersectionObserver(function(entries){
     entries.forEach(function(en){
       var box = en.target.closest('[data-auto]');
-      box.savaSeen = en.isIntersecting; run(box, en.isIntersecting);
+      box.savaSeen = en.isIntersecting; run(box);
     });
   }, {threshold: 0.35});
   function film(box){
     if (box.dataset.ready) return;
-    box.dataset.ready = '1'; box.savaI = 0; box.savaT = [];
-    box.style.setProperty('--dur', box.dataset.auto + 'ms');
-    if (reduce) { each(box.querySelectorAll('[data-panel]'), function(p){ scene(box, p); }); return; }
-    function wait(on){ return function(ev){ if (ev.pointerType === 'touch') return; box.savaWait = on; run(box); }; }
-    var out = box.querySelector('.biz-out,.stage,.chat');
-    out.addEventListener('pointerenter', wait(true)); out.addEventListener('pointerleave', wait(false));
-    out.addEventListener('focusin', function(ev){ if (ev.target.matches('a:focus-visible')) { box.savaWait = true; run(box); } });
-    out.addEventListener('focusout', wait(false));
-    seen.observe(out.matches('.biz-out') ? box.querySelector('.biz-grid') : out);
+    box.dataset.ready = '1'; box.savaI = 0;
+    if (reduce) return;
+    var out = box.querySelector('.biz-out,.chat');
+    each(out.querySelectorAll('.btn'), function(b){
+      function wait(on){ return function(ev){ if (ev.pointerType === 'touch') return; box.savaWait = on; run(box); }; }
+      b.addEventListener('pointerenter', wait(true)); b.addEventListener('pointerleave', wait(false));
+      b.addEventListener('focus', function(){ if (b.matches(':focus-visible')) { box.savaWait = true; run(box); } });
+      b.addEventListener('blur', wait(false));
+    });
+    seen.observe(box.querySelector('.biz-grid') || out);
   }
 
-  /* ---------- Hoy / Con SAVA: cambia sola al llegar y se reinicia al salir ---------- */
+  /* ---------- Hoy / Con SAVA: alterna mientras se ve ---------- */
   function setSwap(sec, on){ sec.classList.toggle('yes', on); sec.querySelector('.switch').setAttribute('aria-checked', String(on)); }
+  function swapNext(sec, ms){
+    W.clearTimeout(sec.savaT);
+    sec.savaT = W.setTimeout(function(){
+      var on = !sec.classList.contains('yes'); setSwap(sec, on);
+      if (!reduce) swapNext(sec, on ? 3400 : 1900);
+    }, ms);
+  }
   var swapIo = new W.IntersectionObserver(function(entries){
     entries.forEach(function(en){
-      var sec = en.target.closest('.swap'); W.clearTimeout(sec.savaT);
-      if (en.isIntersecting) sec.savaT = W.setTimeout(function(){ setSwap(sec, true); }, 1500); else setSwap(sec, false);
+      var sec = en.target.closest('.swap');
+      if (en.isIntersecting) swapNext(sec, 1100); else { W.clearTimeout(sec.savaT); setSwap(sec, false); }
     });
   }, {threshold: 0.3});
 
@@ -133,8 +107,8 @@
     if (!ev.target.closest) return;
     var b = ev.target.closest('[data-tab],.switch,.pause'); if (!b) return;
     var box = b.closest('[data-tabs]'), sec = b.closest('.swap');
-    if (sec) { W.clearTimeout(sec.savaT); setSwap(sec, !sec.classList.contains('yes')); }
-    else if (b.dataset.tab) { hold(box, true); show(box, +b.dataset.tab); }
+    if (sec) { setSwap(sec, !sec.classList.contains('yes')); W.clearTimeout(sec.savaT); if (!reduce) swapNext(sec, 9000); }
+    else if (b.dataset.tab) { show(box, +b.dataset.tab); if (box.classList.contains('held')) return; box.savaWait = false; run(box, 9000); }
     else hold(box, !box.classList.contains('held'));
   });
 

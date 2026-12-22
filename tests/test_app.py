@@ -33,7 +33,7 @@ def test_promo_con_porcentaje_condiciones_y_mensaje():
         textos = content.TEXT[lang]["promo"]
         for clave in ("wa", "wa_add", "terms"):
             assert f"{content.PROMO_PCT} %" in textos[clave] or f"{content.PROMO_PCT}%" in textos[clave]
-        planes = html[html.index('id="planes"'):html.index('id="faq"')]
+        planes = html[html.index('id="planes"'):html.index('id="como"')]
         assert unquote(planes).count(textos["wa_add"]) == 3
 
 
@@ -85,15 +85,13 @@ def test_no_muestra_precios():
             assert viejo not in visible, viejo
 
 
-def test_cada_servicio_con_whatsapp_e_instagram():
+def test_el_pie_lleva_cada_producto_a_whatsapp():
+    """La sección de productos se quitó por pedido de Joseph (22-dic-2026); los cuatro siguen en el pie."""
     html = page(run("es"))
-    cards = re.findall(r'<article class="panel svc-p.*?</article>', html, re.DOTALL)
-    assert [re.search(r"svc-(stock|nfc|setup|care)\b", c).group(1) for c in cards] == ["stock", "nfc", "setup", "care"]
-    for c in cards:
-        assert "https://wa.me/573222074527?text=" in c and "c%C3%B3mo%20funciona" in c, "WhatsApp con mensaje escrito"
-        assert "https://ig.me/m/savasoftware" in c, "Instagram directo"
-        puntos = re.search(r'<ul class="ticks">.*?</ul>', c, re.DOTALL).group(0)
-        assert puntos.count("<li>") == 3, "cómo funciona en 3 puntos"
+    pie = html[html.index('class="foot"'):]
+    for sv in content.TEXT["es"]["services"]:
+        enlace = re.search(rf'href="(https://wa\.me/573222074527\?text=[^"]+)"[^>]*>SAVA {sv["name"]}</a>', pie)
+        assert enlace and unquote(enlace.group(1)).endswith(sv["wa"]), sv["name"]
 
 
 def test_portada_promesa_contacto_y_negocios():
@@ -102,7 +100,6 @@ def test_portada_promesa_contacto_y_negocios():
     assert "Tu negocio,<br><em>bajo control.</em>" in hero and "data:image/png;base64," in hero, "promesa y colibrí"
     assert "btn btn-wa" in hero and "btn btn-ig" in hero
     assert hero.count('class="biz-b') == 6 and hero.count("biz-p") == 6, "cada negocio tiene su respuesta"
-    assert "datos ficticios" in html, "el programa de ejemplo se avisa como ejemplo"
     assert "<video" not in html
 
 
@@ -111,13 +108,13 @@ def test_nfc_es_pagina_con_pago_y_no_resenas():
     for lang in ("es", "en"):
         visible = page(run(lang)).lower()
         assert "reseña" not in visible and "review" not in visible
-    nfc = next(s for s in content.TEXT["es"]["services"] if s["key"] == "nfc")
-    assert "página web" in " ".join(nfc["how"]) and "Bre-B" in " ".join(nfc["how"])
+    nfc = " ".join(" ".join(b["how"]) for b in content.TEXT["es"]["biz"] if b["with"] == "SAVA NFC")
+    assert "Página web" in nfc and "Bre-B" in nfc
 
 
 def test_planes_sin_precios_y_con_cotizacion():
     html = page(run("es"))
-    planes = html[html.index('id="planes"'):html.index('id="faq"')]
+    planes = html[html.index('id="planes"'):html.index('id="como"')]
     for nombre in ("SAVA Basic", "SAVA Stock, suscripción", "SAVA Stock, licencia"):
         assert nombre in planes
     assert planes.count("https://wa.me/573222074527?text=") == 3
@@ -163,15 +160,28 @@ def test_un_solo_azul_de_sava_como_el_portal_de_pago():
     assert "#1d4ed8" in estilos and "#0d1117" in estilos
 
 
-def test_en_celular_no_se_muestra_el_programa_de_ejemplo():
+def test_sin_seccion_de_productos_ni_programa_de_ejemplo():
+    """Pedido de Joseph (22-dic-2026): «Míralo funcionando» sale del todo y los planes suben a su lugar."""
+    for lang in ("es", "en"):
+        html = page(run(lang))
+        for viejo in ('id="servicios"', "#servicios", "v-sell", "svc-p", "Míralo funcionando", "Watch it work"):
+            assert viejo not in html, viejo
+
+
+def test_en_celular_la_vista_es_mas_alejada_y_legible():
+    """Pedido de Joseph: en celular todo un poco más lejos, sin letra diminuta."""
     css = (Path(APP).parent / "assets" / "style.css").read_text(encoding="utf-8")
-    assert ".v-sell{display:none;}" in css[css.index("@media (max-width:760px)"):]
+    celular = css[css.index("@media (max-width:760px)"):]
+    zoom = float(re.search(r"zoom:(\.\d+);", celular).group(1))
+    assert 0.8 <= zoom < 1
+    letras = [float(x) for x in re.findall(r"font-size:([\d.]+)px", celular) if float(x) > 0]
+    assert min(letras) * zoom >= 12
 
 
 def test_orden_de_secciones_y_sin_secciones_viejas():
     html = page(run("es"))
     secciones = re.findall(r'<section class="[^"]*" id="(\w+)"', html)
-    assert secciones == ["inicio", "cambio", "servicios", "como", "planes", "faq", "contacto", "clientes"]
+    assert secciones == ["inicio", "cambio", "planes", "como", "faq", "contacto", "clientes"]
     assert 'id="nosotros"' not in html and "SAVA Flow" not in html
 
 
@@ -226,10 +236,10 @@ def test_lema_y_pie_de_marca():
 
 
 def test_las_escenas_avanzan_solas_y_se_pueden_pausar():
-    """Negocios, productos y dudas: un botón por panel, solo uno abierto al cargar, y pausa en cada bloque."""
+    """Negocios y dudas: un botón por panel, solo uno abierto al cargar, y pausa en cada bloque."""
     for lang in ("es", "en"):
         html = page(run(lang))
-        for grupo, total, fin in (("biz", 6, 'id="cambio"'), ("svc", 4, 'id="como"'), ("faq", 6, 'id="contacto"')):
+        for grupo, total, fin in (("biz", 6, 'id="cambio"'), ("faq", 6, 'id="contacto"')):
             trozo = html[html.index(f'data-tabs="{grupo}"'):html.index(fin)]
             assert re.match(r'data-tabs="\w+" data-auto="\d{4}"', trozo), grupo
             botones, paneles = re.findall(r'data-tab="(\d)"', trozo), re.findall(r'data-panel="(\d)"', trozo)
@@ -241,7 +251,7 @@ def test_las_escenas_avanzan_solas_y_se_pueden_pausar():
 
 def test_los_planes_se_ven_sin_tocar():
     html = page(run("es"))
-    planes = html[html.index('id="planes"'):html.index('id="faq"')]
+    planes = html[html.index('id="planes"'):html.index('id="como"')]
     assert planes.count('<div class="plan ') == 3 and "<button" not in planes
 
 
@@ -256,7 +266,10 @@ def test_instagram_con_sus_colores():
     """Pedido de Joseph (22-dic-2026): el botón de Instagram no puede verse apagado."""
     css = (Path(APP).parent / "assets" / "style.css").read_text(encoding="utf-8")
     assert "--ig:linear-gradient(120deg,#7C3AED,#DB2777" in css and "background:var(--ig);color:#fff" in css
-    assert page(run("es")).count("btn btn-ig") >= 8
+    html = page(run("es"))
+    for ini, fin in (("inicio", "cambio"), ("cambio", "planes"), ("faq", "contacto"), ("contacto", "clientes")):
+        assert "btn btn-ig" in html[html.index(f'id="{ini}"'):html.index(f'id="{fin}"')], ini
+    assert "btn btn-ig" in html[html.index('class="dock"'):], "fijo al bajar"
 
 
 def test_sin_javascript_se_lee_todo():
