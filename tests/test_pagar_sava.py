@@ -43,8 +43,8 @@ def test_sigue_mostrando_bre_b_para_el_robot_diario():
 def test_enlaces_externos_aislados_y_conocidos():
     for tag in re.findall(r'<a [^>]*target="_blank"[^>]*>', HTML):
         assert 'rel="noopener noreferrer"' in tag, tag
-    assert '<a class="wa" href="https://wa.me/573222074527" target="_blank" rel="noopener noreferrer"' in HTML
-    assert '<a class="ig" href="https://www.instagram.com/savasoftware" target="_blank" rel="noopener noreferrer"' in HTML
+    assert '<a class="sava" href="https://wa.me/573222074527" target="_blank" rel="noopener noreferrer"' in HTML
+    assert '<a class="sava-ig" href="https://www.instagram.com/savasoftware" target="_blank" rel="noopener noreferrer"' in HTML
     assert set(re.findall(r"https://([a-z0-9.-]+)", HTML)) <= {"wa.me", "www.instagram.com", "apps.apple.com",
                                                               "play.google.com"}
 
