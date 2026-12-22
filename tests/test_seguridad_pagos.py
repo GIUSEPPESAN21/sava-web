@@ -94,10 +94,10 @@ def test_tarjeta_de_sava_igual_en_todas_las_paginas(nombre):
     html = (RAIZ / "static" / nombre).read_text(encoding="utf-8")
     assert tarjeta_sava.con_tarjeta(html, *tarjeta_sava.PAGINAS[nombre]) == html, "corre: python tools/tarjeta_sava.py"
     assert html.count('class="sava-box"') == html.count('class="sava"') == html.count('class="sava-ig"') == 1
-    assert '<a class="sava" href="https://wa.me/573222074527' in html and "322 207 4527</span></a>" in html
-    assert 'href="https://www.instagram.com/savasoftware" target="_blank"' in html and "@savasoftware</span></a>" in html
+    assert '<a class="sava" href="https://wa.me/573222074527' in html and html.count("Da clic aquí</span></a>") == 2
+    assert 'href="https://www.instagram.com/savasoftware" target="_blank"' in html
     assert "SAVA lleva la tecnología a tu negocio para hacerlo crecer" in html and "IA para pymes" not in html
-    assert (RAIZ / "static" / "sava-colibri.png").exists()
+    assert (RAIZ / "static" / "sava-logo-tarjeta.png").exists()
 
 
 def test_ninguna_pagina_se_queda_sin_tarjeta():
