@@ -123,17 +123,17 @@ def test_planes_sin_precios_y_con_cotizacion():
     assert planes.count("https://wa.me/573222074527?text=") == 3
 
 
-def test_arma_tu_mensaje():
-    """Las respuestas escriben el mensaje; sin JavaScript, el botón abre WhatsApp con el mensaje de siempre."""
+def test_contacto_en_un_solo_toque():
+    """Pedido de Joseph (22-dic-2026): menos clics. Cada negocio abre WhatsApp con su mensaje, sin preguntas intermedias."""
     js = (Path(APP).parent / "assets" / "fx.js").read_text(encoding="utf-8")
     assert "innerHTML" not in js
     for lang in ("es", "en"):
+        T = content.TEXT[lang]
         html = page(run(lang))
-        contacto = html[html.index('id="contacto"'):]
-        q = content.TEXT[lang]["quiz"]
-        assert contacto.count('class="opt"') == sum(len(o) for _, _, o in q["q"])
-        assert re.search(r'quiz-send" href="https://wa\.me/573222074527\?text=', contacto)
-        assert "{biz}" in q["p_biz"] and "{need}" in q["p_need"] and "{day}" in q["p_day"]
+        contacto = html[html.index('id="contacto"'):html.index('id="clientes"')]
+        enlaces = re.findall(r'<a class="biz-b" href="https://wa\.me/573222074527\?text=([^"]+)"', contacto)
+        assert [unquote(e) for e in enlaces] == [T["biz_wa"].format(biz=b["value"]) for b in T["biz"]]
+        assert "<button" not in contacto and "quiz" not in html
 
 
 def test_todas_las_opciones_de_contacto():
@@ -146,7 +146,7 @@ def test_todas_las_opciones_de_contacto():
 
 
 def test_sin_deslizar_ni_carruseles():
-    """Todo se ve con solo bajar: nada se desliza a los lados ni se mueve solo."""
+    """Todo se ve con solo bajar: nada se desliza a los lados. Las escenas cambian en su sitio y tienen pausa."""
     css = (Path(APP).parent / "assets" / "style.css").read_text(encoding="utf-8")
     assert "scroll-snap" not in css and "overflow-x:auto" not in css
     html = page(run("es"))
@@ -225,27 +225,31 @@ def test_lema_y_pie_de_marca():
         assert "https://wa.me/573222074527" in pie and 'href="https://www.instagram.com/savasoftware"' in pie
 
 
-def test_cada_boton_abre_su_panel():
-    """Negocios, productos, planes y dudas: un botón por panel y solo uno abierto al cargar."""
+def test_las_escenas_avanzan_solas_y_se_pueden_pausar():
+    """Negocios, productos y dudas: un botón por panel, solo uno abierto al cargar, y pausa en cada bloque."""
     for lang in ("es", "en"):
         html = page(run(lang))
-        for grupo, total in (("biz", 6), ("svc", 4), ("plans", 3), ("faq", 6)):
-            ini = html.index(f'data-tabs="{grupo}"')
-            fin = html.find('data-tabs="', ini + 12)
-            trozo = html[ini:fin if fin > 0 else html.index('id="contacto"')]
+        for grupo, total, fin in (("biz", 6, 'id="cambio"'), ("svc", 4, 'id="como"'), ("faq", 6, 'id="contacto"')):
+            trozo = html[html.index(f'data-tabs="{grupo}"'):html.index(fin)]
+            assert re.match(r'data-tabs="\w+" data-auto="\d{4}"', trozo), grupo
             botones, paneles = re.findall(r'data-tab="(\d)"', trozo), re.findall(r'data-panel="(\d)"', trozo)
             assert botones == paneles == [str(i) for i in range(total)], (lang, grupo)
-            assert trozo.count('aria-pressed="true"') == 1, (lang, grupo)
+            assert trozo.count('aria-pressed="true"') == 1 and trozo.count('class="pause"') == 1, (lang, grupo)
+    js = (Path(APP).parent / "assets" / "fx.js").read_text(encoding="utf-8")
+    assert "&& !reduce" in js, "quien pide menos movimiento no ve escenas automáticas"
+
+
+def test_los_planes_se_ven_sin_tocar():
+    html = page(run("es"))
+    planes = html[html.index('id="planes"'):html.index('id="faq"')]
+    assert planes.count('<div class="plan ') == 3 and "<button" not in planes
 
 
 def test_el_negocio_de_la_portada_llena_el_mensaje():
-    """fx.js usa la posición: los negocios de la portada van en el mismo orden que la primera pregunta."""
-    for lang in ("es", "en"):
-        T = content.TEXT[lang]
-        opciones = [o[0] if isinstance(o, (list, tuple)) else o for o in T["quiz"]["q"][0][2]]
-        assert len(opciones) == len(T["biz"])
-        for negocio, opcion in zip(T["biz"], opciones):
-            assert opcion.lower().startswith(negocio["label"].lower().split()[0][:6]), (negocio["label"], opcion)
+    html = page(run("es"))
+    hero = unquote(html[html.index('id="inicio"'):html.index('id="cambio"')])
+    for b in content.TEXT["es"]["biz"]:
+        assert f"Tengo {b['value']}." in hero, b["label"]
 
 
 def test_instagram_con_sus_colores():
@@ -258,5 +262,5 @@ def test_instagram_con_sus_colores():
 def test_sin_javascript_se_lee_todo():
     """Los paneles solo se ocultan cuando el script ya cargó."""
     css = (Path(APP).parent / "assets" / "style.css").read_text(encoding="utf-8")
-    for regla in re.findall(r"[^{}]*\.panel[^{}]*\{display:none;\}", css):
+    for regla in re.findall(r"[^{}]*\.panel[^{}]*\{(?:display:none|visibility:hidden)[^}]*\}", css):
         assert ".js-on" in regla, regla

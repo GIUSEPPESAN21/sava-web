@@ -8,11 +8,11 @@ Página web de SAVA Software («SAVA lleva la tecnología a tu negocio para hace
 
 | Archivo | Para qué sirve |
 |---|---|
-| `app.py` | Diseño de la página: portada con «¿Qué negocio tienes?», cambio Hoy / Con SAVA, productos para probar, cómo trabajamos, planes, dudas, contacto y clientes |
+| `app.py` | Diseño de la página: portada con «¿Qué negocio tienes?», cambio Hoy / Con SAVA, productos funcionando, cómo trabajamos, planes, dudas, contacto y clientes |
 | `promo.py` | Vigencia de las promociones (hora de Colombia). El porcentaje y la fecha están en `content.py` |
 | `content.py` | Todos los textos en español e inglés: servicios, preguntas, mensajes de WhatsApp y datos de contacto |
 | `assets/style.css` | Colores de marca, tipografía (Poppins e Inter), animaciones y diseño para celular |
-| `assets/fx.js` | Lo que responde al tocar: negocios, Hoy / Con SAVA, productos, planes, dudas, cuenta regresiva de la promoción y «arma tu mensaje» de WhatsApp (si se bloquea, la página se ve completa y los botones funcionan igual) |
+| `assets/fx.js` | Lo que avanza solo mientras se ve (negocios, Hoy / Con SAVA, productos y dudas, con pausa) y la cuenta regresiva de la promoción (si se bloquea, la página se ve completa y los botones funcionan igual) |
 | `assets/` | Logos e ícono |
 
 ## Web de Humo & Grill
@@ -21,7 +21,7 @@ Página web de SAVA Software («SAVA lleva la tecnología a tu negocio para hace
 
 ## Contacto
 
-**Regla de SAVA: la web no muestra precios.** Cada servicio explica cómo funciona y lleva botones a WhatsApp (con el mensaje ya escrito) y al chat de Instagram de @savasoftware; la cotización se envía por WhatsApp. La sección **Contacto** reúne todas las opciones: WhatsApp, Instagram, llamada, correo, TikTok, YouTube y LinkedIn. En ella, el visitante toca sus respuestas (negocio, ciudad, necesidad y día de visita) y el mensaje de WhatsApp se escribe solo. Los colores son los del portal de pago de SAVA: grafito y un solo azul oscuro (#1D4ED8). El verde lleno se reserva para los botones de WhatsApp y el degradado morado, rosado y naranja para los de Instagram. Los negocios de la portada (`biz`) van en el mismo orden que la primera pregunta de contacto, porque tocar uno la responde.
+**Regla de SAVA: la web no muestra precios.** Cada servicio explica cómo funciona y lleva botones a WhatsApp (con el mensaje ya escrito) y al chat de Instagram de @savasoftware; la cotización se envía por WhatsApp. La sección **Contacto** reúne todas las opciones: WhatsApp, Instagram, llamada, correo, TikTok, YouTube y LinkedIn. En ella, el visitante toca su negocio y WhatsApp se abre con el mensaje escrito. Los colores son los del portal de pago de SAVA: grafito y un solo azul oscuro (#1D4ED8). El verde lleno se reserva para los botones de WhatsApp y el degradado morado, rosado y naranja para los de Instagram. Los negocios (`biz`) salen en la portada y en contacto; `value` completa el mensaje. El tiempo de cada escena está en `data-auto` (milisegundos) en `app.py`.
 
 ## Probar en tu computador
 
