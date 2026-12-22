@@ -81,7 +81,7 @@ PROMO_HASTA = date(2026, 12, 31)
 
 TEXT = {
     "es": {
-        "page_title": "SAVA Software | Chip NFC, inventario y ventas para negocios de Buga, Tuluá y Cali",
+        "page_title": "SAVA Software | Chip NFC, Inventario Y Ventas Para Negocios De Buga, Tuluá Y Cali",
         "nav": [("nfc", "Chip NFC"), ("inventario", "Inventario"), ("planes", "Planes"),
                 ("faq", "Preguntas"), ("clientes", "Clientes")],
         "nav_cta": "Agendar diagnóstico",
@@ -208,7 +208,7 @@ TEXT = {
         "privacy": "SAVA Software, representada por Joseph Javier Sánchez Acuña, usa los datos que nos compartes por WhatsApp o Instagram (nombre, contacto y datos de tu negocio) solo para responder tu solicitud, conforme a la Ley 1581 de 2012. Puedes conocer, actualizar, rectificar o pedir la eliminación de tus datos escribiendo a " + EMAIL + ".",
     },
     "en": {
-        "page_title": "SAVA Software | NFC chip, inventory and sales for businesses in Buga, Tuluá and Cali",
+        "page_title": "SAVA Software | NFC Chip, Inventory And Sales For Businesses In Buga, Tuluá And Cali",
         "nav": [("nfc", "NFC chip"), ("inventario", "Inventory"), ("planes", "Plans"),
                 ("faq", "FAQ"), ("clientes", "Clients")],
         "nav_cta": "Book an assessment",
