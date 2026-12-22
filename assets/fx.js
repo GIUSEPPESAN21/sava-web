@@ -18,12 +18,40 @@
     });
   }, {threshold: 0.08});
 
-  /* ---------- Arma tu mensaje: las respuestas escriben el texto de WhatsApp ---------- */
+  function each(list, fn){ Array.prototype.forEach.call(list, fn); }
+
+  /* ---------- Botones que cambian un panel (negocio, productos, planes y dudas) ---------- */
+  function openTab(btn){
+    var box = btn.closest('[data-tabs]'), i = btn.dataset.tab;
+    each(box.querySelectorAll('[data-tab]'), function(b){
+      var on = b === btn; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on));
+    });
+    each(box.querySelectorAll('[data-panel]'), function(p){ p.classList.toggle('on', p.dataset.panel === i); });
+    if (box.dataset.tabs === 'biz') { var q = D.querySelector('[data-quiz]'); if (q && q.savaBiz) q.savaBiz(+i); }
+  }
+
+  /* ---------- Vende algo: baja el inventario y sale el aviso ---------- */
+  function sell(btn){
+    var li = btn.closest('li'), box = btn.closest('[data-sell]'), em = li.querySelector('em'), d = li.dataset;
+    var n = Math.max(0, +em.textContent - 1), T = JSON.parse(box.dataset.sell);
+    em.textContent = n; em.classList.remove('pop'); void em.offsetWidth; em.classList.add('pop');
+    li.querySelector('i').style.setProperty('--w', (100 * n / +d.n) + '%');
+    btn.disabled = n === 0;
+    if (n > +d.min) return;
+    li.classList.add('low');
+    var al = box.querySelector('.alert');
+    al.querySelector('b').textContent = T.alert.replace('{n}', n).replace('{p}', d.p);
+    al.querySelector('span').textContent = T.alert_sub.replace('{o}', d.o);
+    al.classList.remove('hot'); void al.offsetWidth; al.classList.add('hot');
+  }
+
+  /* ---------- Arma tu mensaje: una pregunta a la vez; las respuestas escriben el WhatsApp ---------- */
   function quiz(box){
     if (box.dataset.ready) return;
     var C; try { C = JSON.parse(box.dataset.quiz); } catch (e) { return; }
     box.dataset.ready = '1';
-    var pick = {}, bubble = box.querySelector('.bubble'), send = box.querySelector('.quiz-send');
+    var pick = {}, cur = 0, bubble = box.querySelector('.bubble'), send = box.querySelector('.quiz-send');
+    var steps = box.querySelectorAll('.q'), back = box.querySelector('.q-back'), last = steps.length - 1;
     function render(){
       var parts = [C.hello];
       if (pick.biz) parts.push(C.p_biz.replace('{biz}', pick.biz).replace('{city}', pick.city ? C.p_biz_city.replace('{city}', pick.city) : ''));
@@ -33,18 +61,47 @@
       var msg = parts.join(' ');
       bubble.textContent = msg;
       send.href = 'https://wa.me/' + C.wa + '?text=' + encodeURIComponent(msg);
+      each(steps, function(s, i){ s.classList.toggle('cur', i === cur); });
+      box.style.setProperty('--p', Math.max(.04, cur / last));
+      back.classList.toggle('show', cur > 0);
+      box.classList.toggle('full', cur === last);
     }
+    function set(btn){
+      pick[btn.dataset.k] = btn.dataset.v;
+      each(btn.parentNode.children, function(o){ o.setAttribute('aria-pressed', String(o === btn)); });
+    }
+    box.savaBiz = function(i){ set(steps[0].querySelectorAll('.opt')[i]); if (cur === 0) cur = 1; render(); };
     box.addEventListener('click', function(ev){
-      var b = ev.target.closest('.opt'); if (!b) return;
-      var k = b.dataset.k, on = pick[k] === b.dataset.v;
-      if (on) delete pick[k]; else pick[k] = b.dataset.v;
-      box.querySelectorAll('.opt[data-k="' + k + '"]').forEach(function(o){
-        o.setAttribute('aria-pressed', String(!on && o === b));
-      });
-      render();
+      var b = ev.target.closest('.opt');
+      if (b) {
+        set(b); cur = Math.min(last, cur + 1); render();
+        if (ev.detail === 0) { var next = steps[cur].querySelector('.opt') || send; next.focus(); }  /* con teclado, el foco sigue */
+      } else if (ev.target.closest('.q-back')) { cur = Math.max(0, cur - 1); render(); }
     });
     render();
   }
+
+  /* ---------- Cuenta regresiva hasta el cierre real de la promoción ---------- */
+  function tick(){
+    each(D.querySelectorAll('.clock'), function(c){
+      var s = Math.floor((Date.parse(c.dataset.end) - Date.now()) / 1000);
+      c.classList.toggle('go', s >= 0);
+      if (!(s >= 0)) return;
+      var v = {d: Math.floor(s / 86400), h: Math.floor(s / 3600) % 24, m: Math.floor(s / 60) % 60, s: s % 60};
+      each(c.querySelectorAll('[data-u]'), function(b){ var x = v[b.dataset.u]; b.textContent = (x < 10 ? '0' : '') + x; });
+    });
+  }
+  tick(); W.setInterval(tick, 1000);
+
+  D.addEventListener('click', function(ev){
+    if (!ev.target.closest) return;
+    var b = ev.target.closest('[data-tab],.sell-b,.switch,.v-tag,.v-copy'); if (!b) return;
+    if (b.dataset.tab) openTab(b);
+    else if (b.matches('.sell-b')) sell(b);
+    else if (b.matches('.switch')) b.setAttribute('aria-checked', String(b.closest('.swap').classList.toggle('yes')));
+    else if (b.matches('.v-tag')) b.closest('.v-nfc').classList.toggle('open');
+    else { b.textContent = b.dataset.done; b.classList.add('ok'); }
+  });
 
   function scan(){
     D.querySelectorAll('[data-reveal]:not([data-obs])').forEach(function(el){
