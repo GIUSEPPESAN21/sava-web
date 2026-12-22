@@ -18,7 +18,7 @@ def test_cada_demo_esta_en_el_robot_y_en_el_registro():
     sys.path.insert(0, str(RAIZ))
     import content
 
-    for demo in content.LOCAL_DEMOS:
+    for demo in content.LOCAL_DEMOS + content.LINK_DEMOS:
         assert demo["url"] in ROBOT, f"agrega {demo['url']} a PAGINAS_DEMO en tools/despertar_apps.py"
         assert demo["slug"] in ROBOT
         assert f'"{demo["url"]}", "{demo["name"]}"' in ROBOT

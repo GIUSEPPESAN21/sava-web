@@ -31,6 +31,7 @@ PAGINAS = {
     "humogrill-comandas.html": ("#F0731E", ""),
     "demo-cafe-cero.html": ("#EBC4BD", _QUIERO.format("Caf%C3%A9%20Cero")),
     "demo-cheese-house.html": ("#FFD21F", _QUIERO.format("The%20Cheese%20House")),
+    "demo-mebelt.html": ("#FFFFFF", _QUIERO.format("Mebelt")),
     "demo-redwings.html": ("#E3BF95", _QUIERO.format("Red%20Wings")),
     "demo-zonatech.html": ("#FFD21A", _QUIERO.format("ZonaTech")),
 }

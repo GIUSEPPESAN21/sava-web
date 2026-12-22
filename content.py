@@ -72,6 +72,14 @@ LOCAL_DEMOS = [
      "accent": "#ffd21a", "logo": "zonatech-logo.webp", "menu": "ejemplo"},
 ]
 
+# Demos de página de enlaces (redes, ubicación y reseñas de Google), sin pago.
+LINK_DEMOS = [
+    {"name": "Mebelt", "slug": "demo-mebelt.html",
+     "url": "https://savasoftware.streamlit.app/~/+/app/static/demo-mebelt.html",
+     "instagram": "https://www.instagram.com/mebelt.col/", "location": "Cra. 13 # 10-27, Buga",
+     "accent": "#050607", "logo": "mebelt-logo.webp"},
+]
+
 
 # Promoción de los programas de inventario (aprobada por Joseph el 22 dic 2026). La web muestra el
 # porcentaje, nunca precios. Se oculta sola después de PROMO_HASTA (hora de Colombia).

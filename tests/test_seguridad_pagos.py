@@ -6,6 +6,8 @@ from pathlib import Path
 
 import pytest
 
+import content
+
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ / "tools"))
 import tarjeta_sava  # noqa: E402
@@ -13,6 +15,7 @@ from actualizar_csp import csp_para  # noqa: E402
 
 PAGINAS = sorted([*(RAIZ / "static").glob("pagar-*.html"), *(RAIZ / "static").glob("demo-*.html"),
                   RAIZ / "static" / "humogrill.html"])
+SIN_PAGO = {demo["slug"] for demo in content.LINK_DEMOS}  # páginas de enlaces: test_demos_enlaces.py
 DOMINIOS = {"wa.me", "www.instagram.com", "www.facebook.com", "www.google.com",
             "apps.apple.com", "play.google.com", "www.tiktok.com"}
 
@@ -53,7 +56,9 @@ def test_sin_codigo_peligroso(html):
     assert not re.search(r"<link[^>]+stylesheet", html)
 
 
-def test_datos_de_pago_en_un_solo_lugar(html):
+@pytest.mark.parametrize("pagina", [p for p in PAGINAS if p.name not in SIN_PAGO], ids=lambda p: p.name)
+def test_datos_de_pago_en_un_solo_lugar(pagina):
+    html = pagina.read_text(encoding="utf-8")
     for campo in ("data-llave", "data-entidad", "data-titular", "data-whatsapp"):
         assert len(re.findall(campo + r'="', html)) == 1, campo
     assert "revisa que el pago salga a nombre de" in html
