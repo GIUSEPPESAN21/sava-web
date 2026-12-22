@@ -1,4 +1,4 @@
-/* SAVA Software · animaciones y mensaje de WhatsApp (mejora progresiva).
+/* SAVA Software · escenas que avanzan solas y animaciones (mejora progresiva).
    Corre dentro de un iframe invisible de Streamlit y actúa sobre la página principal.
    Si el navegador lo bloquea, la página se ve completa y los botones abren WhatsApp igual. */
 (function(){
@@ -14,71 +14,107 @@
   /* ---------- Aparición al bajar ---------- */
   var io = new W.IntersectionObserver(function(entries){
     entries.forEach(function(en){
-      if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
+      if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); if (en.target.closest('.how')) count(en.target); }
     });
   }, {threshold: 0.08});
 
   function each(list, fn){ Array.prototype.forEach.call(list, fn); }
 
-  /* ---------- Botones que cambian un panel (negocio, productos, planes y dudas) ---------- */
-  function openTab(btn){
-    var box = btn.closest('[data-tabs]'), i = btn.dataset.tab;
-    each(box.querySelectorAll('[data-tab]'), function(b){
-      var on = b === btn; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on));
-    });
-    each(box.querySelectorAll('[data-panel]'), function(p){ p.classList.toggle('on', p.dataset.panel === i); });
-    if (box.dataset.tabs === 'biz') { var q = D.querySelector('[data-quiz]'); if (q && q.savaBiz) q.savaBiz(+i); }
-  }
+  /* ---------- Escenas: negocios, productos y dudas avanzan solos mientras se ven ----------
+     Tocar un botón deja esa escena quieta; la pausa detiene o reanuda; el cursor encima o el foco esperan. */
+  function setText(el, t){ if (el) el.textContent = t; }
+  function kick(el, cls){ el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
 
-  /* ---------- Vende algo: baja el inventario y sale el aviso ---------- */
-  function sell(btn){
-    var li = btn.closest('li'), box = btn.closest('[data-sell]'), em = li.querySelector('em'), d = li.dataset;
-    var n = Math.max(0, +em.textContent - 1), T = JSON.parse(box.dataset.sell);
-    em.textContent = n; em.classList.remove('pop'); void em.offsetWidth; em.classList.add('pop');
+  function later(box, fn, ms){ if (reduce) fn(); else box.savaT.push(W.setTimeout(fn, ms)); }
+  function clear(box){ (box.savaT || []).forEach(function(t){ W.clearTimeout(t); }); box.savaT = []; }
+
+  /* Un día de ventas: baja el inventario y sale el aviso */
+  function sellOne(box, li, T){
+    var em = li.querySelector('em'), d = li.dataset, n = Math.max(0, +em.textContent - 1), al = box.querySelector('.alert');
+    em.textContent = n; kick(em, 'pop'); kick(li.querySelector('.sell-b'), 'press');
     li.querySelector('i').style.setProperty('--w', (100 * n / +d.n) + '%');
-    btn.disabled = n === 0;
     if (n > +d.min) return;
     li.classList.add('low');
-    var al = box.querySelector('.alert');
-    al.querySelector('b').textContent = T.alert.replace('{n}', n).replace('{p}', d.p);
-    al.querySelector('span').textContent = T.alert_sub.replace('{o}', d.o);
-    al.classList.remove('hot'); void al.offsetWidth; al.classList.add('hot');
+    setText(al.querySelector('b'), T.alert.replace('{n}', n).replace('{p}', d.p));
+    setText(al.querySelector('span'), T.alert_sub.replace('{o}', d.o));
+    kick(al, 'hot');
+  }
+  function scene(box, p){
+    var s = p.querySelector('[data-sell]'), nfc = p.querySelector('.v-nfc');
+    if (s) {
+      var T = JSON.parse(s.dataset.sell), rows = s.querySelectorAll('li'), al = s.querySelector('.alert');
+      each(rows, function(li){ setText(li.querySelector('em'), li.dataset.n); li.classList.remove('low'); li.querySelector('i').style.setProperty('--w', '100%'); });
+      al.classList.remove('hot'); setText(al.querySelector('b'), T.ok); setText(al.querySelector('span'), T.ok_sub);
+      [0, 2, 0, 1, 0, 0].forEach(function(r, k){ later(box, function(){ sellOne(s, rows[r], T); }, 900 + k * 620); });
+    }
+    if (nfc) {
+      var tag = nfc.querySelector('.v-tag'), copy = nfc.querySelector('.v-copy');
+      nfc.classList.remove('open'); copy.classList.remove('ok'); setText(copy, copy.dataset.copy);
+      later(box, function(){ kick(tag, 'press'); nfc.classList.add('open'); }, 1100);
+      later(box, function(){ setText(copy, copy.dataset.done); copy.classList.add('ok'); }, 3200);
+    }
+  }
+  function show(box, i){
+    clear(box);
+    each(box.querySelectorAll('[data-tab]'), function(b){
+      var on = +b.dataset.tab === i; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on));
+    });
+    each(box.querySelectorAll('[data-panel]'), function(p){
+      var on = +p.dataset.panel === i; p.classList.toggle('on', on); if (on) scene(box, p);
+    });
+    box.savaI = i;
+  }
+  function run(box, again){
+    var go = box.savaSeen && !box.savaWait && !box.classList.contains('held') && !reduce;
+    W.clearTimeout(box.savaNext); box.classList.remove('play');
+    if (!go) return;
+    if (again) show(box, box.savaI);
+    void box.offsetWidth; box.classList.add('play');
+    box.savaNext = W.setTimeout(function(){
+      show(box, (box.savaI + 1) % box.querySelectorAll('[data-tab]').length); run(box);
+    }, +box.dataset.auto);
+  }
+  function hold(box, on){
+    var b = box.querySelector('.pause');
+    box.classList.toggle('held', on); if (!on) box.savaWait = false;
+    if (b) b.setAttribute('aria-label', on ? b.dataset.play : b.dataset.pause);
+    run(box);
+  }
+  var seen = new W.IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      var box = en.target.closest('[data-auto]');
+      box.savaSeen = en.isIntersecting; run(box, en.isIntersecting);
+    });
+  }, {threshold: 0.35});
+  function film(box){
+    if (box.dataset.ready) return;
+    box.dataset.ready = '1'; box.savaI = 0; box.savaT = [];
+    box.style.setProperty('--dur', box.dataset.auto + 'ms');
+    if (reduce) { each(box.querySelectorAll('[data-panel]'), function(p){ scene(box, p); }); return; }
+    function wait(on){ return function(ev){ if (ev.pointerType === 'touch') return; box.savaWait = on; run(box); }; }
+    var out = box.querySelector('.biz-out,.stage,.chat');
+    out.addEventListener('pointerenter', wait(true)); out.addEventListener('pointerleave', wait(false));
+    out.addEventListener('focusin', function(ev){ if (ev.target.matches('a:focus-visible')) { box.savaWait = true; run(box); } });
+    out.addEventListener('focusout', wait(false));
+    seen.observe(out.matches('.biz-out') ? box.querySelector('.biz-grid') : out);
   }
 
-  /* ---------- Arma tu mensaje: una pregunta a la vez; las respuestas escriben el WhatsApp ---------- */
-  function quiz(box){
-    if (box.dataset.ready) return;
-    var C; try { C = JSON.parse(box.dataset.quiz); } catch (e) { return; }
-    box.dataset.ready = '1';
-    var pick = {}, cur = 0, bubble = box.querySelector('.bubble'), send = box.querySelector('.quiz-send');
-    var steps = box.querySelectorAll('.q'), back = box.querySelector('.q-back'), last = steps.length - 1;
-    function render(){
-      var parts = [C.hello];
-      if (pick.biz) parts.push(C.p_biz.replace('{biz}', pick.biz).replace('{city}', pick.city ? C.p_biz_city.replace('{city}', pick.city) : ''));
-      else if (pick.city) parts.push(C.p_city.replace('{city}', pick.city));
-      if (pick.need) parts.push(C.p_need.replace('{need}', pick.need));
-      if (pick.day) parts.push(C.p_day.replace('{day}', pick.day));
-      var msg = parts.join(' ');
-      bubble.textContent = msg;
-      send.href = 'https://wa.me/' + C.wa + '?text=' + encodeURIComponent(msg);
-      each(steps, function(s, i){ s.classList.toggle('cur', i === cur); });
-      box.style.setProperty('--p', Math.max(.04, cur / last));
-      back.classList.toggle('show', cur > 0);
-      box.classList.toggle('full', cur === last);
-    }
-    function set(btn){
-      pick[btn.dataset.k] = btn.dataset.v;
-      each(btn.parentNode.children, function(o){ o.setAttribute('aria-pressed', String(o === btn)); });
-    }
-    box.savaBiz = function(i){ set(steps[0].querySelectorAll('.opt')[i]); if (cur === 0) cur = 1; render(); };
-    box.addEventListener('click', function(ev){
-      var b = ev.target.closest('.opt');
-      if (b) {
-        set(b); cur = Math.min(last, cur + 1); render();
-        if (ev.detail === 0) { var next = steps[cur].querySelector('.opt') || send; next.focus(); }  /* con teclado, el foco sigue */
-      } else if (ev.target.closest('.q-back')) { cur = Math.max(0, cur - 1); render(); }
+  /* ---------- Hoy / Con SAVA: cambia sola al llegar y se reinicia al salir ---------- */
+  function setSwap(sec, on){ sec.classList.toggle('yes', on); sec.querySelector('.switch').setAttribute('aria-checked', String(on)); }
+  var swapIo = new W.IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      var sec = en.target.closest('.swap'); W.clearTimeout(sec.savaT);
+      if (en.isIntersecting) sec.savaT = W.setTimeout(function(){ setSwap(sec, true); }, 1500); else setSwap(sec, false);
     });
-    render();
+  }, {threshold: 0.3});
+
+  /* ---------- Las tres cifras cuentan al aparecer ---------- */
+  function count(el){
+    var b = el.querySelector('b'), n = b ? +b.textContent : 0, t0 = Date.now(); if (!n) return;
+    (function step(){
+      var k = Math.min(1, (Date.now() - t0) / 1100); b.textContent = Math.round(n * (1 - Math.pow(1 - k, 3)));
+      if (k < 1) W.setTimeout(step, 33);
+    })();
   }
 
   /* ---------- Cuenta regresiva hasta el cierre real de la promoción ---------- */
@@ -95,19 +131,19 @@
 
   D.addEventListener('click', function(ev){
     if (!ev.target.closest) return;
-    var b = ev.target.closest('[data-tab],.sell-b,.switch,.v-tag,.v-copy'); if (!b) return;
-    if (b.dataset.tab) openTab(b);
-    else if (b.matches('.sell-b')) sell(b);
-    else if (b.matches('.switch')) b.setAttribute('aria-checked', String(b.closest('.swap').classList.toggle('yes')));
-    else if (b.matches('.v-tag')) b.closest('.v-nfc').classList.toggle('open');
-    else { b.textContent = b.dataset.done; b.classList.add('ok'); }
+    var b = ev.target.closest('[data-tab],.switch,.pause'); if (!b) return;
+    var box = b.closest('[data-tabs]'), sec = b.closest('.swap');
+    if (sec) { W.clearTimeout(sec.savaT); setSwap(sec, !sec.classList.contains('yes')); }
+    else if (b.dataset.tab) { hold(box, true); show(box, +b.dataset.tab); }
+    else hold(box, !box.classList.contains('held'));
   });
 
   function scan(){
     D.querySelectorAll('[data-reveal]:not([data-obs])').forEach(function(el){
       el.dataset.obs = '1'; if (reduce) el.classList.add('in'); else io.observe(el);
     });
-    D.querySelectorAll('[data-quiz]').forEach(quiz);
+    D.querySelectorAll('[data-auto]').forEach(film);
+    D.querySelectorAll('.sw-grid:not([data-obs])').forEach(function(el){ el.dataset.obs = '1'; swapIo.observe(el); });
   }
   scan();
   new W.MutationObserver(function(){ scan(); }).observe(D.body, {childList: true, subtree: true});

@@ -137,7 +137,12 @@ def clock(cls: str = "") -> str:
 
 
 def h2(text: str, extra: str = "") -> str:
-    return f'<div class="h2 {extra}" role="heading" aria-level="2">{text}</div>'
+    return f'<div class="h2 {extra}" role="heading" aria-level="2" data-reveal>{text}</div>'
+
+
+def pause_btn() -> str:
+    """Pausa de los bloques que avanzan solos (la pone a funcionar fx.js)."""
+    return f'<button type="button" class="pause" aria-label="{T["pause"]}" data-pause="{T["pause"]}" data-play="{T["play"]}"><i></i></button>'
 
 
 # ---------------------------------------------------------------- barra superior
@@ -156,8 +161,7 @@ html(f"""
 """)
 
 # ---------------------------------------------------------------- portada: promesa, contacto y «¿qué negocio tienes?»
-P, Q = T["promo"], T["quiz"]
-BIZ_VALUES = [v for _, v in Q["q"][0][2]]  # mismo orden que T["biz"]: al tocar el negocio, fx.js también lo marca en contacto
+P = T["promo"]
 promo_card = ""
 if PROMO_ON:
     promo_card = f"""<a class="promo" href="{wa_link(P['wa'])}" {EXT}>
@@ -165,12 +169,11 @@ if PROMO_ON:
 <span class="promo-t"><b>{P['title']}</b><small>{P['until']}</small></span>
 <span class="promo-go">{P['cta']}{ICONS['arrow']}</span></a>"""
 biz_tabs = biz_panels = ""
-for i, (b, value) in enumerate(zip(T["biz"], BIZ_VALUES, strict=True)):
+for i, b in enumerate(T["biz"]):
     on = "on" if i == 0 else ""
     items = "".join(f"<li>{ICONS['check']}<span>{x}</span></li>" for x in b["how"])
-    message = f"{Q['hello']} {Q['p_biz'].format(biz=value, city='')}"
     biz_tabs += f'<button type="button" class="biz-b {on}" data-tab="{i}" aria-pressed="{"true" if on else "false"}">{ICONS[b["icon"]]}<span>{b["label"]}</span></button>'
-    biz_panels += f"""<div class="panel biz-p {on}" data-panel="{i}"><small>{b['with']}</small><b>{b['line']}</b><ul>{items}</ul>{wa_btn(message, b['cta'])}</div>"""
+    biz_panels += f"""<div class="panel biz-p {on}" data-panel="{i}"><small>{b['with']}</small><b>{b['line']}</b><ul>{items}</ul>{wa_btn(T['biz_wa'].format(biz=b['value']), b['cta'])}</div>"""
 html(f"""
 <section class="hero" id="inicio">
 <div class="gridlines"></div>
@@ -184,16 +187,16 @@ html(f"""
 <p class="lema">{T['hero_lema']}</p>
 </div>
 <div class="biz-wrap"><img class="bird" src="{b64('colibri_blanco.png')}" alt="">
-<div class="biz" data-tabs="biz">
+<div class="biz" data-tabs="biz" data-auto="4200">{pause_btn()}
 <div class="biz-t" role="heading" aria-level="2">{T['biz_title']}</div><p>{T['biz_hint']}</p>
 <div class="biz-grid">{biz_tabs}</div>
-<div class="biz-out" aria-live="polite">{biz_panels}</div>
+<div class="biz-out">{biz_panels}</div>
 </div></div>
 </div>
 </section>
 """)
 
-# ---------------------------------------------------------------- hoy / con SAVA: un interruptor cambia toda la sección
+# ---------------------------------------------------------------- hoy / con SAVA: cambia sola al llegar (el interruptor también sirve)
 swap = "".join(f'<div class="sw-card">{ICONS[k]}<b>{name}</b><div class="sw-txt"><p class="sw-a">{a}</p><p class="sw-b">{b}</p></div></div>'
                for k, name, a, b in T["swap"])
 html(f"""
@@ -205,18 +208,18 @@ html(f"""
 </div></section>
 """)
 
-# ---------------------------------------------------------------- productos: se tocan y cambian en el mismo lugar
+# ---------------------------------------------------------------- productos: cuatro escenas que avanzan solas; se puede tocar una para verla
 SELL, NM, CM = T["sell"], T["nfc_mock"], T["care_mock"]
 sell_rows = "".join(
     f'<li data-n="{n}" data-min="{low}" data-o="{order}" data-p="{escape(name)}"><span>{name}<i style="--w:100%"></i></span><b><em>{n}</em> {SELL["units"]}</b>'
-    f'<button type="button" class="sell-b">{SELL["btn"]}</button></li>' for name, n, low, order in SELL["rows"])
-sell_data = escape(json.dumps({k: SELL[k] for k in ("alert", "alert_sub")}, ensure_ascii=False))
+    f'<span class="sell-b">{SELL["btn"]}</span></li>' for name, n, low, order in SELL["rows"])
+sell_data = escape(json.dumps({k: SELL[k] for k in ("alert", "alert_sub", "ok", "ok_sub")}, ensure_ascii=False))
 VISUAL = {
     "stock": f"""<div class="v-sell" data-sell="{sell_data}"><div class="v-t">{SELL['title']}<small>{SELL['hint']}</small></div><ul>{sell_rows}</ul>
-<div class="alert" aria-live="polite">{ICONS['bell']}<div><b>{SELL['ok']}</b><span>{SELL['ok_sub']}</span></div></div><p class="v-note">{SELL['note']}</p></div>""",
-    "nfc": f"""<div class="v-nfc"><button type="button" class="v-tag">{ICONS['nfc']}<b>{NM['tag']}</b></button>
+<div class="alert">{ICONS['bell']}<div><b>{SELL['ok']}</b><span>{SELL['ok_sub']}</span></div></div><p class="v-note">{SELL['note']}</p></div>""",
+    "nfc": f"""<div class="v-nfc"><div class="v-tag">{ICONS['nfc']}<b>{NM['tag']}</b></div>
 <div class="v-phone"><div class="v-wait">{ICONS['nfc']}<span>{NM['wait']}</span></div><div class="v-page"><b class="v-biz">{NM['biz']}</b><small>{NM['pay']}</small><span class="v-key">{NM['key']}</span>
-<button type="button" class="v-copy" data-done="{NM['copied']}">{NM['copy']}</button><span class="v-link">{SOCIAL_SVG['whatsapp']}{NM['wa']}</span><span class="v-link">{SOCIAL_SVG['instagram']}{NM['ig']}</span></div></div></div>""",
+<span class="v-copy" data-copy="{NM['copy']}" data-done="{NM['copied']}">{NM['copy']}</span><span class="v-link">{SOCIAL_SVG['whatsapp']}{NM['wa']}</span><span class="v-link">{SOCIAL_SVG['instagram']}{NM['ig']}</span></div></div></div>""",
     "setup": '<ul class="v-list">' + "".join(f"<li>{ICONS['check']}<span>{x}</span></li>" for x in T["setup_mock"]) + "</ul>",
     "care": f'<div class="v-chat"><small>{CM["tag"]}</small>' + "".join(f'<p class="{"me" if i % 2 == 0 else "sava"}">{x}</p>' for i, x in enumerate(CM["chat"])) + "</div>",
 }
@@ -224,7 +227,7 @@ tabs = panels = ""
 for i, sv in enumerate(T["services"]):
     on = "on" if i == 0 else ""
     items = "".join(f"<li>{ICONS['check']}<span>{x}</span></li>" for x in sv["how"])
-    tabs += f'<button type="button" class="svc-b {on}" data-tab="{i}" aria-pressed="{"true" if on else "false"}">{ICONS[sv["icon"]]}<b>SAVA {sv["name"]}</b><span>{sv["tag"]}</span></button>'
+    tabs += f'<button type="button" class="svc-b {on}" data-tab="{i}" aria-pressed="{"true" if on else "false"}">{ICONS[sv["icon"]]}<b><i class="xl">SAVA </i>{sv["name"]}</b><span class="xl">{sv["tag"]}</span></button>'
     panels += f"""
 <article class="panel svc-p svc-{sv['key']} {on}" data-panel="{i}">
 <div class="svc-copy"><div class="svc-line" role="heading" aria-level="3">{sv['line']}</div>
@@ -235,8 +238,8 @@ for i, sv in enumerate(T["services"]):
 html(f"""
 <section class="sec" id="servicios"><div class="wrap">
 {h2(T['svc_title'])}
-<div class="svc" data-tabs="svc"><div class="svc-tabs">{tabs}</div>
-<div class="stage"><div class="gridlines"></div>{panels}</div></div>
+<div class="svc" data-tabs="svc" data-auto="7000"><div class="svc-tabs">{tabs}</div>
+<div class="stage"><div class="gridlines"></div>{panels}{pause_btn()}</div></div>
 <p class="svc-note">{T['svc_note']}</p>
 </div></section>
 """)
@@ -251,68 +254,54 @@ html(f"""
 """)
 
 # ---------------------------------------------------------------- planes (sin precios: la cotización va por WhatsApp)
-picks = plans = ""
-for i, p in enumerate(T["plans"]):
+plans = ""
+for p in T["plans"]:
     main = bool(p.get("main"))
     on = "on" if main else ""
     items = "".join(f"<li>{ICONS['check']}<span>{x}</span></li>" for x in p["items"])
     note = f'<span class="plan-main">{p["main"]}</span>' if main else ""
     off = f'<span class="plan-off">{C.PROMO_PCT} % {P["off"]}</span>' if PROMO_ON else ""
     mensaje = promo.mensaje_con_descuento(p["wa"], P["wa_add"]) if PROMO_ON else p["wa"]
-    picks += f'<button type="button" class="pick {on}" data-tab="{i}" aria-pressed="{"true" if on else "false"}">{p["pick"]}</button>'
     plans += f"""
-<div class="panel plan {on}" data-panel="{i}">{note}<div class="plan-n" role="heading" aria-level="3">{p['name']}</div><p class="plan-f">{p['fit']}</p>{off}
+<div class="plan {on}">{note}<div class="plan-n" role="heading" aria-level="3">{p['name']}</div><p class="plan-f">{p['fit']}</p>{off}
 <ul class="ticks">{items}</ul>{wa_btn(mensaje, P['plan_cta'] if PROMO_ON else T['plans_cta'])}</div>"""
 promo_bar = f'<div class="plan-promo"><div><b>{C.PROMO_PCT} % {P["off"]}</b><span>{P["until"]}</span></div>{clock()}</div>' if PROMO_ON else ""
 terms = f'<p class="terms">{P["terms"]}</p>' if PROMO_ON else ""
 html(f"""
 <section class="sec plans-sec" id="planes"><div class="gridlines"></div><div class="wrap">
 <div class="plans-top"><div>{h2(T['plans_title'])}<p class="sub">{T['plans_lead']}</p></div>{promo_bar}</div>
-<div data-tabs="plans"><div class="picks" role="group" aria-label="{T['plans_ask']}"><b>{T['plans_ask']}</b>{picks}</div>
-<div class="plans">{plans}</div></div>
+<div class="plans">{plans}</div>
 {terms}
 </div></section>
 """)
 
-# ---------------------------------------------------------------- dudas: se toca una y la respuesta sale como mensaje
+# ---------------------------------------------------------------- dudas: la conversación avanza sola; se puede tocar una duda
 doubts = answers = ""
 for i, (label, question, answer) in enumerate(T["faq"]):
     on = "on" if i == 0 else ""
     doubts += f'<button type="button" class="doubt {on}" data-tab="{i}" aria-pressed="{"true" if on else "false"}">{label}</button>'
     answers += f'<div class="panel talk {on}" data-panel="{i}"><p class="me">{question}</p><p class="sava">{answer}</p></div>'
 html(f"""
-<section class="sec faq-sec" id="faq"><div class="wrap faq-grid" data-tabs="faq">
+<section class="sec faq-sec" id="faq"><div class="wrap faq-grid" data-tabs="faq" data-auto="6800">
 <div>{h2(T['faq_title'])}<p class="sub">{T['faq_lead']}</p><div class="doubts">{doubts}</div></div>
-<div class="chat"><div class="chat-top"><img src="{b64('colibri_blanco.png')}" alt=""><b>SAVA Software</b></div>
-<div class="chat-body" aria-live="polite">{answers}</div>
+<div class="chat"><div class="chat-top"><img src="{b64('colibri_blanco.png')}" alt=""><b>SAVA Software</b>{pause_btn()}</div>
+<div class="chat-body">{answers}</div>
 <div class="chat-foot">{wa_btn(T['faq_wa'], T['faq_cta'])}{ig_btn(T['hero_ig'])}</div></div>
 </div></section>
 """)
 
-# ---------------------------------------------------------------- contacto: arma tu mensaje y todas las opciones
-quiz = ""
-for key, question, options in Q["q"]:
-    opts = "".join(f'<button type="button" class="opt" data-k="{key}" data-v="{escape(v)}" aria-pressed="false">{label}</button>'
-                   for label, v in options)
-    quiz += f'<div class="q" role="group" aria-label="{question}"><b>{question}</b><div class="opts">{opts}</div></div>'
-quiz_data = escape(json.dumps({"wa": WHATSAPP_NUMBER, **{k: v for k, v in Q.items() if k != "q"}}, ensure_ascii=False))
+# ---------------------------------------------------------------- contacto: un toque en el negocio abre WhatsApp con el mensaje escrito
+one_tap = "".join(f'<a class="biz-b" href="{wa_link(T["biz_wa"].format(biz=b["value"]))}" {EXT}>{ICONS[b["icon"]]}<span>{b["label"]}</span></a>' for b in T["biz"])
 more = [("phone", f"tel:{PHONE_TEL}", f"{T['cta_call']} {PHONE_DISPLAY}", ""), ("mail", MAIL_LINK, T["cta_mail"], ""),
         ("tiktok", TIKTOK, "TikTok", EXT), ("youtube", YOUTUBE, "YouTube", EXT), ("linkedin", LINKEDIN_COMPANY, "LinkedIn", EXT)]
 more_html = "".join(f'<a class="mini" href="{u}" {ext}>{SOCIAL_SVG[k]}<span>{n}</span></a>' for k, u, n, ext in more if u)
 html(f"""
 <section class="cta-sec" id="contacto"><div class="gridlines"></div><div class="wrap">
 {h2(T['cta_title'])}
-<div class="quiz" data-quiz="{quiz_data}">
-<div class="quiz-q"><p class="sub">{T['cta_lead']}</p><div class="bar"><i></i></div><div class="steps">{quiz}<div class="q q-done"><b>{Q['done']}</b></div></div>
-<button type="button" class="q-back">{Q['back']}</button></div>
-<div class="quiz-out">
-<small>{T['cta_preview']}</small>
-<p class="bubble" aria-live="polite">{Q['hello']}</p>
-{wa_btn(T['wa_default'], T['cta_wa'], 'btn-lg quiz-send')}
-{ig_btn(T['cta_ig'], 'btn-lg')}
+<p class="sub">{T['cta_lead']}</p>
+<div class="one-tap">{one_tap}</div>
+<div class="ctas">{wa_btn(T['wa_default'], T['cta_wa'], 'btn-lg shine')}{ig_btn(T['cta_ig'], 'btn-lg')}</div>
 <p class="fine">{T['cta_hours']}</p>
-</div>
-</div>
 <div class="cta-more"><span>{T['cta_more']}</span>{more_html}</div>
 </div></section>
 """)
