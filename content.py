@@ -83,7 +83,7 @@ TEXT = {
     "es": {
         "page_title": "SAVA Software | Inventario y ventas para negocios de Buga, Tuluá y Cali",
         "nav": [("servicios", "Productos"), ("como", "Cómo trabajamos"), ("planes", "Planes"),
-                ("clientes", "Clientes"), ("faq", "Preguntas")],
+                ("faq", "Preguntas"), ("clientes", "Clientes")],
         "nav_cta": "Agendar diagnóstico",
         "menu": "Menú",
         "wa_default": "Hola SAVA, quiero mi diagnóstico gratis de 30 min. Mi negocio y ciudad: ",
@@ -209,7 +209,7 @@ TEXT = {
     "en": {
         "page_title": "SAVA Software | Inventory and sales for businesses in Buga, Tuluá and Cali",
         "nav": [("servicios", "Products"), ("como", "How we work"), ("planes", "Plans"),
-                ("clientes", "Clients"), ("faq", "FAQ")],
+                ("faq", "FAQ"), ("clientes", "Clients")],
         "nav_cta": "Book an assessment",
         "menu": "Menu",
         "wa_default": "Hi SAVA, I would like my free 30-min assessment. My business and city: ",

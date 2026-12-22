@@ -90,7 +90,7 @@ def test_cada_servicio_con_whatsapp_e_instagram():
 
 def test_portada_promesa_contacto_y_programa():
     html = page(run("es"))
-    hero = html[html.index('id="inicio"'):html.index('id="clientes"')]
+    hero = html[html.index('id="inicio"'):html.index('id="servicios"')]
     assert "Tu negocio,<br><em>bajo control.</em>" in hero and "data:image/png;base64," in hero, "promesa y colibrí"
     assert "btn btn-wa" in hero and "btn btn-ig" in hero
     assert '<figure class="app"' in hero and "datos ficticios" in hero, "el programa se muestra como ejemplo"
@@ -145,16 +145,30 @@ def test_sin_deslizar_ni_carruseles():
         assert viejo not in html, viejo
 
 
+def test_un_solo_azul_de_sava_como_el_portal_de_pago():
+    """Pedido de Joseph (22-dic-2026): la web usa los colores del portal de pago; el único azul es el oscuro."""
+    raiz = Path(APP).parent
+    estilos = "".join((raiz / f).read_text(encoding="utf-8") for f in ("assets/style.css", "app.py", ".streamlit/config.toml")).lower()
+    for color in ("#2563eb", "#3b82f6", "#7fa8ff", "#2f6bff", "#dce7ff", "#eaf0fe", "#e6eeff", "37,99,235", "127,168,255"):
+        assert color not in estilos, color
+    assert "#1d4ed8" in estilos and "#0d1117" in estilos
+
+
+def test_en_celular_no_se_muestra_el_programa_de_ejemplo():
+    css = (Path(APP).parent / "assets" / "style.css").read_text(encoding="utf-8")
+    assert ".app{display:none;}" in css[css.index("@media (max-width:760px)"):]
+
+
 def test_orden_de_secciones_y_sin_secciones_viejas():
     html = page(run("es"))
     secciones = re.findall(r'<section class="[^"]*" id="(\w+)"', html)
-    assert secciones == ["inicio", "clientes", "servicios", "como", "planes", "faq", "contacto"]
+    assert secciones == ["inicio", "servicios", "como", "planes", "faq", "contacto", "clientes"]
     assert 'id="nosotros"' not in html and "SAVA Flow" not in html
 
 
 def test_clientes_solo_autorizados_con_su_instagram():
     html = page(run("es"))
-    sec = html[html.index('id="clientes"'):html.index('id="servicios"')]
+    sec = html[html.index('id="clientes"'):html.index('class="foot"')]
     autorizados = [c for c in content.CLIENTS if c["autorizado"]]
     assert autorizados, "debe haber al menos un cliente autorizado"
     for c in content.CLIENTS:
@@ -197,6 +211,6 @@ def test_lema_y_pie_de_marca():
         html = page(run(lang))
         assert "IA para pymes" not in html and "AI for small businesses" not in html
         pie = html[html.index('class="foot"'):]
-        assert lema in html[html.index('id="inicio"'):html.index('id="clientes"')] and lema in pie
+        assert lema in html[html.index('id="inicio"'):html.index('id="servicios"')] and lema in pie
         assert 'class="foot-name">SAVA Software' in pie and ">savasoftware.streamlit.app</a>" in pie
         assert "https://wa.me/573222074527" in pie and 'href="https://www.instagram.com/savasoftware"' in pie

@@ -159,7 +159,7 @@ if PROMO_ON:
 <span class="promo-go">{P['cta']}</span></a>"""
 html(f"""
 <section class="hero" id="inicio">
-<div class="glow"></div><div class="gridlines"></div>
+<div class="gridlines"></div>
 <div class="wrap">
 {promo_card}
 <div class="hero-top">
@@ -185,21 +185,6 @@ html(f"""
 </figure>
 </div>
 </section>
-""")
-
-# ---------------------------------------------------------------- clientes: logos fijos (solo autorizados), sin movimiento
-clients = [c for c in CLIENTS if c.get("autorizado")]
-if clients:
-    tiles = "".join(
-        f'<a class="lw-tile" href="{c["instagram"]}" {EXT}>'
-        f'<span class="lw-logo"><img src="{b64(c["logo"])}" alt="Logo de {c["name"]}" loading="lazy"></span>'
-        f'<b>{c["name"]}</b><small>{c[f"hace_{lang}"]}</small></a>'
-        for c in clients)
-    html(f"""
-<section class="clients-sec" id="clientes"><div class="wrap">
-<p class="clients-t">{T['clients_title']}</p>
-<div class="logo-grid" style="--cols:{min(len(clients), 6)}">{tiles}</div>
-</div></section>
 """)
 
 # ---------------------------------------------------------------- productos (sin precios: qué hacen + WhatsApp e Instagram)
@@ -282,7 +267,7 @@ more = [("phone", f"tel:{PHONE_TEL}", f"{T['cta_call']} {PHONE_DISPLAY}", ""), (
         ("tiktok", TIKTOK, "TikTok", EXT), ("youtube", YOUTUBE, "YouTube", EXT), ("linkedin", LINKEDIN_COMPANY, "LinkedIn", EXT)]
 more_html = "".join(f'<a class="mini" href="{u}" {ext}>{SOCIAL_SVG[k]}<span>{n}</span></a>' for k, u, n, ext in more if u)
 html(f"""
-<section class="cta-sec" id="contacto"><div class="glow"></div><div class="gridlines"></div><div class="wrap">
+<section class="cta-sec" id="contacto"><div class="gridlines"></div><div class="wrap">
 {h2(T['cta_title'])}
 <div class="quiz" data-quiz="{quiz_data}">
 <div class="quiz-q"><p class="sub">{T['cta_lead']}</p>{quiz}</div>
@@ -295,6 +280,21 @@ html(f"""
 </div>
 </div>
 <div class="cta-more"><span>{T['cta_more']}</span>{more_html}</div>
+</div></section>
+""")
+
+# ---------------------------------------------------------------- clientes: logos fijos (solo autorizados), sin movimiento
+clients = [c for c in CLIENTS if c.get("autorizado")]
+if clients:
+    tiles = "".join(
+        f'<a class="lw-tile" href="{c["instagram"]}" {EXT}>'
+        f'<span class="lw-logo"><img src="{b64(c["logo"])}" alt="Logo de {c["name"]}" loading="lazy"></span>'
+        f'<b>{c["name"]}</b><small>{c[f"hace_{lang}"]}</small></a>'
+        for c in clients)
+    html(f"""
+<section class="clients-sec" id="clientes"><div class="wrap">
+<p class="clients-t">{T['clients_title']}</p>
+<div class="logo-grid" style="--cols:{min(len(clients), 6)}">{tiles}</div>
 </div></section>
 """)
 
