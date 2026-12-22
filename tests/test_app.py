@@ -1,10 +1,13 @@
 """Pruebas automáticas de la página. Ejecutar con:  python -m pytest -q"""
 import re
+import sys
 from pathlib import Path
 
 from streamlit.testing.v1 import AppTest
 
 APP = str(Path(__file__).resolve().parents[1] / "app.py")
+sys.path.insert(0, str(Path(APP).parent))
+import content
 
 
 def run(lang="es"):
@@ -37,7 +40,7 @@ def test_no_muestra_precios():
         visible = re.sub(r"data:[^\"')]+", "", visible)  # sin imágenes/videos en base64
         assert not re.search(r"\$\s?\d", visible), re.search(r".{40}\$\s?\d.{20}", visible)
         assert "COP" not in visible and "/mes" not in visible and "/month" not in visible
-        for viejo in ('id="oferta"', 'id="planes"', 'id="cotizador"', "of-price", "money"):
+        for viejo in ('id="oferta"', 'id="cotizador"', "of-price", "money"):
             assert viejo not in visible, viejo
 
 
@@ -51,13 +54,43 @@ def test_cada_servicio_con_whatsapp_e_instagram():
         assert c.count("<li>") == 4, "cómo funciona en 4 puntos"
 
 
-def test_portada_logo_contacto_y_productos():
+def test_portada_promesa_contacto_y_programa():
     html = page(run("es"))
-    hero = html[html.index('id="inicio"'):html.index('id="servicios"')]
-    assert 'class="lockup"' in hero and "data:image/png;base64," in hero, "logo grande en la portada"
+    hero = html[html.index('id="inicio"'):html.index('id="clientes"')]
+    assert "Tu negocio,<br>bajo control." in hero and "data:image/png;base64," in hero, "promesa y colibrí"
     assert "btn btn-wa" in hero and "btn btn-ig" in hero
-    assert hero.count('class="orb ') == 4, "los 4 productos en la portada"
-    assert "<video" not in html, "sin demo de la app"
+    assert '<figure class="app"' in hero and "datos ficticios" in hero, "el programa se muestra como ejemplo"
+    assert "<video" not in html
+
+
+def test_nfc_es_pagina_con_pago_y_no_resenas():
+    """Decisión de Joseph (dic-2026): SAVA NFC se promociona como página web con pago, sin reseñas de Google."""
+    for lang in ("es", "en"):
+        visible = page(run(lang)).lower()
+        assert "reseña" not in visible and "review" not in visible
+    nfc = next(s for s in content.TEXT["es"]["services"] if s["key"] == "nfc")
+    assert "página web" in " ".join(nfc["how"]) and "Bre-B" in " ".join(nfc["how"])
+
+
+def test_planes_sin_precios_y_con_cotizacion():
+    html = page(run("es"))
+    planes = html[html.index('id="planes"'):html.index('id="faq"')]
+    for nombre in ("SAVA Basic", "SAVA Stock, suscripción", "SAVA Stock, licencia"):
+        assert nombre in planes
+    assert planes.count("https://wa.me/573222074527?text=") == 3
+
+
+def test_arma_tu_mensaje():
+    """Las respuestas escriben el mensaje; sin JavaScript, el botón abre WhatsApp con el mensaje de siempre."""
+    js = (Path(APP).parent / "assets" / "fx.js").read_text(encoding="utf-8")
+    assert "innerHTML" not in js
+    for lang in ("es", "en"):
+        html = page(run(lang))
+        contacto = html[html.index('id="contacto"'):]
+        q = content.TEXT[lang]["quiz"]
+        assert contacto.count('class="opt"') == sum(len(o) for _, _, o in q["q"])
+        assert re.search(r'quiz-send" href="https://wa\.me/573222074527\?text=', contacto)
+        assert "{biz}" in q["p_biz"] and "{need}" in q["p_need"] and "{day}" in q["p_day"]
 
 
 def test_todas_las_opciones_de_contacto():
@@ -78,17 +111,16 @@ def test_sin_deslizar_ni_carruseles():
         assert viejo not in html, viejo
 
 
-def test_pagina_corta_y_sin_secciones_viejas():
+def test_orden_de_secciones_y_sin_secciones_viejas():
     html = page(run("es"))
     secciones = re.findall(r'<section class="[^"]*" id="(\w+)"', html)
-    assert secciones == ["inicio", "servicios", "como", "clientes", "faq", "contacto"]
+    assert secciones == ["inicio", "clientes", "cambio", "servicios", "como", "planes", "faq", "contacto"]
     assert 'id="nosotros"' not in html and "SAVA Flow" not in html
 
 
 def test_clientes_solo_autorizados_con_su_instagram():
-    import content
     html = page(run("es"))
-    sec = html[html.index('id="clientes"'):html.index('id="faq"')]
+    sec = html[html.index('id="clientes"'):html.index('id="cambio"')]
     autorizados = [c for c in content.CLIENTS if c["autorizado"]]
     assert autorizados, "debe haber al menos un cliente autorizado"
     for c in content.CLIENTS:
@@ -125,12 +157,12 @@ def test_oculta_el_perfil_del_creador_de_streamlit():
 
 
 def test_lema_y_pie_de_marca():
-    """Lema nuevo en portada y pie; el pie lleva logo, nombre, enlace y botones de WhatsApp e Instagram."""
+    """Lema nuevo en portada y pie; el pie lleva logo, nombre, enlace, WhatsApp e Instagram."""
     for lang, lema in (("es", "SAVA lleva la tecnología a tu negocio para hacerlo crecer"),
                        ("en", "SAVA brings technology to your business to help it grow")):
         html = page(run(lang))
         assert "IA para pymes" not in html and "AI for small businesses" not in html
         pie = html[html.index('class="foot"'):]
-        assert lema in html[html.index('id="inicio"'):html.index('id="servicios"')] and lema in pie
+        assert lema in html[html.index('id="inicio"'):html.index('id="clientes"')] and lema in pie
         assert 'class="foot-name">SAVA Software' in pie and ">savasoftware.streamlit.app</a>" in pie
-        assert "btn btn-wa" in pie and 'href="https://www.instagram.com/savasoftware"' in pie
+        assert "https://wa.me/573222074527" in pie and 'href="https://www.instagram.com/savasoftware"' in pie
