@@ -271,7 +271,6 @@ for p in T["plans"]:
 <ul class="ticks">{items}</ul>{wa_btn(mensaje, P['plan_cta'] if PROMO_ON else T['plans_cta'])}</div>"""
 promo_bar = f'<div class="plan-promo"><div><b>{C.PROMO_PCT} % {P["off"]}</b><span>{P["until"]}</span></div>{clock()}</div>' if PROMO_ON else ""
 N = T["plan_nfc"]
-terms = f'<p class="terms">{P["terms"]}</p>' if PROMO_ON else ""
 html(f"""
 <section class="sec plans-sec" id="planes"><div class="gridlines"></div><div class="wrap">
 {h2(T['plans_title'])}<p class="sub">{T['plans_lead']}</p>
@@ -279,9 +278,6 @@ html(f"""
 {wa_btn(T['nfc_wa'], N['cta'], 'btn-lg')}</div>
 <div class="plans-top"><div class="plans-inv" role="heading" aria-level="3">{T['plans_inv']}</div>{promo_bar}</div>
 <div class="plans">{plans}</div>
-<p class="plans-more">{T['plans_more']}</p>
-{terms}
-<p class="plans-note">{T['svc_note']}</p>
 </div></section>
 """)
 
@@ -302,24 +298,19 @@ for i, (label, question, answer) in enumerate(T["faq"]):
     answers += f'<div class="panel talk {on}" data-panel="{i}"><p class="me">{question}</p><p class="sava">{answer}</p></div>'
 html(f"""
 <section class="sec faq-sec" id="faq"><div class="wrap pair" data-tabs="faq" data-auto="8000">
-<div>{h2(T['faq_title'])}<p class="sub">{T['faq_lead']}</p><div class="doubts">{doubts}</div></div>
+<div>{h2(T['faq_title'])}<div class="doubts">{doubts}</div></div>
 <div class="chat"><div class="chat-top"><img src="{b64('logo_blanco.png')}" alt="SAVA Software">{pause_btn()}</div>
 <div class="chat-body">{answers}</div>
 <div class="duo chat-foot">{wa_btn(T['faq_wa'], T['faq_cta'])}{ig_btn(T['hero_ig'])}</div></div>
 </div></section>
 """)
 
-# ---------------------------------------------------------------- contacto: cierre corto con todas las formas de escribirnos
-more = [("phone", f"tel:{PHONE_TEL}", f"{T['cta_call']} {PHONE_DISPLAY}", ""), ("mail", MAIL_LINK, T["cta_mail"], ""),
-        ("tiktok", TIKTOK, "TikTok", EXT), ("youtube", YOUTUBE, "YouTube", EXT), ("linkedin", LINKEDIN_COMPANY, "LinkedIn", EXT)]
-more_html = "".join(f'<a class="mini" href="{u}" {ext}>{SOCIAL_SVG[k]}<span>{n}</span></a>' for k, u, n, ext in more if u)
+# ---------------------------------------------------------------- contacto: solo el cierre y los dos botones (las redes van en el pie)
 html(f"""
 <section class="cta-sec" id="contacto"><div class="gridlines"></div><div class="wrap">
 {h2(T['cta_title'])}
 <p class="sub">{T['cta_lead']}</p>
 <div class="duo">{wa_btn(T['wa_default'], T['cta_wa'], 'btn-lg shine')}{ig_btn(T['cta_ig'], 'btn-lg')}</div>
-<p class="fine">{T['cta_hours']}</p>
-<div class="cta-more"><span>{T['cta_more']}</span>{more_html}</div>
 </div></section>
 """)
 
@@ -338,21 +329,20 @@ if clients:
 </div></section>
 """)
 
-# ---------------------------------------------------------------- pie de página
-c1, c2, c3 = T["foot_cols"]
+# ---------------------------------------------------------------- pie de página: logo, lema, redes en botones sin texto y lo legal plegado
+redes = [("whatsapp", WA_DEFAULT, "WhatsApp", EXT), ("instagram", INSTAGRAM, "Instagram", EXT), ("tiktok", TIKTOK, "TikTok", EXT),
+         ("youtube", YOUTUBE, "YouTube", EXT), ("linkedin", LINKEDIN_COMPANY, "LinkedIn", EXT),
+         ("phone", f"tel:{PHONE_TEL}", f"{T['cta_call']} {PHONE_DISPLAY}", ""), ("mail", MAIL_LINK, T["cta_mail"], "")]
+f_redes = "".join(f'<a class="net net-{k}" href="{u}" aria-label="{n}" title="{n}" {ext}>{SOCIAL_SVG[k]}</a>' for k, u, n, ext in redes if u)
 f_prod = "".join(f'<a href="{wa_link(s["wa"])}" {EXT}>SAVA {s["name"]}</a>' for s in T["services"])
-f_nav = "".join(f'<a href="#{a}" target="_self">{label}</a>' for a, label in T["nav"][1:])
+f_promo = f"<details><summary>{P['terms_title']}</summary><p>{P['terms']}</p></details>" if PROMO_ON else ""
 html(f"""
-<div class="foot"><div class="wrap">
-<div class="foot-grid">
-<div class="foot-brand"><img src="{b64('logo_blanco.png')}" alt=""><div class="foot-name">SAVA Software</div><p>{T['footer_tag']}</p>
-<a href="https://savasoftware.streamlit.app" target="_self">savasoftware.streamlit.app</a></div>
-<div><b>{c1}</b>{f_prod}</div>
-<div><b>{c2}</b>{f_nav}</div>
-<div><b>{c3}</b><a href="{WA_DEFAULT}" {EXT}>WhatsApp {PHONE_DISPLAY}</a><a href="{INSTAGRAM}" {EXT}>Instagram @{INSTAGRAM_USER}</a><a href="{TIKTOK}" {EXT}>TikTok @{TIKTOK_USER}</a></div>
-</div>
-<details><summary>{T['privacy_title']}</summary><p>{T['privacy']}</p></details>
-<div class="copy">{T['footer_rights']}</div>
+<div class="foot"><img class="foot-bird" src="{b64('colibri_blanco.png')}" alt=""><div class="wrap">
+<div class="foot-top"><div class="foot-brand"><img src="{b64('logo_blanco.png')}" alt="SAVA Software"><p>{T['footer_tag']}</p></div>
+<div class="nets">{f_redes}</div></div>
+<div class="foot-prod">{f_prod}</div>
+<div class="foot-legal">{f_promo}<details><summary>{T['privacy_title']}</summary><p>{T['privacy']}</p></details></div>
+<div class="copy"><span>{T['footer_rights']}</span><a href="https://savasoftware.streamlit.app" target="_self">savasoftware.streamlit.app</a></div>
 </div></div>
 """)
 
