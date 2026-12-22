@@ -8,6 +8,8 @@ funciona y ofrece contacto directo por WhatsApp e Instagram; la cotización se
 envía por WhatsApp.
 """
 
+from datetime import date
+
 WHATSAPP_NUMBER = "573222074527"
 EMAIL = "joseph.sanchez@uniminuto.edu.co"
 PHONE_DISPLAY = "+57 322 207 4527"
@@ -71,6 +73,12 @@ LOCAL_DEMOS = [
 ]
 
 
+# Promoción de los programas de inventario (aprobada por Joseph el 22 dic 2026). La web muestra el
+# porcentaje, nunca precios. Se oculta sola después de PROMO_HASTA (hora de Colombia).
+PROMO_PCT = 15
+PROMO_HASTA = date(2026, 12, 31)
+
+
 TEXT = {
     "es": {
         "page_title": "SAVA Software | Inventario y ventas para negocios de Buga, Tuluá y Cali",
@@ -88,6 +96,12 @@ TEXT = {
         "hero_wa": "Agendar diagnóstico gratis",
         "hero_ig": "Escribir por Instagram",
         "hero_note": "30 minutos, en tu negocio y sin compromiso. Buga, Tuluá y Cali.",
+        "promo": {
+            "off": "de descuento", "title": "en programas de inventario", "until": "Solo hasta el 31 de diciembre",
+            "cta": "Aprovechar", "plan_cta": "Quiero el descuento", "wa_add": "con el 15 % de descuento",
+            "wa": "Hola SAVA, quiero aprovechar el 15 % de descuento en programas de inventario. Mi negocio y ciudad: ",
+            "terms": "15 % sobre el valor del programa: SAVA Basic y SAVA Stock (suscripción o licencia). No incluye SAVA Care, SAVA Setup ni SAVA NFC. Aplica a compras confirmadas hasta el 31 de diciembre de 2026 y no se suma a otros descuentos.",
+        },
         # Ventana del programa (ejemplo con datos ficticios, sin precios)
         "app": {
             "logo": "Tu logo", "menu": ["Vender", "Inventario", "Cuadre de caja", "Reportes"],
@@ -207,6 +221,12 @@ TEXT = {
         "hero_wa": "Book a free assessment",
         "hero_ig": "Message on Instagram",
         "hero_note": "30 minutes, at your business, no strings attached. Buga, Tuluá and Cali, Colombia.",
+        "promo": {
+            "off": "off", "title": "inventory software", "until": "Only until December 31",
+            "cta": "Get it", "plan_cta": "I want the discount", "wa_add": "with the 15% discount",
+            "wa": "Hi SAVA, I would like the 15% discount on inventory software. My business and city: ",
+            "terms": "15% off the software price: SAVA Basic and SAVA Stock (subscription or license). SAVA Care, SAVA Setup and SAVA NFC are not included. Applies to purchases confirmed by December 31, 2026 and cannot be combined with other discounts.",
+        },
         "app": {
             "logo": "Your logo", "menu": ["Sell", "Inventory", "Cash count", "Reports"],
             "title": "New sale", "tag": "Sample", "search": "Scan or search a product", "scan": "LED bulb 9 W",

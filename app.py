@@ -19,6 +19,8 @@ import streamlit as st
 import streamlit.components.v1 as components
 from PIL import Image
 
+import promo
+
 BASE = Path(__file__).parent
 
 
@@ -35,6 +37,7 @@ def load_content():
 
 
 C = load_content()
+PROMO_ON = promo.vigente(C.PROMO_HASTA)
 CLIENTS, TEXT = C.CLIENTS, C.TEXT
 EMAIL, PHONE_DISPLAY, PHONE_TEL, WHATSAPP_NUMBER = C.EMAIL, C.PHONE_DISPLAY, C.PHONE_TEL, C.WHATSAPP_NUMBER
 INSTAGRAM, INSTAGRAM_DM, INSTAGRAM_USER = C.INSTAGRAM, C.INSTAGRAM_DM, C.INSTAGRAM_USER
@@ -147,10 +150,18 @@ pay = "".join(f'<span class="{"on" if i == 1 else ""}">{p}</span>' for i, p in e
 stock = "".join(
     f'<li class="{"low" if pct < 20 else ""}"><div><span>{n}</span><b>{q} {A["units"]}</b></div><i style="--w:{pct}%"></i></li>'
     for n, q, pct in A["items"])
+P = T["promo"]
+promo_card = ""
+if PROMO_ON:
+    promo_card = f"""<a class="promo" href="{wa_link(P['wa'])}" {EXT}>
+<span class="promo-n"><b>{C.PROMO_PCT} %</b><small>{P['off']}</small></span>
+<span class="promo-t"><b>{P['title']}</b><small>{P['until']}</small></span>
+<span class="promo-go">{P['cta']}</span></a>"""
 html(f"""
 <section class="hero" id="inicio">
 <div class="glow"></div><div class="gridlines"></div>
 <div class="wrap">
+{promo_card}
 <div class="hero-top">
 <div class="hero-copy">
 <div class="h1" role="heading" aria-level="1">{T['hero_title']}</div>
@@ -235,13 +246,17 @@ plans = ""
 for p in T["plans"]:
     items = "".join(f"<li>{ICONS['check']}<span>{x}</span></li>" for x in p["items"])
     note = f'<span class="plan-main">{p["main"]}</span>' if p.get("main") else ""
+    off = f'<span class="plan-off">{C.PROMO_PCT} % {P["off"]}</span>' if PROMO_ON else ""
+    mensaje = promo.mensaje_con_descuento(p["wa"], P["wa_add"]) if PROMO_ON else p["wa"]
     plans += f"""
-<div class="plan {'main' if note else ''}">{note}<div class="plan-n" role="heading" aria-level="3">{p['name']}</div><p class="plan-f">{p['fit']}</p>
-<ul>{items}</ul>{wa_btn(p['wa'], T['plans_cta'])}</div>"""
+<div class="plan {'main' if note else ''}">{note}<div class="plan-n" role="heading" aria-level="3">{p['name']}</div><p class="plan-f">{p['fit']}</p>{off}
+<ul>{items}</ul>{wa_btn(mensaje, P['plan_cta'] if PROMO_ON else T['plans_cta'])}</div>"""
+terms = f'<p class="terms">{P["terms"]}</p>' if PROMO_ON else ""
 html(f"""
 <section class="sec plans-sec" id="planes"><div class="wrap">
 {h2(T['plans_title'])}<p class="sub">{T['plans_lead']}</p>
 <div class="plans">{plans}</div>
+{terms}
 </div></section>
 """)
 

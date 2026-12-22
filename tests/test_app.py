@@ -1,13 +1,47 @@
 """Pruebas automáticas de la página. Ejecutar con:  python -m pytest -q"""
 import re
 import sys
+from datetime import date
 from pathlib import Path
+from urllib.parse import unquote
 
+import pytest
 from streamlit.testing.v1 import AppTest
 
 APP = str(Path(__file__).resolve().parents[1] / "app.py")
 sys.path.insert(0, str(Path(APP).parent))
 import content
+import promo
+
+
+@pytest.fixture(autouse=True)
+def durante_la_promo(monkeypatch):
+    """Las pruebas no dependen del día en que se corran."""
+    monkeypatch.setattr(promo, "hoy", lambda: date(2026, 12, 22))
+
+
+def test_promo_vigente_hasta_el_31_inclusive():
+    hasta = content.PROMO_HASTA
+    assert hasta == date(2026, 12, 31)
+    assert promo.vigente(hasta, date(2026, 12, 31)) and not promo.vigente(hasta, date(2027, 1, 1))
+
+
+def test_promo_con_porcentaje_condiciones_y_mensaje():
+    for lang in ("es", "en"):
+        html = page(run(lang))
+        assert 'class="promo"' in html and html.count('class="plan-off"') == 3 and 'class="terms"' in html
+        textos = content.TEXT[lang]["promo"]
+        for clave in ("wa", "wa_add", "terms"):
+            assert f"{content.PROMO_PCT} %" in textos[clave] or f"{content.PROMO_PCT}%" in textos[clave]
+        planes = html[html.index('id="planes"'):html.index('id="faq"')]
+        assert unquote(planes).count(textos["wa_add"]) == 3
+
+
+def test_promo_se_oculta_al_vencer(monkeypatch):
+    monkeypatch.setattr(promo, "hoy", lambda: date(2027, 1, 1))
+    html = page(run("es"))
+    for resto in ('class="promo"', 'class="plan-off"', 'class="terms"', "descuento"):
+        assert resto not in re.sub(r"<style>.*?</style>", "", html, flags=re.DOTALL), resto
 
 
 def run(lang="es"):
