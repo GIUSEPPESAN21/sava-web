@@ -20,7 +20,7 @@
 
   function each(list, fn){ Array.prototype.forEach.call(list, fn); }
 
-  /* ---------- Escenas: chip NFC, negocios y dudas avanzan solos mientras se ven ----------
+  /* ---------- Escenas: chip NFC, inventario, negocios y dudas avanzan solos mientras se ven ----------
      Tocar un botón muestra esa escena un rato y luego siguen; la pausa detiene o reanuda; el cursor o el foco sobre un botón esperan. */
   function show(box, i){
     each(box.querySelectorAll('[data-tab]'), function(b){

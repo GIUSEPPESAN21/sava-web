@@ -97,7 +97,7 @@ def test_el_pie_lleva_cada_producto_a_whatsapp():
 def test_portada_promesa_contacto_y_negocios():
     html = page(run("es"))
     hero = html[html.index('id="inicio"'):html.index('id="nfc"')]
-    assert "Tu negocio,<br><em>a un toque.</em>" in hero and "data:image/png;base64," in hero, "promesa y colibrí"
+    assert "Tu negocio,<br><em>bajo control.</em>" in hero and "data:image/png;base64," in hero, "promesa y colibrí"
     assert "btn btn-wa" in hero and "btn btn-ig" in hero
     negocios = html[html.index('id="negocios"'):html.index('id="cambio"')]
     assert negocios.count('class="biz-b') == 6 and negocios.count("biz-p") == 6, "cada negocio tiene su respuesta"
@@ -109,24 +109,27 @@ def test_nfc_es_pagina_con_pago_y_no_resenas():
     for lang in ("es", "en"):
         visible = page(run(lang)).lower()
         assert "reseña" not in visible and "review" not in visible
-    nfc = " ".join(" ".join(b["how"]) for b in content.TEXT["es"]["biz"] if b["with"] == "SAVA NFC")
-    assert "Página web" in nfc and "Bre-B" in nfc
+    nfc = content.TEXT["es"]["nfc_lead"]
+    assert "página de tu negocio" in nfc and "Bre-B" in nfc
 
 
-def test_el_chip_nfc_es_el_protagonista():
-    """Pedido de Joseph (22-dic-2026): el chip NFC es el producto principal; abre la web, los planes y el botón fijo."""
+def test_portada_general_y_servicios_en_orden():
+    """Pedido de Joseph (22-dic-2026): la portada habla de todo SAVA; luego el chip NFC, el inventario y, con discreción, Setup y Care."""
     for lang in ("es", "en"):
         T = content.TEXT[lang]
         html = page(run(lang))
-        assert "Bre-B" in T["nfc_wa"] and '%3Cspan' not in html and '="nb">Bre-B</span>.%20' not in html, "el mensaje llega entero"
+        assert "%3Cspan" not in html, "el mensaje llega entero"
         hero = html[html.index('id="inicio"'):html.index('id="nfc"')]
-        assert all(paso in hero for paso in T["nfc_steps"])
+        assert T["hero_lema"] in hero and T["wa_default"] in unquote(hero) and T["nfc_wa"] not in unquote(hero)
+        assert 'href="#nfc"' in hero and 'href="#inventario"' in hero and "SAVA Setup" in hero and "SAVA Care" in hero
+        nfc, inv = html[html.index('id="nfc"'):html.index('id="inventario"')], html[html.index('id="inventario"'):html.index('id="negocios"')]
+        assert T["nfc_wa"] in unquote(nfc) and all(x in nfc for x in T["nfc_steps"])
+        assert T["inv_wa"] in unquote(inv) and all(x in inv for x in T["inv_steps"]) and T["inv_mock"]["tag"] in inv
         planes = html[html.index('id="planes"'):html.index('id="como"')]
-        assert planes.index("SAVA NFC") < planes.index("SAVA Basic")
-        for trozo in (hero, html[html.index('id="nfc"'):html.index('id="negocios"')], planes, html[html.index('class="dock"'):]):
-            assert T["nfc_wa"] in unquote(trozo)
+        assert planes.index("SAVA NFC") < planes.index("SAVA Basic") and T["plans_more"] in planes
         tarjeta = planes[planes.index('class="plan-nfc"'):planes.index('class="plans-top"')]
         assert "15" not in tarjeta and T["promo"]["off"] not in tarjeta, "la promoción es solo de inventario"
+        assert T["wa_default"] in unquote(html[html.index('class="dock"'):])
 
 
 def test_logo_completo_y_nunca_el_colibri_en_un_cuadro_azul():
@@ -145,24 +148,28 @@ def test_planes_sin_precios_y_con_cotizacion():
     assert planes.count("https://wa.me/573222074527?text=") == 4
 
 
-def test_contacto_en_un_solo_toque():
-    """Pedido de Joseph (22-dic-2026): menos clics. Cada negocio abre WhatsApp con su mensaje, sin preguntas intermedias."""
+def test_cada_negocio_abre_whatsapp_con_sus_datos_por_completar():
+    """Pedido de Joseph (22-dic-2026): «¿Qué negocio tienes?» y «cómo empezar» son un solo bloque, para todos los productos."""
     js = (Path(APP).parent / "assets" / "fx.js").read_text(encoding="utf-8")
     assert "innerHTML" not in js
     for lang in ("es", "en"):
         T = content.TEXT[lang]
         html = page(run(lang))
-        contacto = html[html.index('id="contacto"'):html.index('id="clientes"')]
-        enlaces = re.findall(r'<a class="biz-b" href="https://wa\.me/573222074527\?text=([^"]+)"', contacto)
+        negocios = html[html.index('id="negocios"'):html.index('id="cambio"')]
+        enlaces = re.findall(r'href="https://wa\.me/573222074527\?text=([^"]+)"', negocios)
         assert [unquote(e) for e in enlaces] == [T["biz_wa"].format(biz=b["value"]) for b in T["biz"]]
-        assert "<button" not in contacto and "quiz" not in html
+        assert T["biz_wa"].count("\n") == 3, "nombre del local, ciudad e interés, cada uno en su línea"
+        for b in T["biz"][:-1]:
+            assert {k for k, *_ in b["fits"]} == {"nfc", "stock"}, "a cada negocio se le muestran los dos servicios"
+        contacto = html[html.index('id="contacto"'):html.index('id="clientes"')]
+        assert "biz-b" not in contacto and "<button" not in contacto and "quiz" not in html
 
 
 def test_todas_las_opciones_de_contacto():
     html = page(run("es"))
     contacto = html[html.index('id="contacto"'):]
     for enlace in ("https://wa.me/573222074527", "https://ig.me/m/savasoftware", "tel:+573222074527", "mailto:",
-                   "https://www.tiktok.com/@sava_tech_ia", "https://www.youtube.com/@Giuseppe_san",
+                   "https://www.tiktok.com/@sava_soft", "https://www.youtube.com/@Giuseppe_san",
                    "https://www.linkedin.com/company/savasoftware/"):
         assert enlace in contacto, enlace
 
@@ -206,7 +213,7 @@ def test_en_celular_la_vista_es_mas_alejada_y_legible():
 def test_orden_de_secciones_y_sin_secciones_viejas():
     html = page(run("es"))
     secciones = re.findall(r'<section class="[^"]*" id="(\w+)"', html)
-    assert secciones == ["inicio", "nfc", "negocios", "cambio", "planes", "como", "faq", "contacto", "clientes"]
+    assert secciones == ["inicio", "nfc", "inventario", "negocios", "cambio", "planes", "como", "faq", "contacto", "clientes"]
     assert 'id="nosotros"' not in html and "SAVA Flow" not in html
 
 
@@ -264,13 +271,13 @@ def test_las_escenas_avanzan_solas_y_se_pueden_pausar():
     """Negocios y dudas: un botón por panel, solo uno abierto al cargar, y pausa en cada bloque."""
     for lang in ("es", "en"):
         html = page(run(lang))
-        for grupo, total, fin in (("nfc", 3, 'id="nfc"'), ("biz", 6, 'id="cambio"'), ("faq", 8, 'id="contacto"')):
+        for grupo, total, fin in (("nfc", 3, 'id="inventario"'), ("inv", 3, 'id="negocios"'), ("biz", 6, 'id="cambio"'), ("faq", 6, 'id="contacto"')):
             trozo = html[html.index(f'data-tabs="{grupo}"'):html.index(fin)]
             espera = int(re.match(r'data-tabs="\w+" data-auto="(\d{4})"', trozo).group(1))
             assert espera >= 4500, "Joseph (22-dic-2026): que no pase tan rápido entre funciones"
             botones, paneles = re.findall(r'data-tab="(\d)"', trozo), re.findall(r'data-panel="(\d)"', trozo)
             esperados = [str(i) for i in range(total)]
-            assert botones == esperados and paneles == ([] if grupo == "nfc" else esperados), (lang, grupo)
+            assert botones == esperados and paneles == ([] if total == 3 else esperados), (lang, grupo)
             assert trozo.count('aria-pressed="true"') == 1 and trozo.count('class="pause"') == 1, (lang, grupo)
     js = (Path(APP).parent / "assets" / "fx.js").read_text(encoding="utf-8")
     assert "&& !reduce" in js, "quien pide menos movimiento no ve escenas automáticas"
@@ -294,7 +301,7 @@ def test_instagram_con_sus_colores():
     css = (Path(APP).parent / "assets" / "style.css").read_text(encoding="utf-8")
     assert "--ig:linear-gradient(120deg,#7C3AED,#DB2777" in css and "background:var(--ig);color:#fff" in css
     html = page(run("es"))
-    for ini, fin in (("inicio", "nfc"), ("nfc", "negocios"), ("cambio", "planes"), ("faq", "contacto"), ("contacto", "clientes")):
+    for ini, fin in (("inicio", "nfc"), ("nfc", "inventario"), ("inventario", "negocios"), ("cambio", "planes"), ("faq", "contacto"), ("contacto", "clientes")):
         assert "btn btn-ig" in html[html.index(f'id="{ini}"'):html.index(f'id="{fin}"')], ini
     assert "btn btn-ig" in html[html.index('class="dock"'):], "fijo al bajar"
 
