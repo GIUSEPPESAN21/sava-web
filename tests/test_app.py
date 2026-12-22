@@ -215,8 +215,8 @@ def test_oculta_el_perfil_del_creador_de_streamlit():
 
 def test_lema_y_pie_de_marca():
     """Lema nuevo en portada y pie; el pie lleva logo, nombre, enlace, WhatsApp e Instagram."""
-    for lang, lema in (("es", "SAVA lleva la tecnología a tu negocio para hacerlo crecer"),
-                       ("en", "SAVA brings technology to your business to help it grow")):
+    for lang, lema in (("es", "SAVA Lleva La Tecnología A Tu Negocio Para Hacerlo Crecer"),
+                       ("en", "SAVA Brings Technology To Your Business To Help It Grow")):
         html = page(run(lang))
         assert "IA para pymes" not in html and "AI for small businesses" not in html
         pie = html[html.index('class="foot"'):]
