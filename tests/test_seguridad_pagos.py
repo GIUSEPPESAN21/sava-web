@@ -17,7 +17,7 @@ PAGINAS = sorted([*(RAIZ / "static").glob("pagar-*.html"), *(RAIZ / "static").gl
                   RAIZ / "static" / "humogrill.html"])
 SIN_PAGO = {demo["slug"] for demo in content.LINK_DEMOS}  # páginas de enlaces: test_demos_enlaces.py
 DOMINIOS = {"wa.me", "www.instagram.com", "www.facebook.com", "www.google.com",
-            "apps.apple.com", "play.google.com", "www.tiktok.com"}
+            "apps.apple.com", "play.google.com", "www.tiktok.com", "share.google"}
 
 
 @pytest.fixture(params=PAGINAS, ids=lambda p: p.name)

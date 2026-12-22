@@ -19,7 +19,7 @@ def test_enlaces_logo_y_registro(demo):
     assert demo["url"].endswith("/" + demo["slug"]) and demo["name"] in html
     assert f'src="{demo["logo"]}"' in html and (RAIZ / "static" / demo["logo"]).exists()
     assert f'href="{demo["instagram"]}"' in html
-    assert re.search(r'id="resena" href="https://www\.google\.com/', html)
+    assert re.search(r'id="resena" href="https://(www\.google\.com|share\.google)/', html)
     assert demo["name"] not in {client["name"] for client in content.CLIENTS}
 
 
