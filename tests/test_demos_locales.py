@@ -38,7 +38,9 @@ def test_paginas_tienen_csp_hashes_y_protecciones():
 def test_enlaces_externos_son_solo_los_conocidos():
     for path in DEMO_PAGES:
         html = path.read_text(encoding="utf-8")
-        assert not re.search(r'<a [^>]*target="_blank"[^>]*>(?![^<]*</a>)', html)
+        # La tarjeta de SAVA lleva íconos dentro de sus enlaces; se revisa aparte en test_seguridad_pagos.
+        propio = re.sub(r"<!--tarjeta-sava-->.*?<!--fin-tarjeta-sava-->", "", html, flags=re.DOTALL)
+        assert not re.search(r'<a [^>]*target="_blank"[^>]*>(?![^<]*</a>)', propio)
         for tag in re.findall(r'<a [^>]*target="_blank"[^>]*>', html):
             assert 'rel="noopener noreferrer"' in tag
         assert set(re.findall(r"https://([a-z0-9.-]+)", html)) <= DOMINIOS_PERMITIDOS

@@ -115,7 +115,7 @@ def test_sin_codigo_peligroso_ni_envios():
               "location.search", "location.hash", "postMessage", "fetch(", "XMLHttpRequest", "sendBeacon"):
         assert x not in HTML, x
     assert not re.search(r"<script[^>]+src=", HTML)
-    assert set(re.findall(r"https://([a-z0-9.-]+)", HTML)) <= {"wa.me"}
+    assert set(re.findall(r"https://([a-z0-9.-]+)", HTML)) <= {"wa.me", "www.instagram.com"}
     for tag in re.findall(r'<a [^>]*target="_blank"[^>]*>', HTML):
         assert 'rel="noopener noreferrer"' in tag, tag
 

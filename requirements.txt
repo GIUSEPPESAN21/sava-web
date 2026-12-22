@@ -4,3 +4,4 @@
 streamlit==1.68.0
 requests==2.34.2
 Pillow==13.0.0
+# Reinicio de la app en Streamlit: 2026-12-22, colores y tarjeta de SAVA

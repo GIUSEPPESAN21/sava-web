@@ -8,6 +8,7 @@ import pytest
 
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ / "tools"))
+import tarjeta_sava  # noqa: E402
 from actualizar_csp import csp_para  # noqa: E402
 
 PAGINAS = sorted([*(RAIZ / "static").glob("pagar-*.html"), *(RAIZ / "static").glob("demo-*.html"),
@@ -87,32 +88,24 @@ def test_csp_bloquea_inyeccion_y_contenido_inseguro():
             assert regla in html, (pagina.name, regla)
 
 
-CLIENTES = [p for p in PAGINAS if p.name.startswith("pagar-") or p.name == "humogrill.html"]
+@pytest.mark.parametrize("nombre", sorted(tarjeta_sava.PAGINAS))
+def test_tarjeta_de_sava_igual_en_todas_las_paginas(nombre):
+    """Un solo diseño (tools/tarjeta_sava.py): logo, nombre, lema, WhatsApp e Instagram, con el color del negocio."""
+    html = (RAIZ / "static" / nombre).read_text(encoding="utf-8")
+    assert tarjeta_sava.con_tarjeta(html, *tarjeta_sava.PAGINAS[nombre]) == html, "corre: python tools/tarjeta_sava.py"
+    assert html.count('class="sava-box"') == html.count('class="sava"') == html.count('class="sava-ig"') == 1
+    assert '<a class="sava" href="https://wa.me/573222074527' in html and "322 207 4527</span></a>" in html
+    assert 'href="https://www.instagram.com/savasoftware" target="_blank"' in html and "@savasoftware</span></a>" in html
+    assert "SAVA lleva la tecnología a tu negocio para hacerlo crecer" in html and "IA para pymes" not in html
+    assert (RAIZ / "static" / "sava-colibri.png").exists()
 
 
-@pytest.mark.parametrize("pagina", CLIENTES, ids=lambda p: p.name)
-def test_credito_discreto_de_sava(pagina):
-    """Cada página de cliente lleva abajo el logo, el nombre y el WhatsApp de SAVA, sin competir con la marca del local."""
+def test_ninguna_pagina_se_queda_sin_tarjeta():
+    assert set(tarjeta_sava.PAGINAS) == {p.name for p in (RAIZ / "static").glob("*.html")}
+
+
+@pytest.mark.parametrize("pagina", [p for p in PAGINAS if not p.name.startswith("demo-")], ids=lambda p: p.name)
+def test_la_tarjeta_va_despues_del_pago(pagina):
     html = pagina.read_text(encoding="utf-8")
-    assert html.count('class="sava"') == 1
+    assert html.index('class="sava-box"') > html.index("data-llave="), "el crédito va abajo, después del pago"
     assert '<a class="sava" href="https://wa.me/573222074527" target="_blank" rel="noopener noreferrer"' in html
-    assert 'src="sava-icono.png"' in html and "SAVA Software" in html and "322 207 4527" in html
-    assert html.index('class="sava"') > html.index("data-llave="), "el crédito va abajo, después del pago"
-
-
-@pytest.mark.parametrize("nombre", ["humogrill.html", "pagar-applecellpro.html", "pagar-bugaaccesorios.html",
-                                    "pagar-forromotos.html", "pagar-nuwandaplay.html",
-                                    "pagar-almacenadictos.html"])
-def test_credito_de_sava_con_lema_e_instagram(nombre):
-    html = (Path(__file__).resolve().parent.parent / "static" / nombre).read_text(encoding="utf-8")
-    assert "SAVA lleva la tecnología a tu negocio para hacerlo crecer" in html
-    assert '<a class="sava-ig" href="https://www.instagram.com/savasoftware" target="_blank"' in html
-    assert "IA para pymes" not in html
-
-
-@pytest.mark.parametrize("pagina", CLIENTES, ids=lambda p: p.name)
-def test_credito_de_sava_con_el_diseno_nuevo(pagina):
-    """Todos los portales de pago llevan la misma tarjeta de SAVA (17 dic 2026): logo grande y botones."""
-    html = pagina.read_text(encoding="utf-8")
-    assert html.count('<div class="sava-box">') == 1 and html.count(".sava-box{") == 1
-    assert 'width="52" height="52"' in html and ">WhatsApp</a>" in html and ">Instagram</a>" in html
