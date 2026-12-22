@@ -29,12 +29,13 @@ def test_promo_vigente_hasta_el_31_inclusive():
 def test_promo_con_porcentaje_condiciones_y_mensaje():
     for lang in ("es", "en"):
         html = page(run(lang))
-        assert 'class="promo"' in html and html.count('class="plan-off"') == 3 and 'class="terms"' in html
+        assert 'class="promo"' in html and html.count('class="plan-off"') == 3
         textos = content.TEXT[lang]["promo"]
         for clave in ("wa", "wa_add", "terms"):
             assert f"{content.PROMO_PCT} %" in textos[clave] or f"{content.PROMO_PCT}%" in textos[clave]
-        planes = html[html.index('id="planes"'):html.index('id="como"')]
+        planes, pie = html[html.index('id="planes"'):html.index('id="como"')], html[html.index('class="foot"'):]
         assert unquote(planes).count(textos["wa_add"]) == 3
+        assert textos["terms"] not in planes and textos["terms"] in pie, "las condiciones van plegadas en el pie"
 
 
 def test_cuenta_regresiva_termina_con_la_promo():
@@ -47,7 +48,7 @@ def test_cuenta_regresiva_termina_con_la_promo():
 def test_promo_se_oculta_al_vencer(monkeypatch):
     monkeypatch.setattr(promo, "hoy", lambda: date(2027, 1, 1))
     html = page(run("es"))
-    for resto in ('class="promo"', 'class="plan-off"', 'class="terms"', 'class="clock"', "descuento"):
+    for resto in ('class="promo"', 'class="plan-off"', "Condiciones de la promoción", 'class="clock"', "descuento"):
         assert resto not in re.sub(r"<style>.*?</style>", "", html, flags=re.DOTALL), resto
 
 
@@ -126,7 +127,7 @@ def test_portada_general_y_servicios_en_orden():
         assert T["nfc_wa"] in unquote(nfc) and all(x in nfc for x in T["nfc_steps"])
         assert T["inv_wa"] in unquote(inv) and all(x in inv for x in T["inv_steps"]) and T["inv_mock"]["tag"] in inv
         planes = html[html.index('id="planes"'):html.index('id="como"')]
-        assert planes.index("SAVA NFC") < planes.index("SAVA Basic") and T["plans_more"] in planes
+        assert planes.index("SAVA NFC") < planes.index("SAVA Basic")
         tarjeta = planes[planes.index('class="plan-nfc"'):planes.index('class="plans-top"')]
         assert "15" not in tarjeta and T["promo"]["off"] not in tarjeta, "la promoción es solo de inventario"
         assert T["wa_default"] in unquote(html[html.index('class="dock"'):])
@@ -172,6 +173,18 @@ def test_todas_las_opciones_de_contacto():
                    "https://www.tiktok.com/@sava_soft", "https://www.youtube.com/@Giuseppe_san",
                    "https://www.linkedin.com/company/savasoftware/"):
         assert enlace in contacto, enlace
+
+
+def test_contacto_solo_con_botones_y_redes_sin_texto_en_el_pie():
+    """Pedido de Joseph (22-dic-2026): sin textos bajo los planes ni sobre los clientes; las redes son solo botones."""
+    for lang in ("es", "en"):
+        html = page(run(lang))
+        contacto = html[html.index('id="contacto"'):html.index('id="clientes"')]
+        assert contacto.count("<a ") == 2 and "btn-wa" in contacto and "btn-ig" in contacto
+        planes = html[html.index('id="planes"'):html.index('id="como"')]
+        assert planes.rstrip().split('<div class="plans">')[1].count('<p class="plan-f"') == 3 and "<p>" not in planes.split('<div class="plans">')[1], "después de las tarjetas no hay párrafos"
+        redes = re.findall(r'<a class="net [^"]*"[^>]*aria-label="([^"]+)"[^>]*>(.*?)</a>', html, flags=re.DOTALL)
+        assert len(redes) == 7 and all(not re.sub(r"<[^>]+>", "", dibujo).strip() for _, dibujo in redes)
 
 
 def test_sin_deslizar_ni_carruseles():
@@ -263,7 +276,7 @@ def test_lema_y_pie_de_marca():
         assert "IA para pymes" not in html and "AI for small businesses" not in html
         pie = html[html.index('class="foot"'):]
         assert lema in html[html.index('id="inicio"'):html.index('id="cambio"')] and lema in pie
-        assert 'class="foot-name">SAVA Software' in pie and ">savasoftware.streamlit.app</a>" in pie
+        assert 'alt="SAVA Software"' in pie and "SAVA Software ·" in pie and ">savasoftware.streamlit.app</a>" in pie
         assert "https://wa.me/573222074527" in pie and 'href="https://www.instagram.com/savasoftware"' in pie
 
 
