@@ -187,6 +187,17 @@ def test_contacto_solo_con_botones_y_redes_sin_texto_en_el_pie():
         assert len(redes) == 7 and all(not re.sub(r"<[^>]+>", "", dibujo).strip() for _, dibujo in redes)
 
 
+def test_titulos_y_nombres_con_cada_inicial_en_mayuscula():
+    """Regla fija de Joseph (22-dic-2026)."""
+    css = (Path(APP).parent / "assets" / "style.css").read_text(encoding="utf-8")
+    regla = re.search(r"([^{}]+)\{text-transform:capitalize;\}", css).group(1)
+    for titulo in (".h1", ".h2", ".offer-c b", ".plan-n", ".step", ".clients-t"):
+        assert titulo in regla, titulo
+    for lang in ("es", "en"):
+        titulo = content.TEXT[lang]["page_title"]
+        assert not re.search(r"(?<![\w])[a-záéíóú]", titulo), titulo
+
+
 def test_sin_deslizar_ni_carruseles():
     """Todo se ve con solo bajar: nada se desliza a los lados. Las escenas cambian en su sitio y tienen pausa."""
     css = (Path(APP).parent / "assets" / "style.css").read_text(encoding="utf-8")
