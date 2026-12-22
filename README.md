@@ -2,16 +2,17 @@
 
 Página web de SAVA Software («SAVA lleva la tecnología a tu negocio para hacerlo crecer»), hecha en Streamlit, en español e inglés (`?lang=es` / `?lang=en`).
 
-**Productos:** SAVA Stock (inventario y ventas, con SAVA Basic como plan de entrada), SAVA Setup (instalación y capacitación), SAVA Care (soporte y mejoras) y SAVA NFC (etiquetas para seguidores y reseñas). SAVA Flow ya no hace parte del portafolio.
+**Productos:** SAVA Stock (inventario y ventas, con SAVA Basic como plan de entrada), SAVA Setup (instalación y capacitación), SAVA Care (soporte y mejoras) y SAVA NFC (etiqueta que abre la página web del negocio, con pago Bre-B). SAVA Flow ya no hace parte del portafolio.
 
 ## Estructura
 
 | Archivo | Para qué sirve |
 |---|---|
-| `app.py` | Diseño de la página: portada con demo, cómo funciona, servicios, redes, preguntas y contacto |
+| `app.py` | Diseño de la página: portada, clientes, productos, cómo trabajamos, planes, preguntas y contacto |
+| `promo.py` | Vigencia de las promociones (hora de Colombia). El porcentaje y la fecha están en `content.py` |
 | `content.py` | Todos los textos en español e inglés: servicios, preguntas, mensajes de WhatsApp y datos de contacto |
-| `assets/style.css` | Colores de marca, tipografía (Inter), animaciones y diseño para celular |
-| `assets/fx.js` | Animaciones al bajar y pasos del demo (si se bloquea, la página se ve completa igual) |
+| `assets/style.css` | Colores de marca, tipografía (Poppins e Inter), animaciones y diseño para celular |
+| `assets/fx.js` | Animaciones y «arma tu mensaje» de WhatsApp (si se bloquea, la página se ve completa y los botones funcionan igual) |
 | `assets/` | Logos e ícono |
 
 ## Web de Humo & Grill
@@ -20,7 +21,7 @@ Página web de SAVA Software («SAVA lleva la tecnología a tu negocio para hace
 
 ## Contacto
 
-**Regla de SAVA: la web no muestra precios.** Cada servicio explica cómo funciona y lleva botones a WhatsApp (con el mensaje ya escrito) y al chat de Instagram de @savasoftware; la cotización se envía por WhatsApp. La sección **Contacto** reúne todas las opciones: WhatsApp, Instagram, llamada, correo, TikTok, YouTube y LinkedIn. La sección **Redes** muestra las últimas publicaciones de Instagram y TikTok con sus insertos oficiales.
+**Regla de SAVA: la web no muestra precios.** Cada servicio explica cómo funciona y lleva botones a WhatsApp (con el mensaje ya escrito) y al chat de Instagram de @savasoftware; la cotización se envía por WhatsApp. La sección **Contacto** reúne todas las opciones: WhatsApp, Instagram, llamada, correo, TikTok, YouTube y LinkedIn. En ella, el visitante toca sus respuestas (negocio, ciudad, necesidad y día de visita) y el mensaje de WhatsApp se escribe solo. El verde lleno se reserva para los botones de WhatsApp.
 
 ## Probar en tu computador
 
@@ -44,7 +45,7 @@ streamlit run app.py
 
 ## Redes sociales
 
-Pega los enlaces en `content.py` (`TIKTOK`, `YOUTUBE`, `INSTAGRAM`). Los íconos aparecen solos en la barra superior y en el pie de página.
+Pega los enlaces en `content.py` (`TIKTOK`, `YOUTUBE`, `INSTAGRAM`). Los enlaces aparecen solos en la sección de contacto.
 
 ---
 
