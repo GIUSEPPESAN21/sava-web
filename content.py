@@ -77,7 +77,7 @@ LINK_DEMOS = [
     {"name": "Mebelt", "slug": "demo-mebelt.html",
      "url": "https://savasoftware.streamlit.app/~/+/app/static/demo-mebelt.html",
      "instagram": "https://www.instagram.com/mebelt.col/", "location": "Cra. 13 # 10-27, Buga",
-     "accent": "#050607", "logo": "mebelt-logo.webp"},
+     "accent": "#050607", "logo": "mebelt-logo.webp", "whatsapp": "573181200680"},
 ]
 
 
