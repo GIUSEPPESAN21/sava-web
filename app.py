@@ -13,6 +13,7 @@ Sin JavaScript se ven todos los paneles, uno debajo de otro.
 """
 import base64
 import importlib.util
+import re
 from pathlib import Path
 from urllib.parse import quote
 
@@ -69,8 +70,9 @@ def b64(name: str) -> str:
 
 def html(block: str) -> None:
     # Sin sangrías: Markdown trata como código las líneas con 4 espacios al inicio.
-    st.markdown("\n".join(line.strip() for line in block.splitlines()).replace("Bre-B", '<span class="nb">Bre-B</span>'),
-                unsafe_allow_html=True)
+    # «Bre-B» no se parte entre renglones; solo en el texto, nunca dentro de una etiqueta (enlaces, aria-label).
+    limpio = "\n".join(line.strip() for line in block.splitlines())
+    st.markdown(re.sub(r"Bre-B(?![^<>]*>)", '<span class="nb">Bre-B</span>', limpio), unsafe_allow_html=True)
 
 
 def embed(code: str, height: int) -> None:
@@ -113,6 +115,7 @@ ICONS = {
     "shirt": '<svg viewBox="0 0 24 24"><path d="M20.4 3.5 16 2a4 4 0 0 1-8 0L3.6 3.5a2 2 0 0 0-1.3 2.2l.6 3.5a1 1 0 0 0 1 .8H6v10a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V10h2.1a1 1 0 0 0 1-.8l.6-3.5a2 2 0 0 0-1.3-2.2z"/></svg>',
     "cup": '<svg viewBox="0 0 24 24"><path d="M4.5 9h12v6.5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4z"/><path d="M16.5 10.5H18a2.6 2.6 0 0 1 0 5.2h-1.6M8 3v2.6M12.5 3v2.6"/></svg>',
     "shop": '<svg viewBox="0 0 24 24"><path d="M4.5 11v9h15v-9M3 10.5 5.2 4h13.6L21 10.5zM9.5 20v-5h5v5"/></svg>',
+    "heart": '<svg viewBox="0 0 24 24"><path d="M12 20.3 4.6 12.9a4.7 4.7 0 0 1 6.6-6.6l.8.8.8-.8a4.7 4.7 0 0 1 6.6 6.6z"/></svg>',
     "arrow": '<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
 }
 
@@ -158,8 +161,52 @@ html(f"""
 </div></div>
 """)
 
-# ---------------------------------------------------------------- portada: promesa, contacto y «¿qué negocio tienes?»
-P = T["promo"]
+# ---------------------------------------------------------------- portada: el chip NFC en tres pasos que avanzan solos
+P, NM = T["promo"], T["nfc_mock"]
+steps = "".join(f'<button type="button" class="step {"on" if i == 0 else ""}" data-tab="{i}" aria-pressed="{"true" if i == 0 else "false"}"><b>{i + 1}</b><span>{x}</span></button>'
+                for i, x in enumerate(T["nfc_steps"]))
+html(f"""
+<section class="hero" id="inicio">
+<div class="gridlines"></div>
+<div class="wrap hero-top">
+<div class="hero-copy">
+<div class="h1" role="heading" aria-level="1">{T['hero_title']}</div>
+<p class="lead">{T['hero_lead']}</p>
+<div class="ctas">{wa_btn(T['nfc_wa'], T['hero_wa'], 'btn-lg shine')}{ig_btn(T['hero_ig'], 'btn-lg')}</div>
+<p class="fine">{T['hero_note']}</p>
+<p class="lema">{T['hero_lema']}</p>
+</div>
+<div class="nfc-wrap"><img class="bird" src="{b64('colibri_blanco.png')}" alt="">
+<div class="nfc-card" data-tabs="nfc" data-auto="4500">{pause_btn()}
+<div class="stage" role="img" aria-label="{NM['alt']}">
+<div class="stand">{ICONS['shop']}<b>{NM['biz']}</b><i class="chip">{ICONS['nfc']}</i><span>{NM['stand']}</span></div>
+<div class="ph"><div class="ph-in">
+<div class="ph-page"><i class="ph-logo">{ICONS['shop']}</i><b>{NM['biz']}</b><small>{NM['pay']}</small><span class="ph-key">{NM['key']}</span>
+<span class="ph-copy"><i>{NM['copy']}</i><i>{ICONS['check']}{NM['copied']}</i></span>
+<span class="ph-links"><i>{SOCIAL_SVG['whatsapp']}</i><i>{SOCIAL_SVG['instagram']}</i></span></div>
+<div class="ph-sheet">{ICONS['cash']}<b>{NM['sheet']}</b></div>
+<div class="ph-wait">{ICONS['nfc']}<b>{NM['wait']}</b></div>
+</div></div></div>
+<div class="steps">{steps}</div>
+</div></div>
+</div>
+</section>
+""")
+
+# ---------------------------------------------------------------- para qué sirve el chip
+uses = "".join(f'<li data-reveal>{ICONS[k]}<b>{name}</b><p>{d}</p></li>' for k, name, d in T["nfc_uses"])
+where = "".join(f"<span>{x}</span>" for x in T["nfc_where"])
+html(f"""
+<section class="sec nfc-sec" id="nfc"><div class="wrap">
+{h2(T['nfc_title'])}
+<p class="sub">{T['nfc_lead']} {T['nfc_note']}</p>
+<ul class="uses">{uses}</ul>
+<div class="where"><b>{T['nfc_where_t']}</b><div>{where}</div></div>
+<div class="duo">{wa_btn(T['nfc_wa'], T['hero_wa'], 'btn-lg')}{ig_btn(T['hero_ig'], 'btn-lg')}</div>
+</div></section>
+""")
+
+# ---------------------------------------------------------------- «¿qué negocio tienes?»: los negocios pasan solos
 promo_card = ""
 if PROMO_ON:
     promo_card = f"""<a class="promo" href="{wa_link(P['wa'])}" {EXT}>
@@ -173,25 +220,13 @@ for i, b in enumerate(T["biz"]):
     biz_tabs += f'<button type="button" class="biz-b {on}" data-tab="{i}" aria-pressed="{"true" if on else "false"}">{ICONS[b["icon"]]}<span>{b["label"]}</span></button>'
     biz_panels += f"""<div class="panel biz-p {on}" data-panel="{i}"><small>{b['with']}</small><b>{b['line']}</b><ul>{items}</ul>{wa_btn(T['biz_wa'].format(biz=b['value']), b['cta'])}</div>"""
 html(f"""
-<section class="hero" id="inicio">
-<div class="gridlines"></div>
-<div class="wrap hero-top">
-<div class="hero-copy">
+<section class="sec bg2 biz-sec" id="negocios"><div class="wrap">
+<div class="pair" data-tabs="biz" data-auto="5500">
+<div>{h2(T['biz_title'])}<p class="sub">{T['biz_hint']}</p><div class="biz-grid">{biz_tabs}</div></div>
+<div class="biz-out">{pause_btn()}{biz_panels}</div>
+</div>
 {promo_card}
-<div class="h1" role="heading" aria-level="1">{T['hero_title']}</div>
-<p class="lead">{T['hero_lead']}</p>
-<div class="ctas">{wa_btn(T['wa_default'], T['hero_wa'], 'btn-lg shine')}{ig_btn(T['hero_ig'], 'btn-lg')}</div>
-<p class="fine">{T['hero_note']}</p>
-<p class="lema">{T['hero_lema']}</p>
-</div>
-<div class="biz-wrap"><img class="bird" src="{b64('colibri_blanco.png')}" alt="">
-<div class="biz" data-tabs="biz" data-auto="2400">{pause_btn()}
-<div class="biz-t" role="heading" aria-level="2">{T['biz_title']}</div><p>{T['biz_hint']}</p>
-<div class="biz-grid">{biz_tabs}</div>
-<div class="biz-out">{biz_panels}</div>
-</div></div>
-</div>
-</section>
+</div></section>
 """)
 
 # ---------------------------------------------------------------- hoy / con SAVA: cambia sola al llegar y sigue alternando (tocar el interruptor la detiene un momento)
@@ -202,7 +237,7 @@ html(f"""
 <div class="swap-top">{h2(T['swap_title'])}
 <button type="button" class="switch" role="switch" aria-checked="false" aria-label="{T['swap_on']}"><span>{T['swap_off']}</span><span>{T['swap_on']}</span></button></div>
 <div class="sw-grid">{swap}</div>
-<div class="sw-cta">{wa_btn(T['swap_wa'], T['swap_cta'], 'btn-lg')}{ig_btn(T['hero_ig'], 'btn-lg')}</div>
+<div class="duo">{wa_btn(T['swap_wa'], T['swap_cta'], 'btn-lg')}{ig_btn(T['hero_ig'], 'btn-lg')}</div>
 </div></section>
 """)
 
@@ -216,13 +251,18 @@ for p in T["plans"]:
     off = f'<span class="plan-off">{C.PROMO_PCT} % {P["off"]}</span>' if PROMO_ON else ""
     mensaje = promo.mensaje_con_descuento(p["wa"], P["wa_add"]) if PROMO_ON else p["wa"]
     plans += f"""
-<div class="plan {on}">{note}<div class="plan-n" role="heading" aria-level="3">{p['name']}</div><p class="plan-f">{p['fit']}</p>{off}
+<div class="plan {on}"><div class="plan-tag">{note}</div><div class="plan-n" role="heading" aria-level="3">{p['name']}</div><p class="plan-f">{p['fit']}</p>{off}
 <ul class="ticks">{items}</ul>{wa_btn(mensaje, P['plan_cta'] if PROMO_ON else T['plans_cta'])}</div>"""
 promo_bar = f'<div class="plan-promo"><div><b>{C.PROMO_PCT} % {P["off"]}</b><span>{P["until"]}</span></div>{clock()}</div>' if PROMO_ON else ""
+N = T["plan_nfc"]
+nfc_items = "".join(f"<li>{ICONS['check']}<span>{x}</span></li>" for x in N["items"])
 terms = f'<p class="terms">{P["terms"]}</p>' if PROMO_ON else ""
 html(f"""
 <section class="sec plans-sec" id="planes"><div class="gridlines"></div><div class="wrap">
-<div class="plans-top"><div>{h2(T['plans_title'])}<p class="sub">{T['plans_lead']}</p></div>{promo_bar}</div>
+{h2(T['plans_title'])}<p class="sub">{T['plans_lead']}</p>
+<div class="plan-nfc"><div><span>{N['tag']}</span><div class="plan-n" role="heading" aria-level="3">{ICONS['nfc']}{N['name']}</div><p>{N['fit']}</p></div>
+<ul class="ticks">{nfc_items}</ul>{wa_btn(T['nfc_wa'], N['cta'], 'btn-lg')}</div>
+<div class="plans-top"><div class="plans-inv" role="heading" aria-level="3">{T['plans_inv']}</div>{promo_bar}</div>
 <div class="plans">{plans}</div>
 {terms}
 <p class="plans-note">{T['svc_note']}</p>
@@ -245,11 +285,11 @@ for i, (label, question, answer) in enumerate(T["faq"]):
     doubts += f'<button type="button" class="doubt {on}" data-tab="{i}" aria-pressed="{"true" if on else "false"}">{label}</button>'
     answers += f'<div class="panel talk {on}" data-panel="{i}"><p class="me">{question}</p><p class="sava">{answer}</p></div>'
 html(f"""
-<section class="sec faq-sec" id="faq"><div class="wrap faq-grid" data-tabs="faq" data-auto="4200">
+<section class="sec faq-sec" id="faq"><div class="wrap pair" data-tabs="faq" data-auto="8000">
 <div>{h2(T['faq_title'])}<p class="sub">{T['faq_lead']}</p><div class="doubts">{doubts}</div></div>
-<div class="chat"><div class="chat-top"><img src="{b64('colibri_blanco.png')}" alt=""><b>SAVA Software</b>{pause_btn()}</div>
+<div class="chat"><div class="chat-top"><img src="{b64('logo_blanco.png')}" alt="SAVA Software">{pause_btn()}</div>
 <div class="chat-body">{answers}</div>
-<div class="chat-foot">{wa_btn(T['faq_wa'], T['faq_cta'])}{ig_btn(T['hero_ig'])}</div></div>
+<div class="duo chat-foot">{wa_btn(T['faq_wa'], T['faq_cta'])}{ig_btn(T['hero_ig'])}</div></div>
 </div></section>
 """)
 
@@ -263,7 +303,7 @@ html(f"""
 {h2(T['cta_title'])}
 <p class="sub">{T['cta_lead']}</p>
 <div class="one-tap">{one_tap}</div>
-<div class="ctas">{wa_btn(T['wa_default'], T['cta_wa'], 'btn-lg shine')}{ig_btn(T['cta_ig'], 'btn-lg')}</div>
+<div class="duo">{wa_btn(T['nfc_wa'], T['cta_wa'], 'btn-lg shine')}{ig_btn(T['cta_ig'], 'btn-lg')}</div>
 <p class="fine">{T['cta_hours']}</p>
 <div class="cta-more"><span>{T['cta_more']}</span>{more_html}</div>
 </div></section>
@@ -303,7 +343,7 @@ html(f"""
 """)
 
 # Contacto siempre a la mano: dos botones redondos en computador y una barra con los dos en celular.
-html(f"""<div class="dock">{wa_btn(T['wa_default'], T['bar_cta'])}{ig_btn(T['hero_ig'])}</div>""")
+html(f"""<div class="dock">{wa_btn(T['nfc_wa'], T['bar_cta'])}{ig_btn(T['hero_ig'])}</div>""")
 
 # ---------------------------------------------------------------- animaciones y mensaje de WhatsApp (mejora progresiva)
 # Si el navegador bloquea este script, la página se ve completa igual y los botones siguen funcionando.
