@@ -273,7 +273,8 @@ def test_lema_y_pie_de_marca():
     for lang, lema in (("es", "SAVA Lleva La Tecnología A Tu Negocio Para Hacerlo Crecer"),
                        ("en", "SAVA Brings Technology To Your Business To Help It Grow")):
         html = page(run(lang))
-        assert "IA para pymes" not in html and "AI for small businesses" not in html
+        visible = re.sub(r"<[^>]+>", " ", html)
+        assert not re.search(r"\b(IA|AI)\b", visible), "Joseph (22-dic-2026): el mensaje es gestión de inventarios y ventas, sin IA"
         pie = html[html.index('class="foot"'):]
         assert lema in html[html.index('id="inicio"'):html.index('id="cambio"')] and lema in pie
         assert 'alt="SAVA Software"' in pie and "SAVA Software ·" in pie and ">savasoftware.streamlit.app</a>" in pie
