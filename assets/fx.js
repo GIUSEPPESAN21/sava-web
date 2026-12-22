@@ -72,13 +72,13 @@
     W.clearTimeout(sec.savaT);
     sec.savaT = W.setTimeout(function(){
       var on = !sec.classList.contains('yes'); setSwap(sec, on);
-      if (!reduce) swapNext(sec, on ? 6500 : 4500);
+      if (!reduce) swapNext(sec, on ? 5525 : 3825);
     }, ms);
   }
   var swapIo = new W.IntersectionObserver(function(entries){
     entries.forEach(function(en){
       var sec = en.target.closest('.swap');
-      if (en.isIntersecting) swapNext(sec, 2600); else { W.clearTimeout(sec.savaT); setSwap(sec, false); }
+      if (en.isIntersecting) swapNext(sec, 2210); else { W.clearTimeout(sec.savaT); setSwap(sec, false); }
     });
   }, {threshold: 0.3});
 

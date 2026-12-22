@@ -299,7 +299,7 @@ def test_las_escenas_avanzan_solas_y_se_pueden_pausar():
         for grupo, total, fin in (("nfc", 3, 'id="inventario"'), ("inv", 3, 'id="negocios"'), ("biz", 6, 'id="cambio"'), ("faq", 6, 'id="contacto"')):
             trozo = html[html.index(f'data-tabs="{grupo}"'):html.index(fin)]
             espera = int(re.match(r'data-tabs="\w+" data-auto="(\d{4})"', trozo).group(1))
-            assert espera >= 4500, "Joseph (22-dic-2026): que no pase tan rápido entre funciones"
+            assert espera == {"nfc": 3825, "inv": 3825, "biz": 4675, "faq": 6800}[grupo], "ritmo que pidió Joseph (22-dic-2026): 15 % más rápido que 4,5, 5,5 y 8 s"
             botones, paneles = re.findall(r'data-tab="(\d)"', trozo), re.findall(r'data-panel="(\d)"', trozo)
             esperados = [str(i) for i in range(total)]
             assert botones == esperados and paneles == ([] if total == 3 else esperados), (lang, grupo)
