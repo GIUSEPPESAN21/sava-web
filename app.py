@@ -13,8 +13,6 @@ Sin JavaScript se ven todos los paneles, uno debajo de otro.
 """
 import base64
 import importlib.util
-import json
-from html import escape
 from pathlib import Path
 from urllib.parse import quote
 
@@ -187,7 +185,7 @@ html(f"""
 <p class="lema">{T['hero_lema']}</p>
 </div>
 <div class="biz-wrap"><img class="bird" src="{b64('colibri_blanco.png')}" alt="">
-<div class="biz" data-tabs="biz" data-auto="4200">{pause_btn()}
+<div class="biz" data-tabs="biz" data-auto="2400">{pause_btn()}
 <div class="biz-t" role="heading" aria-level="2">{T['biz_title']}</div><p>{T['biz_hint']}</p>
 <div class="biz-grid">{biz_tabs}</div>
 <div class="biz-out">{biz_panels}</div>
@@ -196,7 +194,7 @@ html(f"""
 </section>
 """)
 
-# ---------------------------------------------------------------- hoy / con SAVA: cambia sola al llegar (el interruptor también sirve)
+# ---------------------------------------------------------------- hoy / con SAVA: cambia sola al llegar y sigue alternando (tocar el interruptor la detiene un momento)
 swap = "".join(f'<div class="sw-card">{ICONS[k]}<b>{name}</b><div class="sw-txt"><p class="sw-a">{a}</p><p class="sw-b">{b}</p></div></div>'
                for k, name, a, b in T["swap"])
 html(f"""
@@ -205,51 +203,6 @@ html(f"""
 <button type="button" class="switch" role="switch" aria-checked="false" aria-label="{T['swap_on']}"><span>{T['swap_off']}</span><span>{T['swap_on']}</span></button></div>
 <div class="sw-grid">{swap}</div>
 <div class="sw-cta">{wa_btn(T['swap_wa'], T['swap_cta'], 'btn-lg')}{ig_btn(T['hero_ig'], 'btn-lg')}</div>
-</div></section>
-""")
-
-# ---------------------------------------------------------------- productos: cuatro escenas que avanzan solas; se puede tocar una para verla
-SELL, NM, CM = T["sell"], T["nfc_mock"], T["care_mock"]
-sell_rows = "".join(
-    f'<li data-n="{n}" data-min="{low}" data-o="{order}" data-p="{escape(name)}"><span>{name}<i style="--w:100%"></i></span><b><em>{n}</em> {SELL["units"]}</b>'
-    f'<span class="sell-b">{SELL["btn"]}</span></li>' for name, n, low, order in SELL["rows"])
-sell_data = escape(json.dumps({k: SELL[k] for k in ("alert", "alert_sub", "ok", "ok_sub")}, ensure_ascii=False))
-VISUAL = {
-    "stock": f"""<div class="v-sell" data-sell="{sell_data}"><div class="v-t">{SELL['title']}<small>{SELL['hint']}</small></div><ul>{sell_rows}</ul>
-<div class="alert">{ICONS['bell']}<div><b>{SELL['ok']}</b><span>{SELL['ok_sub']}</span></div></div><p class="v-note">{SELL['note']}</p></div>""",
-    "nfc": f"""<div class="v-nfc"><div class="v-tag">{ICONS['nfc']}<b>{NM['tag']}</b></div>
-<div class="v-phone"><div class="v-wait">{ICONS['nfc']}<span>{NM['wait']}</span></div><div class="v-page"><b class="v-biz">{NM['biz']}</b><small>{NM['pay']}</small><span class="v-key">{NM['key']}</span>
-<span class="v-copy" data-copy="{NM['copy']}" data-done="{NM['copied']}">{NM['copy']}</span><span class="v-link">{SOCIAL_SVG['whatsapp']}{NM['wa']}</span><span class="v-link">{SOCIAL_SVG['instagram']}{NM['ig']}</span></div></div></div>""",
-    "setup": '<ul class="v-list">' + "".join(f"<li>{ICONS['check']}<span>{x}</span></li>" for x in T["setup_mock"]) + "</ul>",
-    "care": f'<div class="v-chat"><small>{CM["tag"]}</small>' + "".join(f'<p class="{"me" if i % 2 == 0 else "sava"}">{x}</p>' for i, x in enumerate(CM["chat"])) + "</div>",
-}
-tabs = panels = ""
-for i, sv in enumerate(T["services"]):
-    on = "on" if i == 0 else ""
-    items = "".join(f"<li>{ICONS['check']}<span>{x}</span></li>" for x in sv["how"])
-    tabs += f'<button type="button" class="svc-b {on}" data-tab="{i}" aria-pressed="{"true" if on else "false"}">{ICONS[sv["icon"]]}<b><i class="xl">SAVA </i>{sv["name"]}</b><span class="xl">{sv["tag"]}</span></button>'
-    panels += f"""
-<article class="panel svc-p svc-{sv['key']} {on}" data-panel="{i}">
-<div class="svc-copy"><div class="svc-line" role="heading" aria-level="3">{sv['line']}</div>
-<ul class="ticks">{items}</ul>
-<div class="svc-btns">{wa_btn(sv['wa'], f"{T['svc_wa'][0]}<span class='xl'> {T['svc_wa'][1]} SAVA {sv['name']}</span>")}{ig_btn(T['hero_ig'])}</div></div>
-{VISUAL[sv['key']]}
-</article>"""
-html(f"""
-<section class="sec" id="servicios"><div class="wrap">
-{h2(T['svc_title'])}
-<div class="svc" data-tabs="svc" data-auto="7000"><div class="svc-tabs">{tabs}</div>
-<div class="stage"><div class="gridlines"></div>{panels}{pause_btn()}</div></div>
-<p class="svc-note">{T['svc_note']}</p>
-</div></section>
-""")
-
-# ---------------------------------------------------------------- cómo trabajamos: tres cifras
-how = "".join(f'<li data-reveal><b>{n}</b><span>{unit}</span><p>{d}</p></li>' for n, unit, d in T["how"])
-html(f"""
-<section class="sec how-sec" id="como"><div class="wrap">
-{h2(T['how_title'])}
-<ol class="how">{how}</ol>
 </div></section>
 """)
 
@@ -272,6 +225,16 @@ html(f"""
 <div class="plans-top"><div>{h2(T['plans_title'])}<p class="sub">{T['plans_lead']}</p></div>{promo_bar}</div>
 <div class="plans">{plans}</div>
 {terms}
+<p class="plans-note">{T['svc_note']}</p>
+</div></section>
+""")
+
+# ---------------------------------------------------------------- cómo trabajamos: tres cifras
+how = "".join(f'<li data-reveal><b>{n}</b><span>{unit}</span><p>{d}</p></li>' for n, unit, d in T["how"])
+html(f"""
+<section class="sec how-sec" id="como"><div class="wrap">
+{h2(T['how_title'])}
+<ol class="how">{how}</ol>
 </div></section>
 """)
 
@@ -282,7 +245,7 @@ for i, (label, question, answer) in enumerate(T["faq"]):
     doubts += f'<button type="button" class="doubt {on}" data-tab="{i}" aria-pressed="{"true" if on else "false"}">{label}</button>'
     answers += f'<div class="panel talk {on}" data-panel="{i}"><p class="me">{question}</p><p class="sava">{answer}</p></div>'
 html(f"""
-<section class="sec faq-sec" id="faq"><div class="wrap faq-grid" data-tabs="faq" data-auto="6800">
+<section class="sec faq-sec" id="faq"><div class="wrap faq-grid" data-tabs="faq" data-auto="4200">
 <div>{h2(T['faq_title'])}<p class="sub">{T['faq_lead']}</p><div class="doubts">{doubts}</div></div>
 <div class="chat"><div class="chat-top"><img src="{b64('colibri_blanco.png')}" alt=""><b>SAVA Software</b>{pause_btn()}</div>
 <div class="chat-body">{answers}</div>
@@ -323,7 +286,7 @@ if clients:
 
 # ---------------------------------------------------------------- pie de página
 c1, c2, c3 = T["foot_cols"]
-f_prod = "".join(f'<a href="#servicios" target="_self">SAVA {s["name"]}</a>' for s in T["services"])
+f_prod = "".join(f'<a href="{wa_link(s["wa"])}" {EXT}>SAVA {s["name"]}</a>' for s in T["services"])
 f_nav = "".join(f'<a href="#{a}" target="_self">{label}</a>' for a, label in T["nav"][1:])
 html(f"""
 <div class="foot"><div class="wrap">
