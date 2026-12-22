@@ -96,7 +96,7 @@ def test_tarjeta_de_sava_igual_en_todas_las_paginas(nombre):
     assert html.count('class="sava-box"') == html.count('class="sava"') == html.count('class="sava-ig"') == 1
     assert '<a class="sava" href="https://wa.me/573222074527' in html and html.count("Da clic aquí</span></a>") == 2
     assert 'href="https://www.instagram.com/savasoftware" target="_blank"' in html
-    assert "SAVA lleva la tecnología a tu negocio para hacerlo crecer" in html and "IA para pymes" not in html
+    assert "SAVA Lleva La Tecnología A Tu Negocio Para Hacerlo Crecer" in html and "IA para pymes" not in html
     assert (RAIZ / "static" / "sava-logo-tarjeta.png").exists()
 
 

@@ -17,7 +17,7 @@ def test_solo_la_llave_de_la_empresa():
 
 def test_marca_de_sava_visible():
     assert re.search(r'<img src="data:image/png;base64,[A-Za-z0-9+/=]{1000,}" alt="SAVA Software"', HTML)
-    assert "SAVA lleva la tecnología a tu negocio para hacerlo crecer" in HTML
+    assert "SAVA Lleva La Tecnología A Tu Negocio Para Hacerlo Crecer" in HTML
     assert "IA para pymes" not in HTML
     assert "#0D1117" in HTML and "#1D4ED8" in HTML
     assert "html{background:#1E232B}" in HTML and "background-attachment:fixed" not in HTML, "fondo oscuro hasta abajo"
