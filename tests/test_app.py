@@ -1,7 +1,7 @@
 """Pruebas automáticas de la página. Ejecutar con:  python -m pytest -q"""
 import re
 import sys
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 from urllib.parse import unquote
 
@@ -37,10 +37,17 @@ def test_promo_con_porcentaje_condiciones_y_mensaje():
         assert unquote(planes).count(textos["wa_add"]) == 3
 
 
+def test_cuenta_regresiva_termina_con_la_promo():
+    fin = datetime.fromisoformat(promo.cierre(content.PROMO_HASTA))
+    assert fin.utcoffset().total_seconds() == -5 * 3600, "hora de Colombia"
+    assert abs((fin - datetime.fromisoformat("2027-01-01T00:00:00-05:00")).total_seconds()) <= 1
+    assert f'data-end="{promo.cierre(content.PROMO_HASTA)}"' in page(run("es"))
+
+
 def test_promo_se_oculta_al_vencer(monkeypatch):
     monkeypatch.setattr(promo, "hoy", lambda: date(2027, 1, 1))
     html = page(run("es"))
-    for resto in ('class="promo"', 'class="plan-off"', 'class="terms"', "descuento"):
+    for resto in ('class="promo"', 'class="plan-off"', 'class="terms"', 'class="clock"', "descuento"):
         assert resto not in re.sub(r"<style>.*?</style>", "", html, flags=re.DOTALL), resto
 
 
@@ -80,20 +87,22 @@ def test_no_muestra_precios():
 
 def test_cada_servicio_con_whatsapp_e_instagram():
     html = page(run("es"))
-    cards = re.findall(r'<article class="svc-card.*?</article>', html, re.DOTALL)
-    assert [re.search(r"svc-(\w+)\" data", c).group(1) for c in cards] == ["stock", "nfc", "setup", "care"]
+    cards = re.findall(r'<article class="panel svc-p.*?</article>', html, re.DOTALL)
+    assert [re.search(r"svc-(stock|nfc|setup|care)\b", c).group(1) for c in cards] == ["stock", "nfc", "setup", "care"]
     for c in cards:
         assert "https://wa.me/573222074527?text=" in c and "c%C3%B3mo%20funciona" in c, "WhatsApp con mensaje escrito"
         assert "https://ig.me/m/savasoftware" in c, "Instagram directo"
-        assert c.count("<li>") == 3, "cómo funciona en 3 puntos"
+        puntos = re.search(r'<ul class="ticks">.*?</ul>', c, re.DOTALL).group(0)
+        assert puntos.count("<li>") == 3, "cómo funciona en 3 puntos"
 
 
-def test_portada_promesa_contacto_y_programa():
+def test_portada_promesa_contacto_y_negocios():
     html = page(run("es"))
-    hero = html[html.index('id="inicio"'):html.index('id="servicios"')]
+    hero = html[html.index('id="inicio"'):html.index('id="cambio"')]
     assert "Tu negocio,<br><em>bajo control.</em>" in hero and "data:image/png;base64," in hero, "promesa y colibrí"
     assert "btn btn-wa" in hero and "btn btn-ig" in hero
-    assert '<figure class="app"' in hero and "datos ficticios" in hero, "el programa se muestra como ejemplo"
+    assert hero.count('class="biz-b') == 6 and hero.count("biz-p") == 6, "cada negocio tiene su respuesta"
+    assert "datos ficticios" in html, "el programa de ejemplo se avisa como ejemplo"
     assert "<video" not in html
 
 
@@ -156,13 +165,13 @@ def test_un_solo_azul_de_sava_como_el_portal_de_pago():
 
 def test_en_celular_no_se_muestra_el_programa_de_ejemplo():
     css = (Path(APP).parent / "assets" / "style.css").read_text(encoding="utf-8")
-    assert ".app{display:none;}" in css[css.index("@media (max-width:760px)"):]
+    assert ".v-sell{display:none;}" in css[css.index("@media (max-width:760px)"):]
 
 
 def test_orden_de_secciones_y_sin_secciones_viejas():
     html = page(run("es"))
     secciones = re.findall(r'<section class="[^"]*" id="(\w+)"', html)
-    assert secciones == ["inicio", "servicios", "como", "planes", "faq", "contacto", "clientes"]
+    assert secciones == ["inicio", "cambio", "servicios", "como", "planes", "faq", "contacto", "clientes"]
     assert 'id="nosotros"' not in html and "SAVA Flow" not in html
 
 
@@ -211,6 +220,43 @@ def test_lema_y_pie_de_marca():
         html = page(run(lang))
         assert "IA para pymes" not in html and "AI for small businesses" not in html
         pie = html[html.index('class="foot"'):]
-        assert lema in html[html.index('id="inicio"'):html.index('id="servicios"')] and lema in pie
+        assert lema in html[html.index('id="inicio"'):html.index('id="cambio"')] and lema in pie
         assert 'class="foot-name">SAVA Software' in pie and ">savasoftware.streamlit.app</a>" in pie
         assert "https://wa.me/573222074527" in pie and 'href="https://www.instagram.com/savasoftware"' in pie
+
+
+def test_cada_boton_abre_su_panel():
+    """Negocios, productos, planes y dudas: un botón por panel y solo uno abierto al cargar."""
+    for lang in ("es", "en"):
+        html = page(run(lang))
+        for grupo, total in (("biz", 6), ("svc", 4), ("plans", 3), ("faq", 6)):
+            ini = html.index(f'data-tabs="{grupo}"')
+            fin = html.find('data-tabs="', ini + 12)
+            trozo = html[ini:fin if fin > 0 else html.index('id="contacto"')]
+            botones, paneles = re.findall(r'data-tab="(\d)"', trozo), re.findall(r'data-panel="(\d)"', trozo)
+            assert botones == paneles == [str(i) for i in range(total)], (lang, grupo)
+            assert trozo.count('aria-pressed="true"') == 1, (lang, grupo)
+
+
+def test_el_negocio_de_la_portada_llena_el_mensaje():
+    """fx.js usa la posición: los negocios de la portada van en el mismo orden que la primera pregunta."""
+    for lang in ("es", "en"):
+        T = content.TEXT[lang]
+        opciones = [o[0] if isinstance(o, (list, tuple)) else o for o in T["quiz"]["q"][0][2]]
+        assert len(opciones) == len(T["biz"])
+        for negocio, opcion in zip(T["biz"], opciones):
+            assert opcion.lower().startswith(negocio["label"].lower().split()[0][:6]), (negocio["label"], opcion)
+
+
+def test_instagram_con_sus_colores():
+    """Pedido de Joseph (22-dic-2026): el botón de Instagram no puede verse apagado."""
+    css = (Path(APP).parent / "assets" / "style.css").read_text(encoding="utf-8")
+    assert "--ig:linear-gradient(120deg,#7C3AED,#DB2777" in css and "background:var(--ig);color:#fff" in css
+    assert page(run("es")).count("btn btn-ig") >= 8
+
+
+def test_sin_javascript_se_lee_todo():
+    """Los paneles solo se ocultan cuando el script ya cargó."""
+    css = (Path(APP).parent / "assets" / "style.css").read_text(encoding="utf-8")
+    for regla in re.findall(r"[^{}]*\.panel[^{}]*\{display:none;\}", css):
+        assert ".js-on" in regla, regla
