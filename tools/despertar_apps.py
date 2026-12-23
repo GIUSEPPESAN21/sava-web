@@ -37,6 +37,7 @@ PAGINAS_DE_PAGO = [
     "https://savasoftware.streamlit.app/~/+/app/static/pagar-nuwandaplay.html",
     "https://savasoftware.streamlit.app/~/+/app/static/pagar-forromotos.html",
     "https://savasoftware.streamlit.app/~/+/app/static/pagar-almacenadictos.html",
+    "https://savasoftware.streamlit.app/~/+/app/static/pagar-aromaimperial.html",
     "https://savasoftware.streamlit.app/~/+/app/static/humogrill.html",
 ]
 
@@ -45,7 +46,6 @@ PAGINAS_DEMO = [
     ("https://savasoftware.streamlit.app/~/+/app/static/demo-cafe-cero.html", "Café Cero"),
     ("https://savasoftware.streamlit.app/~/+/app/static/demo-cheese-house.html", "The Cheese House"),
     ("https://savasoftware.streamlit.app/~/+/app/static/demo-zonatech.html", "ZonaTech"),
-    ("https://savasoftware.streamlit.app/~/+/app/static/demo-aroma-imperial.html", "Aroma Imperial"),
     ("https://savasoftware.streamlit.app/~/+/app/static/demo-mebelt.html", "Mebelt"),
 ]
 
