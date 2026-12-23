@@ -13,8 +13,8 @@ sys.path.insert(0, str(RAIZ / "tools"))
 import tarjeta_sava  # noqa: E402
 from actualizar_csp import csp_para  # noqa: E402
 
-PAGINAS = sorted([*(RAIZ / "static").glob("pagar-*.html"), *(RAIZ / "static").glob("demo-*.html"),
-                  RAIZ / "static" / "humogrill.html"])
+PAGINAS = sorted(p for p in [*(RAIZ / "static").glob("pagar-*.html"), *(RAIZ / "static").glob("demo-*.html"),
+                             RAIZ / "static" / "humogrill.html"] if p.name not in content.REDIRECTS)
 SIN_PAGO = {demo["slug"] for demo in content.LINK_DEMOS}  # páginas de enlaces: test_demos_enlaces.py
 DOMINIOS = {"wa.me", "www.instagram.com", "www.facebook.com", "www.google.com",
             "apps.apple.com", "play.google.com", "www.tiktok.com", "search.google.com",
@@ -107,7 +107,7 @@ def test_tarjeta_de_sava_igual_en_todas_las_paginas(nombre):
 
 
 def test_ninguna_pagina_se_queda_sin_tarjeta():
-    assert set(tarjeta_sava.PAGINAS) == {p.name for p in (RAIZ / "static").glob("*.html")}
+    assert set(tarjeta_sava.PAGINAS) == {p.name for p in (RAIZ / "static").glob("*.html")} - set(content.REDIRECTS)
 
 
 @pytest.mark.parametrize("pagina", [p for p in PAGINAS if not p.name.startswith("demo-")], ids=lambda p: p.name)
