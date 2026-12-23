@@ -198,6 +198,14 @@ def test_titulos_y_nombres_con_cada_inicial_en_mayuscula():
         assert not re.search(r"(?<![\w])[a-záéíóú]", titulo), titulo
 
 
+def test_se_dice_visita_gratis_y_no_diagnostico():
+    """Pedido de Joseph (23-dic-2026): «diagnóstico» le suena a clínica."""
+    for lang in ("es", "en"):
+        html = unquote(page(run(lang))).lower()
+        assert "diagnóstico" not in html and "assessment" not in html
+        assert ("visita gratis" if lang == "es" else "free visit") in html
+
+
 def test_sin_deslizar_ni_carruseles():
     """Todo se ve con solo bajar: nada se desliza a los lados. Las escenas cambian en su sitio y tienen pausa."""
     css = (Path(APP).parent / "assets" / "style.css").read_text(encoding="utf-8")
