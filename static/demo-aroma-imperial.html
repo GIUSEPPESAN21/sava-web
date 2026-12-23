@@ -8,7 +8,7 @@
 <meta name="format-detection" content="telephone=no">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xJJS2tmHH1x+JKNDD/DMhEH01szV2hEpKd8ISJ0kK+M=' 'sha256-osZzYKjckS7v/II9sEdvssEDw1+X7ILZViyPORmmG8Q='; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'; manifest-src 'none'; worker-src 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types 'none'">
 <script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){}}else{document.documentElement.classList.add('ok-top')}</script>
-<meta name="theme-color" content="#0E1220">
+<meta name="theme-color" content="#0A0A0B">
 <title>Aroma Imperial · Paga y Suma Puntos · Demo</title>
 <meta name="description" content="Demo interactiva de SAVA Software para Aroma Imperial: pago con Bre-B y programa de fidelidad. Datos de ejemplo.">
 <!--
@@ -23,7 +23,7 @@
 -->
 <style>
 html:not(.ok-top) body{display:none}
-:root{--bg:#0E1220;--card:#181E31;--ink:#F6F1E4;--mut:#B9BED0;--line:#36405E;--acc2:#D3A840;--soft:#20273D;--r:24px;--bd:1px solid rgba(211,168,64,.34);--sh:0 14px 34px rgba(0,0,0,.38);--fh:Georgia,"Times New Roman",serif;--nmsize:29px;--herobg:linear-gradient(165deg,#232B45,#0B0E19 78%);--heroink:#F6F1E4;--chipbg:rgba(211,168,64,.16);--chipink:#EBD372;--btn:linear-gradient(120deg,#C89A3A,#EBD372 55%,#D3A840);--btnink:#14100A;--btnsh:0 10px 26px rgba(211,168,64,.26);--dis:#3A425C;--kbg:#0B0E19;--kink:#EBD372;--kline:#D3A840;--inbg:#0F1424;--focus:#EBD372;--demobg:#181E31;--demoink:#D9DDEA;--demoline:#7C6A3A;--numr:50%;--ok:#16A34A}
+:root{--bg:#0A0A0B;--card:#151414;--ink:#FFFFFF;--mut:#D2CEC4;--line:#5C4B22;--acc2:#D3A840;--soft:#211F1B;--r:24px;--bd:1.5px solid rgba(211,168,64,.75);--sh:0 14px 34px rgba(0,0,0,.38);--fh:Georgia,"Times New Roman",serif;--nmsize:29px;--herobg:linear-gradient(165deg,#33290F,#0A0A0B 74%);--heroink:#FFFFFF;--chipbg:#D3A840;--chipink:#14100A;--btn:linear-gradient(120deg,#C89A3A,#EBD372 55%,#D3A840);--btnink:#14100A;--btnsh:0 10px 26px rgba(211,168,64,.26);--dis:#3B3932;--kbg:#000000;--kink:#EBD372;--kline:#D3A840;--inbg:#000000;--focus:#EBD372;--demobg:#151414;--demoink:#F1EDE2;--demoline:#A8873A;--numr:50%;--ok:#16A34A}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
@@ -102,11 +102,11 @@ a.lnk.wa{background:#1FAF55;border-color:#1FAF55;color:#fff}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @keyframes pop{0%{transform:scale(.94)}60%{transform:scale(1.04)}100%{transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-.rays{position:fixed;inset:0;z-index:0;pointer-events:none;background:linear-gradient(58deg,transparent 12%,rgba(211,168,64,.5) 12.1%,transparent 12.3%),linear-gradient(58deg,transparent 84%,rgba(211,168,64,.5) 84.1%,transparent 84.3%),linear-gradient(58deg,transparent 93%,rgba(211,168,64,.3) 93.1%,transparent 93.3%),radial-gradient(420px 320px at 85% 0,#2B3557,transparent 72%)}
+.rays{position:fixed;inset:0;z-index:0;pointer-events:none;background:linear-gradient(58deg,transparent 12%,rgba(211,168,64,.5) 12.1%,transparent 12.3%),linear-gradient(58deg,transparent 84%,rgba(211,168,64,.5) 84.1%,transparent 84.3%),linear-gradient(58deg,transparent 93%,rgba(211,168,64,.3) 93.1%,transparent 93.3%),radial-gradient(420px 320px at 85% 0,#4A3A12,transparent 72%)}
 .logo{width:min(54vw,204px);height:auto;box-shadow:0 16px 40px rgba(0,0,0,.55)}
 .nm span{letter-spacing:.06em;color:#EBD372}
 .bk.main{background:#EBD372;border-color:#EBD372;color:#14100A}
-.pts{margin-top:18px;padding:20px 16px;border-radius:var(--r);text-align:center;background:linear-gradient(160deg,#2A3350,#121729);border:1.5px solid #D3A840;box-shadow:var(--sh);animation:rise .6s ease both}
+.pts{margin-top:18px;padding:20px 16px;border-radius:var(--r);text-align:center;background:linear-gradient(160deg,#3A2E10,#0D0C0B);border:1.5px solid #D3A840;box-shadow:var(--sh);animation:rise .6s ease both}
 .pts h2{font-family:var(--fh);font-size:23px;font-weight:900;color:#EBD372}
 .dots{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:300px;margin:16px auto 14px}
 .dots i{display:grid;place-items:center;aspect-ratio:1;border-radius:50%;font-style:normal;font-family:var(--fh);font-size:24px;font-weight:900;color:#14100A;background:linear-gradient(140deg,#C89A3A,#EBD372 55%,#C89A3A);animation:pop .5s ease both}
