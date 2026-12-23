@@ -27,3 +27,11 @@ def test_la_direccion_anterior_lleva_a_la_nueva():
     for vieja, nueva in content.REDIRECTS.items():
         assert (STATIC / nueva).is_file()
         assert f'content="0;url={nueva}"' in (STATIC / vieja).read_text(encoding="utf-8")
+
+
+def test_redes_con_logo_y_sin_facebook():
+    assert "facebook" not in HTML.lower()
+    redes = HTML.split('class="soc"')[1].split("</div>")[0]
+    assert redes.count("<svg") == redes.count('class="so ') == 3
+    for enlace in ("instagram.com/aroma_imperial_/", "wa.me/573177067265", "google.com/maps/dir/"):
+        assert enlace in redes
