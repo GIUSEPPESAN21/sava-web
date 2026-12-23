@@ -9,7 +9,8 @@ import content
 
 RAIZ = Path(__file__).resolve().parents[1]
 DEMO_PAGES = [RAIZ / "static" / demo["slug"] for demo in content.LOCAL_DEMOS]
-DOMINIOS_PERMITIDOS = {"www.instagram.com", "wa.me", "apps.apple.com", "play.google.com"}
+DOMINIOS_PERMITIDOS = {"www.instagram.com", "wa.me", "apps.apple.com", "play.google.com",
+                       "www.facebook.com", "www.google.com", "sava-fidelizacion.streamlit.app"}
 
 
 def test_registro_de_demos_no_las_presenta_como_clientes():

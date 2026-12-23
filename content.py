@@ -70,6 +70,10 @@ LOCAL_DEMOS = [
      "url": "https://savasoftware.streamlit.app/~/+/app/static/demo-zonatech.html",
      "instagram": "https://www.instagram.com/zona_tech.co/", "location": "Cra. 9 #20-83, Buga",
      "accent": "#ffd21a", "logo": "zonatech-logo.webp", "menu": "ejemplo"},
+    {"name": "Aroma Imperial", "slug": "demo-aroma-imperial.html",
+     "url": "https://savasoftware.streamlit.app/~/+/app/static/demo-aroma-imperial.html",
+     "instagram": "https://www.instagram.com/aroma_imperial_/", "location": "Carrera 9 # 20-22",
+     "accent": "#d3a840", "logo": "aromaimperial-logo.webp", "menu": "no-aplica"},
 ]
 
 # Demos de página de enlaces (redes, ubicación y reseñas de Google), sin pago.
