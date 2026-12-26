@@ -35,6 +35,7 @@ PAGINAS = {
     "demo-mebelt.html": ("#FFFFFF", _QUIERO.format("Mebelt")),
     "demo-redwings.html": ("#E3BF95", _QUIERO.format("Red%20Wings")),
     "demo-zonatech.html": ("#FFD21A", _QUIERO.format("ZonaTech")),
+    "sava-chip.html": ("#1D4ED8", "?text=Hola%20SAVA%2C%20vi%20su%20chip%20todo%20en%20uno%20y%20quiero%20uno%20para%20mi%20negocio."),
     "chip-todo-en-uno-demo.html": ("#E8894A", "?text=Hola%20SAVA%2C%20vi%20la%20demo%20del%20chip%20todo%20en%20uno%20y%20quiero%20uno%20para%20mi%20negocio."),
 }
 
