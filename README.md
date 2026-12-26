@@ -19,6 +19,18 @@ Página web de SAVA Software («SAVA Lleva La Tecnología A Tu Negocio Para Hace
 
 `static/humogrill.html` es la web del restaurante Humo & Grill (carta oficial completa, pedido por WhatsApp al 317 838 5671 y pago con Bre-B). Se ve en `https://savasoftware.streamlit.app/~/+/app/static/humogrill.html`. La llave Bre-B va en `data-llave` del `<main>`: mientras esté vacía, la sección de pago no aparece. Después de editar el script, corre `python tools/actualizar_csp.py static/humogrill.html`.
 
+## Chip «todo en un solo toque» (plantilla)
+
+`static/chip-todo-en-uno-demo.html` es la página que abre el chip NFC de la mesa: **Menú, Pagar con Bre-B, Tarjeta de puntos (SAVA Fidelización), Wi-Fi por QR y Buzón de sugerencias**, con una barra abajo para llegar a cada parte con un toque. La demo usa un negocio inventado («Café Demo SAVA»), la llave `@LLAVE-DEMO` y el WhatsApp de SAVA. Se ve en `https://savasoftware.streamlit.app/~/+/app/static/chip-todo-en-uno-demo.html`.
+
+Página para un cliente nuevo:
+
+1. Copia el archivo como `static/chip-<cliente>.html`.
+2. Cambia **solo** el bloque `DATOS DEL NEGOCIO` (JSON al comienzo): nombre, frase, dirección, llave Bre-B, entidad, titular, WhatsApp del local, enlace de puntos (`?n=<enlace>` de SAVA Fidelización), red y clave del Wi-Fi de invitados (nunca la red interna: la clave se ve en la mesa) y la carta. Cambia el color en `--acento` al comienzo del `<style>`. Quita «Demo de SAVA Software» y el pie de demo. El JSON no lleva `</`.
+3. Agrega la página a `PAGINAS` en `tools/tarjeta_sava.py` (color y texto de WhatsApp), corre `python tools/tarjeta_sava.py` y `python tools/actualizar_csp.py static/chip-<cliente>.html` (el JSON no cambia la CSP; el código sí).
+4. Agrega su prueba en `tests/` copiando `tests/test_chip_todo_en_uno.py` y cambiando los datos de demo por los del cliente.
+5. Agrega su URL a la prueba diaria de páginas: la lista está en `tools/despertar_apps.py`. La demo **no** va en esa lista.
+
 ## Contacto
 
 **Regla de SAVA: la web no muestra precios.** Los botones llevan a WhatsApp (con el mensaje ya escrito) y al chat de Instagram de @savasoftware; la cotización se envía por WhatsApp. La sección **Contacto** reúne todas las opciones: WhatsApp, Instagram, llamada, correo, TikTok, YouTube y LinkedIn. Los colores son los del portal de pago de SAVA: grafito y un solo azul oscuro (#1D4ED8). El verde lleno se reserva para los botones de WhatsApp y el degradado morado, rosado y naranja para los de Instagram. La portada es general (frase, lema y lo que hacemos). Después van el chip **SAVA NFC** (`nfc_steps`) y el programa de inventario (`inv_steps`), cada uno con una escena de tres pasos. La promoción del 15 % es solo de inventario. Los negocios (`biz`) muestran qué les sirve (`fits`) y abren WhatsApp con los datos del local por completar; `value` completa el mensaje. El tiempo de cada escena está en `data-auto` (milisegundos) en `app.py`. En celular, `zoom` en `assets/style.css` aleja toda la vista.
