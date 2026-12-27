@@ -32,7 +32,6 @@ PAGINAS_DE_PAGO = [
     "https://olatata.streamlit.app/~/+/app/static/pagar.html",
     "https://olatata.streamlit.app/~/+/app/static/pagar-buga.html",
     "https://savasoftware.streamlit.app/~/+/app/static/pagar.html",
-    "https://savasoftware.streamlit.app/~/+/app/static/sava-chip.html",
     "https://savasoftware.streamlit.app/~/+/app/static/pagar-applecellpro.html",
     "https://savasoftware.streamlit.app/~/+/app/static/pagar-bugaaccesorios.html",
     "https://savasoftware.streamlit.app/~/+/app/static/pagar-nuwandaplay.html",
