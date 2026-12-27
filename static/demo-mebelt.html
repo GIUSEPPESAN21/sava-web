@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="format-detection" content="telephone=no">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xJJS2tmHH1x+JKNDD/DMhEH01szV2hEpKd8ISJ0kK+M=' 'sha256-LwP4iTJr68bSroFcoEi8JrUE5/A2tZ0AGA8Aao72dN8='; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'; manifest-src 'none'; worker-src 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xJJS2tmHH1x+JKNDD/DMhEH01szV2hEpKd8ISJ0kK+M=' 'sha256-O4GTMzrcKkykYzKLJ27BcS8naV+loPk3sFrn//byPCA='; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'; manifest-src 'none'; worker-src 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types 'none'">
 <script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){}}else{document.documentElement.classList.add('ok-top')}</script>
 <meta name="theme-color" content="#050607">
 <title>Mebelt · Gorras Premium · Demo</title>
@@ -57,12 +57,59 @@ a,button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
 .go svg{flex:none;width:24px;height:24px;padding:3px;border-radius:50%;background:#fff}
 .go:focus-visible{outline-color:#1D4ED8}
 .share{display:block;min-height:48px;margin:18px auto 0;padding:10px 22px;border-radius:99px;border:1.5px solid rgba(255,255,255,.55);background:transparent;color:#fff;font-size:15px;font-weight:700;cursor:pointer}
-.msg{min-height:20px;margin-top:8px;text-align:center;font-size:13.5px;font-weight:600;color:#E5E7EB}
 .note{margin-top:14px;text-align:center;font-size:12.5px;line-height:1.5;color:#C4C8CE}
 @keyframes in{from{opacity:0;transform:scale(.86)}to{opacity:1;transform:none}}
 @keyframes up{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 @keyframes pop{0%{opacity:0;transform:scale(.3)}70%{transform:scale(1.15)}100%{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+html{scroll-behavior:smooth;scroll-padding-top:14px}
+.quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 16px;animation:up .55s .1s ease both}
+.qa{display:flex;align-items:center;gap:12px;min-height:72px;padding:12px 14px;border-radius:18px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.07);color:#fff;font:inherit;text-align:left;text-decoration:none;cursor:pointer;transition:transform .2s,background .2s,border-color .2s}
+.qa:hover,.qa:focus-visible{transform:translateY(-2px);background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.55)}
+.qa:active{transform:scale(.97)}
+.qa i{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:#fff;color:#0B0C0E;box-shadow:0 8px 18px rgba(0,0,0,.4)}
+.qa svg{width:21px;height:21px}
+.qa b{display:block;font-size:15px;font-weight:800;line-height:1.15}
+.qa small{display:block;margin-top:3px;font-size:12px;color:#D1D5DB}
+.box{margin:0 0 14px;padding:20px 16px 18px;border-radius:24px;background:#fff;color:#0B0C0E;box-shadow:0 14px 34px rgba(0,0,0,.45);animation:up .55s ease both}
+.box h2{font-family:Georgia,"Times New Roman",serif;font-size:22px;font-weight:700;line-height:1.2;text-align:center}
+.box .lead{margin-top:6px;font-size:14px;line-height:1.45;color:#4B5563;text-align:center}
+.prog{display:flex;gap:6px;margin:14px 0 2px}
+.prog span{flex:1;height:6px;border-radius:99px;background:#E5E7EB;overflow:hidden}
+.prog span i{display:block;height:100%;width:0;background:#16A34A;transition:width .5s ease}
+.prog span.done i{width:100%}
+.stp{margin-top:12px;padding:14px;border-radius:18px;border:1.5px solid #E5E7EB;transition:border-color .3s,background .3s}
+.stp.done{border-color:rgba(22,163,74,.55);background:#F0FDF4}
+.sh{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:800}
+.sh .n{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#0B0C0E;color:#fff;font-size:14px;transition:background .3s}
+.stp.done .sh .n{background:#16A34A}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 0 4px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:44px;padding:8px 16px;border-radius:99px;border:1.5px solid #D1D5DB;background:#fff;color:#0B0C0E;font-size:14px;font-weight:800;cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+.chip[aria-pressed="true"]{background:#0B0C0E;border-color:#0B0C0E;color:#fff}
+.chip:focus-visible,.opt:focus-visible,.pedir:focus-visible,.qa:focus-visible,summary:focus-visible{outline:3px solid #1D4ED8;outline-offset:2px}
+.prod{margin-top:10px;padding:14px;border-radius:16px;background:#F3F4F6;animation:up .35s ease both}
+.prod h3{font-family:Georgia,"Times New Roman",serif;font-size:19px;font-weight:700}
+.prod p{margin-top:5px;font-size:14px;line-height:1.5;color:#4B5563}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.opt{min-height:52px;padding:8px 10px;border-radius:14px;border:1.5px solid #D1D5DB;background:#fff;color:#0B0C0E;font-size:14.5px;font-weight:800;line-height:1.2;cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+.opt[aria-pressed="true"]{background:#0B0C0E;border-color:#0B0C0E;color:#fff}
+.pedir{display:flex;align-items:center;justify-content:center;gap:9px;min-height:56px;margin-top:12px;padding:10px 14px;border-radius:16px;background:#25D366;color:#06301A;font-size:16px;font-weight:800;text-decoration:none;box-shadow:0 10px 22px rgba(37,211,102,.35);transition:transform .15s}
+.pedir:active{transform:scale(.98)}
+.pedir svg{flex:none;width:22px;height:22px}
+.prev{margin-top:10px;padding:10px 12px;border-radius:12px;border:1px dashed #D1D5DB;font-size:13.5px;line-height:1.45;color:#374151}
+.ex{margin-top:10px;font-size:12.5px;line-height:1.45;color:#6B7280;text-align:center}
+.faq{margin-top:16px}
+.faq h2{margin-bottom:6px}
+details{margin-top:8px;border-radius:14px;border:1px solid #E5E7EB;background:#fff}
+summary{list-style:none;cursor:pointer;min-height:50px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;font-weight:800;font-size:15px}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"+";flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#0B0C0E;color:#fff;font-weight:900;transition:transform .2s}
+details[open] summary:after{transform:rotate(45deg)}
+details p{padding:0 14px 14px;font-size:14px;line-height:1.5;color:#4B5563}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));z-index:9;transform:translate(-50%,140px);padding:12px 18px;border-radius:14px;background:#fff;color:#0B0C0E;font-weight:800;font-size:14px;box-shadow:0 14px 30px rgba(0,0,0,.5);transition:transform .35s cubic-bezier(.2,.8,.2,1);max-width:calc(100% - 32px);text-align:center}
+.toast.on{transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 /*tarjeta-sava*/
 .sava-box{--sc:#FFFFFF;position:relative;isolation:isolate;overflow:hidden;display:block;box-sizing:border-box;width:100%;max-width:400px;margin:18px auto 0;padding:24px 16px 16px;border-radius:22px;border:1px solid rgba(255,255,255,.42);background:radial-gradient(260px 170px at 100% 0,rgba(29,78,216,.62),transparent 72%),radial-gradient(240px 150px at 0 100%,rgba(255,255,255,.17),transparent 72%),linear-gradient(160deg,#0D1117,#1E232B);box-shadow:0 16px 36px rgba(13,17,23,.34);color:#fff;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-style:normal;font-weight:500;letter-spacing:normal;text-transform:none;text-align:left;line-height:1.35}
 .sava-box:before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:linear-gradient(90deg,var(--sc) 0 45%,#1D4ED8 100%)}
@@ -95,6 +142,13 @@ a,button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
   <p class="sub">Envíos nacionales, calidad garantizada y respuesta rápida</p>
 </header>
 
+<nav class="quick" aria-label="Accesos rápidos">
+  <a class="qa" href="#pedido"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15a8 8 0 0 1 16 0z"/><path d="M12 7V5.5M20 15c1.6 0 2.5.6 2.5 1.5H12"/></svg></i><span><b>Arma tu pedido</b><small>Elige tu gorra</small></span></a>
+  <a class="qa" href="#t-rev"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></i><span><b>Califícanos</b><small>Reseña en Google</small></span></a>
+  <a class="qa" href="#enlaces"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></svg></i><span><b>Redes y mapa</b><small>Síguenos y llega</small></span></a>
+  <button class="qa" type="button" id="qa-share"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg></i><span><b>Compartir</b><small>Envía esta página</small></span></button>
+</nav>
+
 <section class="rev" aria-labelledby="t-rev">
   <div class="stars" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 1.8l3.1 6.5 7.1.9-5.2 4.9 1.3 7.1L12 17.7l-6.3 3.5L7 14.1 1.8 9.2l7.1-.9z"/></svg><svg viewBox="0 0 24 24"><path d="M12 1.8l3.1 6.5 7.1.9-5.2 4.9 1.3 7.1L12 17.7l-6.3 3.5L7 14.1 1.8 9.2l7.1-.9z"/></svg><svg viewBox="0 0 24 24"><path d="M12 1.8l3.1 6.5 7.1.9-5.2 4.9 1.3 7.1L12 17.7l-6.3 3.5L7 14.1 1.8 9.2l7.1-.9z"/></svg><svg viewBox="0 0 24 24"><path d="M12 1.8l3.1 6.5 7.1.9-5.2 4.9 1.3 7.1L12 17.7l-6.3 3.5L7 14.1 1.8 9.2l7.1-.9z"/></svg><svg viewBox="0 0 24 24"><path d="M12 1.8l3.1 6.5 7.1.9-5.2 4.9 1.3 7.1L12 17.7l-6.3 3.5L7 14.1 1.8 9.2l7.1-.9z"/></svg></div>
   <h2 id="t-rev">¿Cómo Te Fue Con Nosotros?</h2>
@@ -102,28 +156,96 @@ a,button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
   <a class="go" id="resena" href="https://search.google.com/local/writereview?placeid=ChIJDX4YoSjnOY4Rsn7fY9uoMQQ" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.6 12.3c0-.8-.1-1.5-.2-2.3H12v4.3h5.9a5 5 0 0 1-2.2 3.3v2.8h3.6c2.1-1.9 3.3-4.8 3.3-8.1z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.8c-1 .7-2.2 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2.2v2.8A11 11 0 0 0 12 23z"/><path fill="#FBBC04" d="M5.8 14.1a6.6 6.6 0 0 1 0-4.2V7.1H2.2a11 11 0 0 0 0 9.8z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.6l3.2-3.1A11 11 0 0 0 2.2 7.1l3.6 2.8C6.7 7.3 9.1 5.4 12 5.4z"/></svg>Dejar mi reseña en Google</a>
 </section>
 
-<nav class="list" aria-label="Enlaces de Mebelt">
+<section class="box" id="pedido" aria-labelledby="t-ped" data-wa="573181200680">
+  <h2 id="t-ped">Arma Tu Pedido</h2>
+  <p class="lead">En tres toques nos llega tu mensaje por WhatsApp, listo.</p>
+  <div class="prog" aria-hidden="true"><span id="p1"><i></i></span><span id="p2"><i></i></span><span id="p3"><i></i></span></div>
+
+  <div class="stp" id="s1">
+    <div class="sh"><span class="n">1</span>Elige el estilo</div>
+    <div class="chips" id="chips" role="group" aria-label="Estilos de gorra"></div>
+    <div class="prod" id="prod" aria-live="polite"><h3 id="pr-n">Toca un estilo</h3><p id="pr-d">Te mostramos cómo es y lo sumamos a tu mensaje.</p></div>
+  </div>
+
+  <div class="stp" id="s2">
+    <div class="sh"><span class="n">2</span>¿Cómo la recibes?</div>
+    <div class="opts" id="opts" role="group" aria-label="Forma de entrega">
+      <button type="button" class="opt" data-v="con envío a mi ciudad" aria-pressed="false">Envío nacional</button>
+      <button type="button" class="opt" data-v="para recogerla en Buga" aria-pressed="false">La recojo en Buga</button>
+    </div>
+  </div>
+
+  <div class="stp" id="s3">
+    <div class="sh"><span class="n">3</span>Escríbenos</div>
+    <p class="prev" id="prev"></p>
+    <a class="pedir" id="pedir" href="https://wa.me/573181200680?text=Hola%20Mebelt%2C%20quiero%20ver%20las%20gorras%20disponibles." target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1.7-5A8.5 8.5 0 1 1 8 19.3L3 21z"/><path d="M9 10c0 3 2 5 5 5l1.3-1.3-2-1-1 .8c-1-.4-1.8-1.2-2.2-2.2l.8-1-1-2L9 10z"/></svg><span>Pedir por WhatsApp</span></a>
+  </div>
+  <p class="ex">Estilos de ejemplo. En la versión real van los modelos de Mebelt.</p>
+</section>
+
+<nav class="list" id="enlaces" aria-label="Enlaces de Mebelt">
   <a class="b ig" href="https://www.instagram.com/mebelt.col/" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.3" cy="6.7" r=".9" fill="currentColor"/></svg><span><b>Instagram</b><small>Mira las gorras en @mebelt.col</small></span></a>
   <a class="b wa" href="https://wa.me/573181200680?text=Hola%20Mebelt%2C%20quiero%20ver%20las%20gorras%20disponibles." target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1.7-5A8.5 8.5 0 1 1 8 19.3L3 21z"/><path d="M9 10c0 3 2 5 5 5l1.3-1.3-2-1-1 .8c-1-.4-1.8-1.2-2.2-2.2l.8-1-1-2L9 10z"/></svg><span><b>WhatsApp</b><small>Pregunta por tu gorra y tu envío</small></span></a>
   <a class="b fb" href="https://www.facebook.com/search/pages/?q=Mebelt%20Shop%20COL" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.6 22v-8.2h2.8l.5-3.4h-3.3V8.2c0-1 .4-1.7 1.8-1.7H17V3.4c-.3 0-1.2-.1-2.3-.1-2.700 0-4.400 1.600-4.400 4.500v2.600H7.300v3.400h3V22z"/></svg><span><b>Facebook</b><small>Mebelt Shop COL</small></span></a>
   <a class="b" href="https://www.google.com/maps/dir/?api=1&amp;destination=Mebelt%2C%20Cra.%2013%20%23%2010-27%2C%20Guadalajara%20de%20Buga&amp;destination_place_id=ChIJDX4YoSjnOY4Rsn7fY9uoMQQ" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s7.500-6.600 7.500-12.300A7.500 7.500 0 0 0 4.500 9.700C4.500 15.400 12 22 12 22z"/><circle cx="12" cy="9.700" r="2.700"/></svg><span><b>Cómo Llegar</b><small>Cra. 13 # 10-27, Buga</small></span></a>
 </nav>
 
+<section class="box faq" aria-labelledby="t-faq">
+  <h2 id="t-faq">Preguntas Frecuentes</h2>
+  <details><summary>¿Hacen envíos?</summary><p>Sí, hacemos envíos nacionales. Escríbenos por WhatsApp y te contamos el costo y el tiempo de entrega a tu ciudad.</p></details>
+  <details><summary>¿Dónde están?</summary><p>En la Cra. 13 # 10-27, Buga. Toca «Cómo Llegar» y Google Maps te guía.</p></details>
+  <details><summary>¿Cómo hago mi pedido?</summary><p>Arma tu pedido arriba: eliges el estilo y cómo la recibes, y nos llega tu mensaje por WhatsApp. Ahí te mostramos los modelos disponibles.</p></details>
+  <details><summary>¿Cómo dejo mi reseña?</summary><p>Toca «Dejar mi reseña en Google»: se abre directo la ventana para calificarnos.</p></details>
+  <details><summary>¿Esta página cobra o guarda mis datos?</summary><p>No. Es una página de muestra: no cobra y no guarda nada. Tu mensaje solo sale por WhatsApp si tú lo envías.</p></details>
+</section>
+
 <button type="button" class="share" id="share">Compartir esta página</button>
-<p class="msg" id="msg" role="status" aria-live="polite"></p>
 
 <p class="note">Página de muestra: no procesa pagos y no se envía ningún dato.</p>
 <!--tarjeta-sava--><div class="sava-box"><div class="sava-id"><img src="sava-logo-tarjeta.png" alt="Logo de SAVA" width="480" height="157" loading="lazy"><span class="sava-txt"><span class="sava-por">Hecho por</span><span class="sava-nom">SAVA Software</span></span></div><span class="sava-lema">SAVA Lleva La Tecnología A Tu Negocio Para Hacerlo Crecer</span><div class="sava-btns"><a class="sava" href="https://wa.me/573222074527?text=Hola%20SAVA%2C%20vi%20la%20demo%20de%20Mebelt%20y%20quiero%20algo%20as%C3%AD%20para%20mi%20negocio." target="_blank" rel="noopener noreferrer" aria-label="Escribir a SAVA Software por WhatsApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1.7-5A8.5 8.5 0 1 1 8 19.3L3 21z"/><path d="M9 10c0 3 2 5 5 5l1.3-1.3-2-1-1 .8c-1-.4-1.8-1.2-2.2-2.2l.8-1-1-2L9 10z"/></svg><span><span>WhatsApp</span>Da clic aquí</span></a><a class="sava-ig" href="https://www.instagram.com/savasoftware" target="_blank" rel="noopener noreferrer" aria-label="Ver el Instagram de SAVA Software"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg><span><span>Instagram</span>Da clic aquí</span></a></div></div><!--fin-tarjeta-sava-->
 </main>
+<p class="toast" id="toast" role="status" aria-live="polite"></p>
 <script>
 (function(){
-var b=document.getElementById('share'),m=document.getElementById('msg');
-b.addEventListener('click',function(){
+var $=function(i){return document.getElementById(i)};
+var tt;function toast(t){var e=$('toast');e.textContent=t;e.className='toast on';clearTimeout(tt);tt=setTimeout(function(){e.className='toast'},2600)}
+function compartir(){
  var u=window.location.href;
  if(navigator.share){navigator.share({title:'Mebelt · Gorras Premium',url:u}).catch(function(){});return}
- if(navigator.clipboard){navigator.clipboard.writeText(u).then(function(){m.textContent='Enlace copiado'},function(){m.textContent=u});return}
- m.textContent=u;
-});
+ if(navigator.clipboard){navigator.clipboard.writeText(u).then(function(){toast('Enlace copiado')},function(){toast(u)});return}
+ toast(u);
+}
+$('share').addEventListener('click',compartir);$('qa-share').addEventListener('click',compartir);
+var ped=$('pedido'),WA=ped.getAttribute('data-wa').replace(/\D/g,'');
+function done(n){$('s'+n).className='stp done';$('p'+n).className='done'}
+var E=[
+ {n:'Visera curva',m:'de visera curva',d:'La clásica: va con todo y te protege del sol.'},
+ {n:'Visera plana',m:'de visera plana',d:'Estilo urbano, con la visera recta.'},
+ {n:'Trucker',m:'trucker',d:'Con malla atrás, fresca para el calor.'},
+ {n:'Para regalar',m:'para regalar',d:'Cuéntanos para quién es y te ayudamos a escoger.'}
+];
+var estilo=null,entrega=null;
+function msg(){
+ if(estilo===null&&!entrega)return 'Hola Mebelt, quiero ver las gorras disponibles.';
+ var t='Hola Mebelt, me interesa una gorra'+(estilo===null?'':' '+E[estilo].m);
+ if(entrega)t+=', '+entrega;
+ return t+'. ¿Qué modelos tienen disponibles?';
+}
+function upd(){$('prev').textContent='Tu mensaje: «'+msg()+'»';$('pedir').href='https://wa.me/'+WA+'?text='+encodeURIComponent(msg())}
+var chips=$('chips');
+function show(i){
+ var e=E[i];$('pr-n').textContent=e.n;$('pr-d').textContent=e.d;
+ var box=$('prod');box.style.animation='none';void box.offsetWidth;box.style.animation='';
+ Array.prototype.forEach.call(chips.children,function(c,j){c.setAttribute('aria-pressed',j===i?'true':'false')});
+ estilo=i;done(1);upd();
+}
+E.forEach(function(e,i){var c=document.createElement('button');c.type='button';c.className='chip';c.textContent=e.n;c.setAttribute('aria-pressed','false');c.addEventListener('click',function(){show(i)});chips.appendChild(c)});
+Array.prototype.forEach.call($('opts').children,function(o){o.addEventListener('click',function(){
+ Array.prototype.forEach.call($('opts').children,function(x){x.setAttribute('aria-pressed',x===o?'true':'false')});
+ entrega=o.getAttribute('data-v');done(2);upd();
+})});
+$('pedir').addEventListener('click',function(){done(3)});
+upd();
 })();
 </script>
 </body>
