@@ -5,7 +5,7 @@
 <meta name="referrer" content="no-referrer">
 <meta name="format-detection" content="telephone=no">
 <meta name="theme-color" content="#0D1117">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xJJS2tmHH1x+JKNDD/DMhEH01szV2hEpKd8ISJ0kK+M=' 'sha256-mVpc+7wUMtX6KarBVObqH8ZzwAgvjXQmWCWmsdnMn+0='; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'; manifest-src 'none'; worker-src 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xJJS2tmHH1x+JKNDD/DMhEH01szV2hEpKd8ISJ0kK+M=' 'sha256-cpEpCkDWb5y6j/cY5qPH50Jmss+jRNMOe5mfSaMOlsg='; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'; manifest-src 'none'; worker-src 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types 'none'">
 <script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){}}else{document.documentElement.classList.add('ok-top')}</script>
 <title>Paga con Bre-B · SAVA Software</title>
 <style>
@@ -89,6 +89,13 @@ input:focus{outline:none;border-color:var(--blue);background:#fff}
 .pg[aria-pressed="true"]{border-color:var(--blue);background:linear-gradient(160deg,#fff,var(--soft));box-shadow:0 10px 24px rgba(29,78,216,.18)}
 .pg[aria-pressed="true"] i{background:var(--blue);color:#fff}
 .pg:focus-visible{outline:3px solid var(--dark);outline-offset:2px}
+.pg{position:relative;overflow:hidden}
+.pg.run:after{content:"";position:absolute;left:0;bottom:0;height:4px;width:100%;background:var(--blue);transform-origin:left;animation:fill 3s linear both}
+.phead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.auto{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 14px;border-radius:99px;border:1.5px solid var(--line);background:#fff;font:inherit;font-size:13px;font-weight:800;color:var(--ink);cursor:pointer}
+.auto[hidden]{display:none}
+.auto svg{width:14px;height:14px}
+.auto:focus-visible{outline:3px solid var(--dark);outline-offset:2px}
 .prod .ideal{margin:8px 0 2px;font-size:14px}
 .ideal span{display:inline-block;padding:2px 8px;border-radius:99px;background:var(--dark);color:#fff;font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;margin-right:4px}
 .prod .here{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:#ECFDF3;color:var(--okd);font-size:13.5px;font-weight:700}
@@ -120,6 +127,7 @@ footer{max-width:480px;padding:0 14px 30px}
 @keyframes ping{0%{box-shadow:0 0 0 0 rgba(34,197,94,.6)}100%{box-shadow:0 0 0 10px rgba(34,197,94,0)}}
 @keyframes sweep{from{background-position:100% 0}to{background-position:-150% 0}}
 @keyframes pop{0%{opacity:0;transform:scale(.6)}70%{opacity:1;transform:scale(1.1)}100%{transform:none}}
+@keyframes fill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @keyframes fade{from{opacity:0;translate:0 6px}to{opacity:1;translate:0 0}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation:none!important;transition:none!important}}
 /*tarjeta-sava*/
@@ -205,7 +213,7 @@ footer{max-width:480px;padding:0 14px 30px}
 
 <section class="card" id="programas" aria-labelledby="t-prog">
 <h2 id="t-prog">¿Qué programa es para tu negocio?</h2>
-<p class="hint">Toca uno y mira qué hace, para quién es y pruébalo.</p>
+<div class="phead"><p class="hint">Cambian solos cada 3 segundos. Toca uno para verlo con calma.</p><button type="button" class="auto" id="pr-auto" aria-pressed="false" hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path id="pr-auto-i" d="M7 5h3v14H7zM14 5h3v14h-3z"/></svg><span id="pr-auto-t">Pausar</span></button></div>
 <div class="pgrid" id="pgrid" role="group" aria-label="Programas de SAVA">
 <button type="button" class="pg" data-i="0"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a8 8 0 0 1 0 8M10 6a12 12 0 0 1 0 12M14 4a16 16 0 0 1 0 16"/></svg></i><b>NFC</b><small>Cobra con un toque</small></button>
 <button type="button" class="pg" data-i="1"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h2l2.4 12h11.2L21 7H6"/><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/></svg></i><b>Basic</b><small>Vende y cuadra caja</small></button>
@@ -283,8 +291,9 @@ var P=[
  {n:'SAVA Fidelización',d:'Tus clientes vuelven: sellos o puntos por cada compra, sin descargar apps.',i:'Negocios con clientes que compran seguido',l:['Sellos según el valor de la compra','Premios por escalas: uno rápido o uno mejor','Recordatorios por WhatsApp a cada cliente'],u:'https://sava-fidelizacion.streamlit.app/NFC?vista=cliente'}
 ];
 var grid=$('pgrid'),btns=grid.querySelectorAll('.pg');
-function show(i){
- var p=P[i];$('pr-n').textContent=p.n;$('pr-d').textContent=p.d;$('pr-i').textContent=p.i;
+var cur=0;
+function show(i,solo){
+ cur=i;var p=P[i];$('prod').setAttribute('aria-live',solo?'off':'polite');$('pr-n').textContent=p.n;$('pr-d').textContent=p.d;$('pr-i').textContent=p.i;
  var ul=$('pr-l');while(ul.firstChild)ul.removeChild(ul.firstChild);
  p.l.forEach(function(x){var li=document.createElement('li');li.textContent=x;ul.appendChild(li)});
  var box=$('prod');box.style.animation='none';void box.offsetWidth;box.style.animation='';
@@ -294,7 +303,39 @@ function show(i){
  $('pr-wa-t').textContent='Quiero saber más de '+p.n;
  Array.prototype.forEach.call(btns,function(c,j){c.setAttribute('aria-pressed',j===i?'true':'false')});
 }
-Array.prototype.forEach.call(btns,function(c){c.addEventListener('click',function(){show(+c.getAttribute('data-i'))})});
-show(0);
+// Rotación automática: cambia de programa cada 3 s y se detiene mientras el usuario lo usa.
+var SEG=3000,ESPERA=10000,quieto=false,sobre=false,foco=false,visto=true,hasta=0,tm;
+var mueve=!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+var sec=$('programas'),pa=$('pr-auto');
+function puede(){return mueve&&!quieto&&!sobre&&!foco&&visto&&!document.hidden}
+function barra(on){
+ Array.prototype.forEach.call(btns,function(c){c.classList.remove('run')});
+ if(on){var c=btns[cur];void c.offsetWidth;c.classList.add('run')}
+}
+function ciclo(){
+ clearTimeout(tm);
+ var w=hasta-Date.now();
+ if(w>0){barra(false);tm=setTimeout(ciclo,w);return}
+ if(!puede()){barra(false);return}
+ barra(true);
+ tm=setTimeout(function(){if(puede()){show((cur+1)%P.length,true)}ciclo()},SEG);
+}
+Array.prototype.forEach.call(btns,function(c){c.addEventListener('click',function(){hasta=Date.now()+ESPERA;show(+c.getAttribute('data-i'));ciclo()})});
+if(mueve){
+ pa.hidden=false;
+ pa.addEventListener('click',function(){
+  quieto=!quieto;pa.setAttribute('aria-pressed',quieto?'true':'false');
+  $('pr-auto-t').textContent=quieto?'Reanudar':'Pausar';
+  $('pr-auto-i').setAttribute('d',quieto?'M8 5v14l11-7z':'M7 5h3v14H7zM14 5h3v14h-3z');
+  hasta=0;ciclo();
+ });
+ sec.addEventListener('pointerenter',function(e){if(e.pointerType==='mouse'){sobre=true;ciclo()}});
+ sec.addEventListener('pointerleave',function(e){if(e.pointerType==='mouse'){sobre=false;ciclo()}});
+ sec.addEventListener('focusin',function(e){var t=e.target,k=false;try{k=t.matches(':focus-visible')&&t!==pa}catch(x){}foco=k;ciclo()});
+ sec.addEventListener('focusout',function(e){if(!e.relatedTarget||!sec.contains(e.relatedTarget)){foco=false;ciclo()}});
+ document.addEventListener('visibilitychange',ciclo);
+ if('IntersectionObserver' in window){new IntersectionObserver(function(es){visto=es[0].isIntersecting;ciclo()},{threshold:0.3}).observe(sec)}
+}
+show(0,true);ciclo();
 })();
 </script></body></html>

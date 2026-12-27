@@ -68,3 +68,28 @@ def test_sin_codigo_peligroso_ni_recursos_de_terceros():
 def test_dos_scripts_con_hash_en_la_csp():
     sin_comentarios = re.sub(r"<!--.*?-->", "", HTML, flags=re.DOTALL)
     assert len(re.findall(r"<script\b", sin_comentarios)) == len(re.findall(r"'sha256-", HTML)) == 2
+
+
+def test_programas_rotan_solos_cada_3_segundos():
+    # Pedido de Joseph (27-dic-2026): "¿qué programa es para tu negocio?" cambia solo cada 3 segundos.
+    assert "SEG=3000" in HTML
+    assert "show((cur+1)%P.length,true)" in HTML
+    assert "@keyframes fill" in HTML and "animation:fill 3s linear" in HTML, "barra de avance de 3 s"
+
+
+def test_rotacion_se_detiene_cuando_el_usuario_interactua():
+    # Al tocar un programa espera antes de seguir, y se puede pausar con un botón (WCAG 2.2.2).
+    assert "hasta=Date.now()+ESPERA" in HTML
+    assert 'id="pr-auto"' in HTML and 'aria-pressed="false"' in HTML and ">Pausar<" in HTML
+    for evento in ("pointerenter", "pointerleave", "focusin", "focusout", "visibilitychange", "IntersectionObserver"):
+        assert evento in HTML, evento
+    # Con movimiento reducido no rota: el botón queda oculto.
+    assert "prefers-reduced-motion: reduce" in HTML and "pa.hidden=false" in HTML
+    # El lector de pantalla no anuncia cada cambio automático, solo los que elige el usuario.
+    assert "setAttribute('aria-live',solo?'off':'polite')" in HTML
+
+
+def test_sin_pago_con_tarjeta_por_ahora():
+    # 27-dic-2026: el enlace de pago con tarjeta o PSE queda fuera por ahora.
+    for x in ("wompi", "checkout.wompi", "PSE"):
+        assert x.lower() not in HTML.lower(), x
