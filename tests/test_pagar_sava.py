@@ -93,3 +93,13 @@ def test_sin_pago_con_tarjeta_por_ahora():
     # 27-dic-2026: el enlace de pago con tarjeta o PSE queda fuera por ahora.
     for x in ("wompi", "checkout.wompi", "PSE"):
         assert x.lower() not in HTML.lower(), x
+
+
+def test_pensada_primero_para_el_celular():
+    # Pedido de Joseph (27-dic-2026): más amigable en el celular, toques cómodos y poco espacio vacío.
+    assert "@media (max-width:420px)" in HTML
+    assert "touch-action:manipulation" in HTML
+    assert ".key{font-size:clamp(" in HTML and "white-space:nowrap" in HTML, "la llave no se parte en pantallas pequeñas"
+    # Ningún botón o enlace táctil por debajo de 44 px de alto
+    for alto in re.findall(r"min-height:(\d+)px", HTML):
+        assert int(alto) >= 44, alto
