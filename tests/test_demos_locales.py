@@ -66,13 +66,6 @@ def test_red_wings_tiene_carta_interactiva_de_ejemplo():
         assert 'id="cartbar"' in html and 'id="pedido"' in html, name
 
 
-def test_cafe_cero_y_cheese_house_dividen_la_cuenta_sin_carta():
-    for slug in ("demo-cafe-cero.html", "demo-cheese-house.html"):
-        html = (RAIZ / "static" / slug).read_text(encoding="utf-8")
-        assert "var MENU=[];" in html, slug
-        assert 'id="split"' in html and 'id="cartbar"' not in html, slug
-
-
 def test_datos_de_pago_son_de_ejemplo_y_el_whatsapp_es_de_sava():
     """Ley 1581 y llave personal: una demo nunca lleva la llave ni el WhatsApp reales de un local."""
     for path in DEMO_PAGES:

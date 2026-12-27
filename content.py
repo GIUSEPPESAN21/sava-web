@@ -58,18 +58,6 @@ LOCAL_DEMOS = [
      "url": "https://savasoftware.streamlit.app/~/+/app/static/demo-redwings.html",
      "instagram": "https://www.instagram.com/redwingsbga/", "location": "Buga",
      "accent": "#b8271c", "logo": "redwings-logo.png", "menu": "ejemplo"},
-    {"name": "Café Cero", "slug": "demo-cafe-cero.html",
-     "url": "https://savasoftware.streamlit.app/~/+/app/static/demo-cafe-cero.html",
-     "instagram": "https://www.instagram.com/cafe.cerobuga/", "location": "Calle 0 sur con Carrera 6 esquina, Buga",
-     "accent": "#6b4a3a", "logo": "cafecero-logo.png", "menu": "no-aplica"},
-    {"name": "The Cheese House", "slug": "demo-cheese-house.html",
-     "url": "https://savasoftware.streamlit.app/~/+/app/static/demo-cheese-house.html",
-     "instagram": "https://www.instagram.com/the_cheese_house_losquesudos/", "location": "",
-     "accent": "#ffd21f", "logo": "cheesehouse-logo.png", "menu": "no-aplica"},
-    {"name": "ZonaTech", "slug": "demo-zonatech.html",
-     "url": "https://savasoftware.streamlit.app/~/+/app/static/demo-zonatech.html",
-     "instagram": "https://www.instagram.com/zona_tech.co/", "location": "Cra. 9 #20-83, Buga",
-     "accent": "#ffd21a", "logo": "zonatech-logo.webp", "menu": "ejemplo"},
 ]
 
 # Demos que ya son páginas definitivas: la dirección anterior solo lleva a la nueva.
