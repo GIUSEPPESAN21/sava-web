@@ -172,3 +172,36 @@ def test_flujos_con_permisos_minimos():
 
 def test_robot_cubre_la_app_de_fidelizacion():
     assert '"https://sava-fidelizacion.streamlit.app/"' in ROBOT
+
+
+def test_pagina_que_tropieza_una_vez_se_reintenta(monkeypatch):
+    """Un tropiezo pasajero de Streamlit no debe contar como falla."""
+    robot = _cargar_robot(monkeypatch)
+    intentos = {}
+
+    def falsa_revision(_page, url, _texto):
+        intentos[url] = intentos.get(url, 0) + 1
+        return (url != "lenta" or intentos[url] >= 2), "ok"
+
+    fallas = robot.revisar_paginas(None, [("rapida", "x"), ("lenta", "x")], falsa_revision)
+    assert fallas == [] and intentos == {"rapida": 1, "lenta": 2}
+    assert robot.revisar_paginas(None, [("caida", "x")], lambda *_: (False, "HTTP 404")) == [("caida", "HTTP 404")]
+
+
+def test_en_github_una_falla_no_manda_correo(monkeypatch, tmp_path):
+    """Pedido de Joseph (27 dic 2026): sin correos de "Run failed"; la falla queda como aviso en la corrida."""
+    robot = _cargar_robot(monkeypatch)
+    resumen = tmp_path / "resumen.md"
+    entorno = {"GITHUB_ACTIONS": "true", "GITHUB_STEP_SUMMARY": str(resumen)}
+    assert robot.reportar([("https://x.test/a.html", "HTTP 404")], entorno) == 0
+    assert "https://x.test/a.html" in resumen.read_text(encoding="utf-8")
+    assert robot.reportar([], entorno) == 0
+    # Fuera de GitHub (a mano) sí termina con error
+    assert robot.reportar([("https://x.test/a.html", "HTTP 404")], {}) == 1
+
+
+def test_pasos_del_robot_no_ponen_la_corrida_en_rojo():
+    for paso in ("Instalar navegador", "Despertar apps y verificar páginas de pago",
+                 "Lanzar la siguiente corrida (si nadie más lo hizo)"):
+        bloque = FLUJO.split(f"- name: {paso}\n", 1)[1].split("\n      - name:", 1)[0]
+        assert "continue-on-error: true" in bloque, paso

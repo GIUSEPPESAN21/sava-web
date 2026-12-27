@@ -47,7 +47,9 @@ sin el permiso de Actions; un 404, URL mal escrita.
 ## Paso 3. Comprobar
 
 En GitHub → pestaña **Actions** del repo deben aparecer corridas "workflow_dispatch" cada
-hora. Si el robot encuentra una app caída, la corrida termina en rojo y GitHub avisa por correo.
+hora. Si el robot encuentra una app caída o una página que no carga, la corrida queda en verde
+con un aviso amarillo y la lista en su resumen (desde el 27 dic 2026, para no llenar el correo
+con "Run failed"). Los otros robots siguen despertando las apps.
 
 ## Recordatorio
 
