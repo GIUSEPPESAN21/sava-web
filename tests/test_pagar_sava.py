@@ -46,7 +46,8 @@ def test_enlaces_externos_aislados_y_conocidos():
     assert '<a class="sava" href="https://wa.me/573222074527" target="_blank" rel="noopener noreferrer"' in HTML
     assert '<a class="sava-ig" href="https://www.instagram.com/savasoftware" target="_blank" rel="noopener noreferrer"' in HTML
     assert set(re.findall(r"https://([a-z0-9.-]+)", HTML)) <= {"wa.me", "www.instagram.com", "apps.apple.com",
-                                                              "play.google.com", "sava-fidelizacion.streamlit.app"}
+                                                              "play.google.com", "sava-fidelizacion.streamlit.app",
+                                                              "sava-basic.streamlit.app", "sava-stock.streamlit.app"}
 
 
 def test_lleva_a_la_tarjeta_de_puntos_de_sava():
