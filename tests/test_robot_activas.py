@@ -205,3 +205,8 @@ def test_pasos_del_robot_no_ponen_la_corrida_en_rojo():
                  "Lanzar la siguiente corrida (si nadie más lo hizo)"):
         bloque = FLUJO.split(f"- name: {paso}\n", 1)[1].split("\n      - name:", 1)[0]
         assert "continue-on-error: true" in bloque, paso
+
+
+def test_robot_cubre_sava_master():
+    """SAVA Master se dormía porque no estaba en la lista (27 dic 2026)."""
+    assert '"https://sava-master.streamlit.app/"' in ROBOT
