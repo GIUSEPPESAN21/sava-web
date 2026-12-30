@@ -25,6 +25,7 @@ PAGINAS = {
     "pagar-almacenadictos.html": ("#D9B25B", ""),
     "pagar-applecellpro.html": ("#D7A350", ""),
     "pagar-aromaimperial.html": ("#D3A840", ""),
+    "pagar-lafabricadetufragancia.html": ("#D3A840", ""),
     "pagar-bugaaccesorios.html": ("#F2B72E", ""),
     "pagar-forromotos.html": ("#F8F303", ""),
     "pagar-nuwandaplay.html": ("#5CFF3A", ""),
