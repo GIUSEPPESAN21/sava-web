@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="format-detection" content="telephone=no">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xJJS2tmHH1x+JKNDD/DMhEH01szV2hEpKd8ISJ0kK+M=' 'sha256-bcmVotcpOFCnK5PMOOSMBeI4vMLDcYGuXECtVkooHo4='; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'; manifest-src 'none'; worker-src 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xJJS2tmHH1x+JKNDD/DMhEH01szV2hEpKd8ISJ0kK+M=' 'sha256-pCrqHraOzkOmLBxPtgV70NGZhI7GxYz/bxpYSqNvsIo='; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'; manifest-src 'none'; worker-src 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types 'none'">
 <script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){}}else{document.documentElement.classList.add('ok-top')}</script>
 <meta name="theme-color" content="#FFFFFF">
 <title>Paga con Bre-B · La Fábrica de tu Fragancia</title>
@@ -214,8 +214,8 @@ input[type=text]{border-color:#A67C22}
 
 <section class="pts" aria-labelledby="t-pts">
   <h2 id="t-pts">Premio De Fidelidad</h2>
-  <div class="dots" id="dots"><button type="button" aria-label="Sello 1 de muestra" aria-pressed="false">1<img src="lafabricadetufragancia-logo.webp" alt="" width="720" height="720"></button><button type="button" aria-label="Sello 2 de muestra" aria-pressed="false">2<img src="lafabricadetufragancia-logo.webp" alt="" width="720" height="720"></button><button type="button" aria-label="Sello 3 de muestra" aria-pressed="false">3<img src="lafabricadetufragancia-logo.webp" alt="" width="720" height="720"></button><button type="button" aria-label="Sello 4 de muestra" aria-pressed="false">4<img src="lafabricadetufragancia-logo.webp" alt="" width="720" height="720"></button><button type="button" aria-label="Sello 5 de muestra" aria-pressed="false">5<img src="lafabricadetufragancia-logo.webp" alt="" width="720" height="720"></button><button type="button" aria-label="Sello 6 de muestra" aria-pressed="false">6<img src="lafabricadetufragancia-logo.webp" alt="" width="720" height="720"></button><button type="button" aria-label="Sello 7 de muestra" aria-pressed="false">7<img src="lafabricadetufragancia-logo.webp" alt="" width="720" height="720"></button><button type="button" aria-label="Sello 8 de muestra" aria-pressed="false">8<img src="lafabricadetufragancia-logo.webp" alt="" width="720" height="720"></button></div>
-  <p class="demo" id="demo" role="status">Toca los sellos y mira cómo ganas.</p>
+  <div class="dots" id="dots"><button type="button" class="on" aria-label="Sello 1 de muestra" aria-pressed="true">1<img src="lafabricadetufragancia-logo.webp" alt="" width="720" height="720"></button><button type="button" class="on" aria-label="Sello 2 de muestra" aria-pressed="true">2<img src="lafabricadetufragancia-logo.webp" alt="" width="720" height="720"></button><button type="button" class="on" aria-label="Sello 3 de muestra" aria-pressed="true">3<img src="lafabricadetufragancia-logo.webp" alt="" width="720" height="720"></button><button type="button" class="on" aria-label="Sello 4 de muestra" aria-pressed="true">4<img src="lafabricadetufragancia-logo.webp" alt="" width="720" height="720"></button><button type="button" class="on" aria-label="Sello 5 de muestra" aria-pressed="true">5<img src="lafabricadetufragancia-logo.webp" alt="" width="720" height="720"></button><button type="button" class="on" aria-label="Sello 6 de muestra" aria-pressed="true">6<img src="lafabricadetufragancia-logo.webp" alt="" width="720" height="720"></button><button type="button" class="on" aria-label="Sello 7 de muestra" aria-pressed="true">7<img src="lafabricadetufragancia-logo.webp" alt="" width="720" height="720"></button><button type="button" class="on" aria-label="Sello 8 de muestra" aria-pressed="true">8<img src="lafabricadetufragancia-logo.webp" alt="" width="720" height="720"></button></div>
+  <p class="demo" id="demo" role="status">Toca la tarjeta y mira cómo se llena.</p>
   <p>Completa 8 sellos y reclama un perfume de 30 ml, con la fragancia que desees, totalmente gratis.</p>
   <a class="gold" href="https://sava-fidelizacion.streamlit.app/?n=la-fabrica-de-tu-fragancia" target="_blank" rel="noopener noreferrer">Ver mis sellos</a>
 </section>
@@ -374,22 +374,22 @@ hero.addEventListener('pointermove',function(e){
 ['pointerleave','pointerup','pointercancel'].forEach(function(n){hero.addEventListener(n,function(){lg.style.setProperty('--ry','0deg');lg.style.setProperty('--rx','0deg')})});
 
 /* tarjeta de muestra: se toca y se sella */
-var MUESTRA=4,dots=$('dots'),ss=Array.prototype.slice.call(dots.querySelectorAll('button')),puestos=0,demo=$('demo'),espera=0;
+var dots=$('dots'),ss=Array.prototype.slice.call(dots.querySelectorAll('button')),puestos=0,demo=$('demo');
 function sigue(){ss.forEach(function(s,i){s.classList.toggle('on',i<puestos);s.classList.toggle('sig',i===puestos);s.setAttribute('aria-pressed',i<puestos?'true':'false')})}
 function papel(){if(quieto)return;for(var i=0;i<34;i++){var c=document.createElement('i');c.className=i%2?'cf':'cf b';var a=Math.random()*6.283,d=70+Math.random()*120;c.style.setProperty('--x',Math.cos(a)*d+'px');c.style.setProperty('--y',Math.sin(a)*d-40+'px');c.style.setProperty('--g',Math.random()*720-360+'deg');dots.appendChild(c)}setTimeout(function(){Array.prototype.forEach.call(dots.querySelectorAll('.cf'),function(c){c.remove()})},1200)}
-ss.forEach(function(s){s.addEventListener('click',function(){
- if(espera)return;clearInterval(solo);
- puestos++;vibra(25);sigue();
- var faltan=ss.length-puestos;
- if(faltan>0){demo.textContent=faltan===1?'¡Te falta 1 sello!':'Te faltan '+faltan+' sellos.';return}
- demo.textContent='¡Ganaste! Así se ve tu tarjeta llena.';dots.classList.add('fin');vibra([30,50,60]);papel();
- espera=setTimeout(function(){espera=0;puestos=MUESTRA;dots.classList.remove('fin');sigue();demo.textContent='Es una muestra. Tus sellos reales están en «Ver mis sellos».'},4200);
-})});
-/* la muestra arranca con media tarjeta sellada, para que el logo se vea sin tocar nada */
+/* en reposo se ven los 8 sellos con el logo; al llegar a la tarjeta, o al tocarla, se sellan uno por uno */
 var solo=0;
-function arranca(){solo=setInterval(function(){if(puestos>=MUESTRA){clearInterval(solo);return}puestos++;sigue()},380)}
-if(quieto||!('IntersectionObserver' in window)){puestos=MUESTRA}else{var od=new IntersectionObserver(function(l){if(l.some(function(x){return x.isIntersecting})){od.disconnect();arranca()}},{threshold:.4});od.observe(dots)}
-sigue();
+function llena(){
+ clearInterval(solo);dots.classList.remove('fin');puestos=0;sigue();demo.textContent='Cada visita suma un sello.';
+ solo=setInterval(function(){
+  puestos++;sigue();
+  if(puestos<ss.length)return;
+  clearInterval(solo);solo=0;dots.classList.add('fin');papel();demo.textContent='Así se ve tu tarjeta llena: ¡premio gratis!';
+ },300);
+}
+ss.forEach(function(s){s.addEventListener('click',function(){if(solo||quieto)return;vibra([25,40,25]);llena()})});
+puestos=ss.length;sigue();
+if(!quieto&&'IntersectionObserver' in window){var od=new IntersectionObserver(function(l){if(l.some(function(x){return x.isIntersecting})){od.disconnect();llena()}},{threshold:.4});od.observe(dots)}
 
 /* onda al tocar */
 Array.prototype.forEach.call(document.querySelectorAll('.gold,.cp,.pay,.bk,.so'),function(e){e.addEventListener('pointerdown',function(v){

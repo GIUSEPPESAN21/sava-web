@@ -46,6 +46,8 @@ def test_los_titulos_dorados_se_leen_sobre_blanco():
 def test_ocho_sellos_como_en_el_programa_de_puntos():
     """El cliente pidió 8 sellos (29 dic 2026); la muestra y el texto dicen lo mismo."""
     assert HTML.count("de muestra\"") == 8
+    assert HTML.count('<button type="button" class="on" aria-label="Sello ') == 8  # los 8 con el logo desde el inicio
+    assert "puestos=ss.length" in HTML
     assert "Completa 8 sellos" in HTML and "4 sellos" not in HTML
 
 
