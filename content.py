@@ -51,25 +51,16 @@ CLIENTS = [
      "autorizado": True},
 ]
 
+# Los demos hechos para un negocio puntual se retiraron el 29 dic 2026 (pedido de Joseph).
 # Demos públicas (prototipos, no implican relación comercial ni autorización de marca).
 # Mantener URLs canónicas junto al contenido; no incluirlas en CLIENTS sin permiso escrito.
-LOCAL_DEMOS = [
-    {"name": "Red Wings", "slug": "demo-redwings.html",
-     "url": "https://savasoftware.streamlit.app/~/+/app/static/demo-redwings.html",
-     "instagram": "https://www.instagram.com/redwingsbga/", "location": "Buga",
-     "accent": "#b8271c", "logo": "redwings-logo.png", "menu": "ejemplo"},
-]
+LOCAL_DEMOS = []
 
 # Demos que ya son páginas definitivas: la dirección anterior solo lleva a la nueva.
 REDIRECTS = {"demo-aroma-imperial.html": "pagar-aromaimperial.html"}
 
 # Demos de página de enlaces (redes, ubicación y reseñas de Google), sin pago.
-LINK_DEMOS = [
-    {"name": "Mebelt", "slug": "demo-mebelt.html",
-     "url": "https://savasoftware.streamlit.app/~/+/app/static/demo-mebelt.html",
-     "instagram": "https://www.instagram.com/mebelt.col/", "location": "Cra. 13 # 10-27, Buga",
-     "accent": "#050607", "logo": "mebelt-logo.webp", "whatsapp": "573181200680"},
-]
+LINK_DEMOS = []
 
 
 # Promoción de los programas de inventario (aprobada por Joseph el 22 dic 2026). La web muestra el

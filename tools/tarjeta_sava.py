@@ -17,8 +17,6 @@ LEMA = "SAVA Lleva La Tecnología A Tu Negocio Para Hacerlo Crecer"
 WHATSAPP = "https://wa.me/573222074527"
 INSTAGRAM = "https://www.instagram.com/savasoftware"
 
-_QUIERO = "?text=Hola%20SAVA%2C%20vi%20la%20demo%20de%20{}%20y%20quiero%20algo%20as%C3%AD%20para%20mi%20negocio."
-
 # página: (color del negocio, texto que se agrega al enlace de WhatsApp[, rótulo sobre el nombre])
 PAGINAS = {
     "pagar.html": ("#22C55E", "", "Buga · Tuluá · Cali"),
@@ -31,8 +29,6 @@ PAGINAS = {
     "pagar-nuwandaplay.html": ("#5CFF3A", ""),
     "humogrill.html": ("#F0731E", ""),
     "humogrill-comandas.html": ("#F0731E", ""),
-    "demo-mebelt.html": ("#FFFFFF", _QUIERO.format("Mebelt")),
-    "demo-redwings.html": ("#E3BF95", _QUIERO.format("Red%20Wings")),
     "chip-todo-en-uno-demo.html": ("#E8894A", "?text=Hola%20SAVA%2C%20vi%20la%20demo%20del%20chip%20todo%20en%20uno%20y%20quiero%20uno%20para%20mi%20negocio."),
 }
 

@@ -1,7 +1,6 @@
 """Seguridad, enlaces y límites de las demos públicas de locales (pago Bre-B, carta y cuenta compartida)."""
 import base64
 import hashlib
-import json
 import re
 from pathlib import Path
 
@@ -52,20 +51,6 @@ def test_enlaces_externos_son_solo_los_conocidos():
             assert unsafe not in html, (path.name, unsafe)
 
 
-def test_red_wings_tiene_carta_interactiva_de_ejemplo():
-    for slug, name in (("demo-redwings.html", "Red Wings"),):
-        html = (RAIZ / "static" / slug).read_text(encoding="utf-8")
-        assert "carta de ejemplo, con precios de ejemplo" in html.lower(), name
-        menu = re.search(r"var MENU=(\[.*?\]);\n", html, re.DOTALL)
-        assert menu, name
-        categorias = json.loads(menu.group(1))
-        assert len(categorias) >= 3, name
-        for categoria in categorias:
-            for plato in categoria["items"]:
-                assert isinstance(plato["p"], int) and plato["p"] > 0, (name, plato["n"])
-        assert 'id="cartbar"' in html and 'id="pedido"' in html, name
-
-
 def test_datos_de_pago_son_de_ejemplo_y_el_whatsapp_es_de_sava():
     """Ley 1581 y llave personal: una demo nunca lleva la llave ni el WhatsApp reales de un local."""
     for path in DEMO_PAGES:
@@ -88,3 +73,10 @@ def test_los_pedidos_no_cobran_ni_envian_datos():
         assert "no procesa pagos" in html
         assert "no se envía" in html
         assert 'method="post"' not in html
+
+
+def test_no_quedan_demos_de_negocios_puntuales():
+    """Joseph los retiró el 29 dic 2026: solo quedan las páginas de clientes y los demos generales."""
+    robot = (RAIZ / "tools" / "despertar_apps.py").read_text(encoding="utf-8")
+    for negocio in ("redwings", "mebelt"):
+        assert not list((RAIZ / "static").glob(f"*{negocio}*")) and negocio not in robot
