@@ -1,4 +1,5 @@
 """Datos de la página de pagos de La Fábrica de tu Fragancia (cliente de SAVA)."""
+import colorsys
 import re
 from pathlib import Path
 
@@ -15,13 +16,31 @@ def test_comprobantes_al_whatsapp_del_local():
     assert 'data-whatsapp="573117195774"' in HTML and HTML.count("wa.me/573117195774") == 1
 
 
-def test_blanco_y_negro_con_el_logo_del_cliente():
-    """Pedido de Joseph (29 dic 2026): sin dorado y con el logo de su Instagram."""
+def test_negro_blanco_y_dorado_con_el_logo_del_cliente():
+    """Pedido de Joseph (29 dic 2026): el dorado predomina; ningún otro color y el logo de su Instagram."""
     propio = HTML.split("/*tarjeta-sava*/")[0] + HTML.split("/*fin-tarjeta-sava*/")[1].split("<!--tarjeta-sava-->")[0]
+    dorados = 0
     for color in re.findall(r"#([0-9A-Fa-f]{6})\b", propio):
         r, g, b = (int(color[i:i + 2], 16) for i in (0, 2, 4))
-        assert max(r, g, b) - min(r, g, b) <= 8, color
+        if max(r, g, b) - min(r, g, b) > 8:
+            tono = colorsys.rgb_to_hsv(r / 255, g / 255, b / 255)[0] * 360
+            assert 36 <= tono <= 50, color
+            dorados += 1
+    assert dorados >= 20
     assert 'src="lafabricadetufragancia-logo.webp"' in HTML
+
+
+def _luz(color):
+    canales = (int(color[i:i + 2], 16) / 255 for i in (1, 3, 5))
+    r, g, b = (c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4 for c in canales)
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+
+def test_los_titulos_dorados_se_leen_sobre_blanco():
+    """Títulos grandes: contraste mínimo de 3 a 1 en todo el degradado."""
+    degradado = re.search(r"--tit:linear-gradient\(([^;]+)\);", HTML).group(1)
+    for color in re.findall(r"#[0-9A-F]{6}", degradado):
+        assert 1.05 / (_luz(color) + 0.05) >= 3, color
 
 
 def test_ocho_sellos_como_en_el_programa_de_puntos():
