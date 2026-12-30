@@ -24,6 +24,12 @@ def test_blanco_y_negro_con_el_logo_del_cliente():
     assert 'src="lafabricadetufragancia-logo.webp"' in HTML
 
 
+def test_ocho_sellos_como_en_el_programa_de_puntos():
+    """El cliente pidió 8 sellos (29 dic 2026); la muestra y el texto dicen lo mismo."""
+    assert HTML.count("de muestra\"") == 8
+    assert "Completa 8 sellos" in HTML and "4 sellos" not in HTML
+
+
 def test_el_movimiento_respeta_a_quien_lo_apaga():
     assert "prefers-reduced-motion:reduce" in HTML.split("<script>")[-1]
 
