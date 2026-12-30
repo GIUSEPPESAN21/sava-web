@@ -1,5 +1,5 @@
-"""Seguridad de TODAS las páginas de pago de clientes (static/pagar-*.html excepto la de SAVA), de las demos de locales
-(static/demo-*.html) y de las webs de clientes con pedido y pago (static/humogrill.html)."""
+"""Seguridad de TODAS las páginas de pago de clientes (static/pagar-*.html excepto la de SAVA) y de las
+webs de clientes con pedido y pago (static/humogrill.html)."""
 import re
 import sys
 from pathlib import Path
@@ -13,9 +13,7 @@ sys.path.insert(0, str(RAIZ / "tools"))
 import tarjeta_sava  # noqa: E402
 from actualizar_csp import csp_para  # noqa: E402
 
-PAGINAS = sorted(p for p in [*(RAIZ / "static").glob("pagar-*.html"), *(RAIZ / "static").glob("demo-*.html"),
-                             RAIZ / "static" / "humogrill.html"] if p.name not in content.REDIRECTS)
-SIN_PAGO = {demo["slug"] for demo in content.LINK_DEMOS}  # páginas de enlaces: test_demos_enlaces.py
+PAGINAS = sorted(p for p in [*(RAIZ / "static").glob("pagar-*.html"), RAIZ / "static" / "humogrill.html"])
 DOMINIOS = {"wa.me", "www.instagram.com", "www.facebook.com", "www.google.com",
             "apps.apple.com", "play.google.com", "www.tiktok.com", "search.google.com",
             "sava-fidelizacion.streamlit.app"}
@@ -57,7 +55,7 @@ def test_sin_codigo_peligroso(html):
     assert not re.search(r"<link[^>]+stylesheet", html)
 
 
-@pytest.mark.parametrize("pagina", [p for p in PAGINAS if p.name not in SIN_PAGO], ids=lambda p: p.name)
+@pytest.mark.parametrize("pagina", PAGINAS, ids=lambda p: p.name)
 def test_datos_de_pago_en_un_solo_lugar(pagina):
     html = pagina.read_text(encoding="utf-8")
     for campo in ("data-llave", "data-entidad", "data-titular", "data-whatsapp"):
@@ -110,7 +108,7 @@ def test_ninguna_pagina_se_queda_sin_tarjeta():
     assert set(tarjeta_sava.PAGINAS) == {p.name for p in (RAIZ / "static").glob("*.html")} - set(content.REDIRECTS)
 
 
-@pytest.mark.parametrize("pagina", [p for p in PAGINAS if not p.name.startswith("demo-")], ids=lambda p: p.name)
+@pytest.mark.parametrize("pagina", PAGINAS, ids=lambda p: p.name)
 def test_la_tarjeta_va_despues_del_pago(pagina):
     html = pagina.read_text(encoding="utf-8")
     assert html.index('class="sava-box"') > html.index("data-llave="), "el crédito va abajo, después del pago"

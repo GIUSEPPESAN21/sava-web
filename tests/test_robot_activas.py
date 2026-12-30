@@ -13,17 +13,6 @@ def test_cada_pagina_de_pago_esta_en_el_robot():
         assert url in ROBOT, f"agrega {url} a PAGINAS_DE_PAGO en tools/despertar_apps.py"
 
 
-def test_cada_demo_esta_en_el_robot_y_en_el_registro():
-    import sys
-    sys.path.insert(0, str(RAIZ))
-    import content
-
-    for demo in content.LOCAL_DEMOS + content.LINK_DEMOS:
-        assert demo["url"] in ROBOT, f"agrega {demo['url']} a PAGINAS_DEMO en tools/despertar_apps.py"
-        assert demo["slug"] in ROBOT
-        assert f'"{demo["url"]}", "{demo["name"]}"' in ROBOT
-
-
 def test_robot_verifica_el_nombre_de_la_pagina(monkeypatch):
     import importlib.util
     import sys
@@ -56,10 +45,10 @@ def test_robot_verifica_el_nombre_de_la_pagina(monkeypatch):
         def wait_for_timeout(self, _milliseconds):
             pass
 
-    ok, _ = robot.pagina_ok(Page("<title>Red Wings</title>"), "https://example.test", "Red Wings")
+    ok, _ = robot.pagina_ok(Page("<title>Mi Local</title>"), "https://example.test", "Mi Local")
     assert ok
-    ok, motivo = robot.pagina_ok(Page("<title>otra ruta</title>"), "https://example.test", "Red Wings")
-    assert not ok and "Red Wings" in motivo
+    ok, motivo = robot.pagina_ok(Page("<title>otra ruta</title>"), "https://example.test", "Mi Local")
+    assert not ok and "Mi Local" in motivo
 
     class Locator:
         def __init__(self, visible_count):

@@ -51,16 +51,8 @@ CLIENTS = [
      "autorizado": True},
 ]
 
-# Los demos hechos para un negocio puntual se retiraron el 29 dic 2026 (pedido de Joseph).
-# Demos públicas (prototipos, no implican relación comercial ni autorización de marca).
-# Mantener URLs canónicas junto al contenido; no incluirlas en CLIENTS sin permiso escrito.
-LOCAL_DEMOS = []
-
-# Demos que ya son páginas definitivas: la dirección anterior solo lleva a la nueva.
+# Direcciones de prueba que ya son páginas definitivas: la dirección anterior solo lleva a la nueva.
 REDIRECTS = {"demo-aroma-imperial.html": "pagar-aromaimperial.html"}
-
-# Demos de página de enlaces (redes, ubicación y reseñas de Google), sin pago.
-LINK_DEMOS = []
 
 
 # Promoción de los programas de inventario (aprobada por Joseph el 22 dic 2026). La web muestra el

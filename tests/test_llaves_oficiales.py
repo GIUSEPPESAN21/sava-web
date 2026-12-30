@@ -26,8 +26,7 @@ def test_la_pagina_tiene_los_datos_oficiales(oficial):
 
 def test_toda_pagina_con_llave_esta_en_la_lista_oficial():
     con_llave = {BASE + p.name for p in (RAIZ / "static").glob("*.html")
-                 if 'class="key"' in p.read_text(encoding="utf-8")
-                 and not p.name.startswith(("demo-", "chip-"))}  # las demos usan una llave de mentira
+                 if 'class="key"' in p.read_text(encoding="utf-8")}
     assert con_llave == {p["url"] for p in MIAS}
 
 

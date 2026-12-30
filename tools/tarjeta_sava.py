@@ -29,7 +29,6 @@ PAGINAS = {
     "pagar-nuwandaplay.html": ("#5CFF3A", ""),
     "humogrill.html": ("#F0731E", ""),
     "humogrill-comandas.html": ("#F0731E", ""),
-    "chip-todo-en-uno-demo.html": ("#E8894A", "?text=Hola%20SAVA%2C%20vi%20la%20demo%20del%20chip%20todo%20en%20uno%20y%20quiero%20uno%20para%20mi%20negocio."),
 }
 
 _CSS = """
