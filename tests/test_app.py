@@ -52,6 +52,13 @@ def test_promo_se_oculta_al_vencer(monkeypatch):
         assert resto not in re.sub(r"<style>.*?</style>", "", html, flags=re.DOTALL), resto
 
 
+def test_el_pie_lleva_el_anio_en_curso(monkeypatch):
+    monkeypatch.setattr(promo, "hoy", lambda: date(2027, 1, 1))
+    for lang in ("es", "en"):
+        pie = page(run(lang)).rsplit('class="foot"', 1)[1]
+        assert "© 2027 SAVA Software" in pie and "{anio}" not in pie
+
+
 def run(lang="es"):
     at = AppTest.from_file(APP, default_timeout=30)
     at.query_params["lang"] = lang

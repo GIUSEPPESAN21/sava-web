@@ -185,7 +185,7 @@ TEXT = {
         "bar_cta": "Agendar gratis",
         # Pie de página
         "footer_tag": "SAVA Lleva La Tecnología A Tu Negocio Para Hacerlo Crecer",
-        "footer_rights": "© 2026 SAVA Software · Buga, Valle del Cauca",
+        "footer_rights": "© {anio} SAVA Software · Buga, Valle del Cauca",
         "privacy_title": "Tratamiento de datos personales",
         "privacy": "SAVA Software, representada por Joseph Javier Sánchez Acuña, usa los datos que nos compartes por WhatsApp o Instagram (nombre, contacto y datos de tu negocio) solo para responder tu solicitud, conforme a la Ley 1581 de 2012. Puedes conocer, actualizar, rectificar o pedir la eliminación de tus datos escribiendo a " + EMAIL + ".",
     },
@@ -299,7 +299,7 @@ TEXT = {
         "cta_mail": "Email",
         "bar_cta": "Book for free",
         "footer_tag": "SAVA Brings Technology To Your Business To Help It Grow",
-        "footer_rights": "© 2026 SAVA Software · Buga, Valle del Cauca",
+        "footer_rights": "© {anio} SAVA Software · Buga, Valle del Cauca",
         "privacy_title": "Personal data policy",
         "privacy": "SAVA Software, represented by Joseph Javier Sánchez Acuña, uses the data you share with us on WhatsApp or Instagram (name, contact details and business information) only to answer your request, in accordance with Colombian Law 1581 of 2012. You can access, update, correct or request deletion of your data by writing to " + EMAIL + ".",
     },
