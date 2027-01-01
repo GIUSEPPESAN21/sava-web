@@ -104,6 +104,29 @@ def test_tarjeta_de_sava_igual_en_todas_las_paginas(nombre):
     assert (RAIZ / "static" / "sava-logo-tarjeta.png").exists()
 
 
+def _luz(color):
+    canales = [int(color[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+    r, g, b = [c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4 for c in canales]
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+
+def _contraste(a, b):
+    claro, oscuro = sorted((_luz(a), _luz(b)), reverse=True)
+    return (claro + 0.05) / (oscuro + 0.05)
+
+
+@pytest.mark.parametrize("nombre", sorted(tarjeta_sava.PAGINAS))
+def test_tarjeta_de_sava_con_los_colores_de_la_pagina_y_legible(nombre):
+    """Pedido de Joseph (1-ene-2027): la tarjeta se integra a la página. Todo texto se lee (4,5 a 1)."""
+    tono = tarjeta_sava.PAGINAS[nombre][0]
+    for letra in (tono.tinta, tono.gris, tono.acento):
+        assert _contraste(letra, tono.fondo) >= 4.5, (nombre, letra)
+    assert _contraste(tono.letra_boton, tono.boton) >= 4.5, nombre
+    estilo = tarjeta_sava.css(tono)
+    assert "#25D366" not in estilo and "#6D28D9" not in estilo
+    assert ("brightness(0)" in estilo) is not tarjeta_sava.es_oscuro(tono.fondo)  # logo negro en claro, blanco en oscuro
+
+
 def test_ninguna_pagina_se_queda_sin_tarjeta():
     assert set(tarjeta_sava.PAGINAS) == {p.name for p in (RAIZ / "static").glob("*.html")} - set(content.REDIRECTS)
 
