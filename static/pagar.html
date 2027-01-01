@@ -5,7 +5,7 @@
 <meta name="referrer" content="no-referrer">
 <meta name="format-detection" content="telephone=no">
 <meta name="theme-color" content="#0D1117">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xJJS2tmHH1x+JKNDD/DMhEH01szV2hEpKd8ISJ0kK+M=' 'sha256-cpEpCkDWb5y6j/cY5qPH50Jmss+jRNMOe5mfSaMOlsg='; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'; manifest-src 'none'; worker-src 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xJJS2tmHH1x+JKNDD/DMhEH01szV2hEpKd8ISJ0kK+M=' 'sha256-sZCqlT/Ly+pyoIKQsRn3H/EFrpyOtR4lmipnrxA9+zY='; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'; manifest-src 'none'; worker-src 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types 'none'">
 <script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){}}else{document.documentElement.classList.add('ok-top')}</script>
 <title>Paga con Bre-B · SAVA Software</title>
 <style>
@@ -226,7 +226,7 @@ footer{padding:0 10px 22px}
 <a class="bk" href="#" data-pkg="co.com.bbva.mb" data-ios="https://apps.apple.com/co/app/id823508982">BBVA</a>
 <a class="bk wide" href="#" data-none="1">Otro banco o billetera</a>
 </div>
-<p class="hint">En la app entra a <b>Bre-B</b> → <b>pagar con llave</b>, pega la llave y escribe el valor.</p>
+<p class="hint">En la app entra a <b>Bre-B</b> → <b>enviar con llave</b>, pega la llave y escribe el valor.</p>
 <p class="warn">Por tu seguridad, revisa que el pago salga a nombre de <b>Sava · Joseph Sánchez</b>. SAVA nunca te pedirá claves ni códigos.</p>
 </div>
 
@@ -260,7 +260,7 @@ footer{padding:0 10px 22px}
 <p class="here" id="pr-here" hidden>Ya lo estás usando: esta página es la que abre un chip SAVA NFC.</p>
 </div>
 <div class="pacts">
-<a class="btn demo" id="pr-demo" href="https://sava-basic.streamlit.app/" target="_blank" rel="noopener noreferrer">Probar la demo</a>
+<a class="btn demo" id="pr-demo" href="https://wa.me/573222074527" target="_blank" rel="noopener noreferrer">Pide tu demo</a>
 <a class="btn wa" id="pr-wa" href="https://wa.me/573222074527" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7a2.8 2.8 0 0 0 1.8-1.3 2.3 2.3 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3z"/></svg><span id="pr-wa-t">Quiero saber más</span></a>
 </div>
 </section>
@@ -308,8 +308,8 @@ Array.prototype.forEach.call(document.querySelectorAll('a.bk'),function(a){
   copy().then(function(ok){
    flash();done(2);
    var pc=!android&&!ios;
-   toast(ok?(pc?'Llave copiada. Ábrela en la app de tu banco en el celular.':'Llave copiada. Pégala en Bre-B → con llave.'):'Copia la llave de arriba y pégala en Bre-B.');
-   if(url){setTimeout(function(){window.location.href=url},800)}
+   toast(ok?(pc?'Llave copiada. Ábrela en la app de tu banco en el celular.':(ios?'Llave copiada. Si se abre la App Store, toca «Abrir» y pégala en Bre-B → enviar con llave.':'Llave copiada. Pégala en Bre-B → enviar con llave.')):'Copia la llave de arriba y pégala en Bre-B.');
+   if(url){setTimeout(function(){window.location.href=url},ios?1800:800)}
   });
  });
 });
@@ -319,8 +319,8 @@ $('wa').addEventListener('click',function(){
 });
 var P=[
  {n:'SAVA NFC',d:'Un chip en tu mostrador o en la mesa: el cliente acerca el celular y se abre tu página.',i:'Cualquier negocio que cobra en el mostrador',l:['Pago con Bre-B en un toque','Tarjeta de puntos de tus clientes','Tu WhatsApp, redes y ubicación'],u:''},
- {n:'SAVA Basic',d:'Ventas, inventario y caja desde el celular, con tu logo y tus colores.',i:'Tiendas pequeñas que quieren dejar el cuaderno',l:['Vende en segundos y cuadra la caja','Sabe qué se acaba antes de que pase','Reportes del día, la semana y el mes'],u:'https://sava-basic.streamlit.app/'},
- {n:'SAVA Stock',d:'Todo lo de Basic para negocios con más productos y más personas.',i:'Negocios con muchos productos o varias personas',l:['Lee el código de barras con la cámara','Vende por unidad o por kilo','Kardex, toma de inventario y pedido al proveedor'],u:'https://sava-stock.streamlit.app/'},
+ {n:'SAVA Basic',d:'Ventas, inventario y caja desde el celular, con tu logo y tus colores.',i:'Tiendas pequeñas que quieren dejar el cuaderno',l:['Vende en segundos y cuadra la caja','Sabe qué se acaba antes de que pase','Reportes del día, la semana y el mes'],u:'wa'},
+ {n:'SAVA Stock',d:'Todo lo de Basic para negocios con más productos y más personas.',i:'Negocios con muchos productos o varias personas',l:['Lee el código de barras con la cámara','Vende por unidad o por kilo','Kardex, toma de inventario y pedido al proveedor'],u:'wa'},
  {n:'SAVA Fidelización',d:'Tus clientes vuelven: sellos o puntos por cada compra, sin descargar apps.',i:'Negocios con clientes que compran seguido',l:['Sellos según el valor de la compra','Premios por escalas: uno rápido o uno mejor','Recordatorios por WhatsApp a cada cliente'],u:'https://sava-fidelizacion.streamlit.app/NFC?vista=cliente'}
 ];
 var grid=$('pgrid'),btns=grid.querySelectorAll('.pg');
@@ -330,7 +330,7 @@ function show(i,solo){
  var ul=$('pr-l');while(ul.firstChild)ul.removeChild(ul.firstChild);
  p.l.forEach(function(x){var li=document.createElement('li');li.textContent=x;ul.appendChild(li)});
  var box=$('prod');box.style.animation='none';void box.offsetWidth;box.style.animation='';
- var dm=$('pr-demo');if(p.u){dm.href=p.u;dm.hidden=false;dm.textContent='Probar la demo de '+p.n.replace('SAVA ','')}else{dm.hidden=true}
+ var dm=$('pr-demo');if(p.u){var pide=p.u==='wa';dm.href=pide?'https://wa.me/'+WA+'?text='+encodeURIComponent('Hola SAVA, quiero ver la demo de '+p.n+'.'):p.u;dm.hidden=false;dm.textContent=(pide?'Pide tu demo de ':'Probar la demo de ')+p.n.replace('SAVA ','')}else{dm.hidden=true}
  $('pr-here').hidden=!!p.u;
  $('pr-wa').href='https://wa.me/'+WA+'?text='+encodeURIComponent('Hola SAVA, quiero saber más de '+p.n+'.');
  $('pr-wa-t').textContent='Quiero saber más de '+p.n;

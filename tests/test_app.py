@@ -177,7 +177,7 @@ def test_todas_las_opciones_de_contacto():
     html = page(run("es"))
     contacto = html[html.index('id="contacto"'):]
     for enlace in ("https://wa.me/573222074527", "https://ig.me/m/savasoftware", "tel:+573222074527", "mailto:",
-                   "https://www.tiktok.com/@sava_soft", "https://www.youtube.com/@Giuseppe_san",
+                   "https://www.tiktok.com/@sava_soft", "https://www.youtube.com/@savasoftware",
                    "https://www.linkedin.com/company/savasoftware/"):
         assert enlace in contacto, enlace
 
