@@ -317,14 +317,14 @@ html(f"""
 clients = [c for c in CLIENTS if c.get("autorizado")]
 if clients:
     tiles = "".join(
-        f'<a class="lw-tile" href="{c["instagram"]}" {EXT}>'
+        (f'<a class="lw-tile" href="{c["instagram"]}" {EXT}>' if c["instagram"] else '<div class="lw-tile">') +
         f'<span class="lw-logo"><img src="{b64(c["logo"])}" alt="Logo de {c["name"]}" loading="lazy"></span>'
-        f'<b>{c["name"]}</b><small>{c[f"hace_{lang}"]}</small></a>'
+        f'<b>{c["name"]}</b><small>{c[f"hace_{lang}"]}</small>' + ("</a>" if c["instagram"] else "</div>")
         for c in clients)
     html(f"""
 <section class="clients-sec" id="clientes"><div class="wrap">
 <p class="clients-t">{T['clients_title']}</p>
-<div class="logo-grid" style="--cols:{min(len(clients), 6)}">{tiles}</div>
+<div class="logo-grid" style="--cols:{min(len(clients), 9)}">{tiles}</div>
 </div></section>
 """)
 

@@ -49,6 +49,16 @@ CLIENTS = [
     {"name": "Humo & Grill", "logo": "clientes/humogrill.png", "instagram": "https://www.instagram.com/humogrill09",
      "es": "Ahumados y parrilla · Buga", "en": "Smokehouse and grill · Buga", "hace_es": "Carta y pedidos", "hace_en": "Menu and orders",
      "autorizado": True},
+    # Autorizados los tres (Joseph, 1 ene 2027). Almacén Adictos no nos ha dado Instagram: su logo va sin enlace.
+    {"name": "Almacén Adictos", "logo": "clientes/almacenadictos.png", "instagram": "",
+     "es": "Ropa para toda la familia · Buga", "en": "Clothing for the whole family · Buga", "hace_es": "Pagos con Bre-B", "hace_en": "Bre-B payments",
+     "autorizado": True},
+    {"name": "Aroma Imperial", "logo": "clientes/aromaimperial.png", "instagram": "https://www.instagram.com/aroma_imperial_",
+     "es": "Perfumería · Buga", "en": "Perfumes · Buga", "hace_es": "Pagos y puntos", "hace_en": "Payments and rewards",
+     "autorizado": True},
+    {"name": "La Fábrica de tu Fragancia", "logo": "clientes/lafabricadetufragancia.png", "instagram": "https://www.instagram.com/lafabricadetufragancia",
+     "es": "Perfumería · Buga", "en": "Perfumes · Buga", "hace_es": "Pagos y puntos", "hace_en": "Payments and rewards",
+     "autorizado": True},
 ]
 
 # Direcciones de prueba que ya son páginas definitivas: la dirección anterior solo lleva a la nueva.
