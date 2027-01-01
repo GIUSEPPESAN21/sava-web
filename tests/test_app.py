@@ -268,6 +268,8 @@ def test_clientes_solo_autorizados_con_su_instagram():
         else:
             assert c["name"] not in sec, f"{c['name']} no ha autorizado"
     assert sec.count('class="lw-tile"') == len(autorizados), "cada cliente una sola vez, sin copias de carrusel"
+    assert sec.count('<a class="lw-tile"') == sum(bool(c["instagram"]) for c in autorizados), "sin Instagram, sin enlace"
+    assert 'href=""' not in sec
 
 
 def test_cliente_sin_autorizacion_no_aparece():
