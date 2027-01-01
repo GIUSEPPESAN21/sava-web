@@ -81,10 +81,9 @@ html:not(.js-on) .nav{background:var(--night);}
 .gridlines{position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:52px 52px;}
 .hero{position:relative;overflow:hidden;background:var(--sava-bg);color:#fff;padding:112px 0 76px;}
 .hero-top{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center;}
-.hero .h1{font-size:clamp(44px,5.6vw,78px);line-height:1;letter-spacing:-.045em;color:#fff;}
+.hero .h1{font-size:clamp(36px,3.7vw,52px);line-height:1.06;letter-spacing:-.04em;color:#fff;text-wrap:balance;}
 .hero .h1 em{display:inline-block;font-style:normal;color:#fff;background:var(--blue);border-radius:.14em;padding:0 .14em .05em;margin-top:.12em;line-height:1.08;}
-.hero .lema{margin:24px 0 0;max-width:24em;font-family:var(--disp);font-weight:600;font-size:23px;line-height:1.3;letter-spacing:-.015em;color:#fff;text-wrap:balance;}
-.hero .lead{font-size:19px;line-height:1.5;color:#CBD5E1;max-width:27em;margin:12px 0 28px;text-wrap:pretty;}
+.hero .lead{font-size:19px;line-height:1.5;color:#CBD5E1;max-width:27em;margin:22px 0 28px;text-wrap:pretty;}
 .ctas{display:grid;grid-template-columns:1.6fr 1fr;gap:12px;max-width:520px;}
 .hero .fine{margin-top:18px;color:#CBD5E1;}
 
@@ -245,7 +244,7 @@ html:not(.js-on) .switch{display:none;}
 /* ---------- Tableta y celular ---------- */
 @media (max-width:1060px){
  .nav .links{display:none;} .menu{display:block;}
- .hero-top,.pair{grid-template-columns:minmax(0,1fr);gap:32px;} .hero .h1{font-size:clamp(44px,9vw,78px);} .bird{display:none;} .offer-wrap{padding-top:0;} .offer-c{min-height:220px;} .inv-copy{order:0;}
+ .hero-top,.pair{grid-template-columns:minmax(0,1fr);gap:32px;} .hero .h1{font-size:clamp(38px,7vw,60px);} .bird{display:none;} .offer-wrap{padding-top:0;} .offer-c{min-height:220px;} .inv-copy{order:0;}
  .sw-grid{grid-template-columns:1fr 1fr;} .sw-card{min-height:176px;}
  .how li{padding:24px 20px!important;} .how b{font-size:76px;} .how span{display:block;margin:6px 0 0;}
  .plan{padding:24px 18px;} .plan-n{font-size:21px;}
@@ -261,7 +260,7 @@ html:not(.js-on) .switch{display:none;}
  .nav .wrap{height:58px;gap:10px;} .nav .right{gap:4px;} .nav .btn{display:none;} .nav .brand img{height:29px;} .lang a{padding:12px 8px;}
  .menu-box{top:48px;} .menu-box a{font-size:16px;padding:12px 14px;}
  .hero{padding:72px 0 34px;} .promo{max-width:none;gap:12px;margin-top:10px;padding:10px 10px 10px 14px;border-radius:20px;} .promo-n b{font-size:27px;} .promo small{font-size:14.5px;} .promo-t b{font-size:16px;} .promo span.promo-go{font-size:0;gap:0;padding:12px;}
- .hero .h1{font-size:54px;} .hero .lead{font-size:16px;line-height:1.45;margin:8px 0 18px;} .hero .fine{margin-top:12px;} .hero .lema{margin-top:14px;font-size:18px;}
+ .hero .h1{font-size:37px;} .hero .lead{font-size:16px;line-height:1.45;margin:8px 0 18px;} .hero .fine{margin-top:12px;}
  .ctas,.duo{max-width:none;gap:10px;} .duo{margin-top:16px;} .ctas .btn,.duo .btn{padding:0 8px;gap:8px;min-height:52px;font-size:15.5px;border-radius:14px;}
  .pair,.hero-top{gap:20px;} .film{padding:10px;border-radius:22px;} .nfc-sec .pause{left:18px;top:18px;} .inv-sec .pause{right:26px;top:24px;} .note{margin-top:10px!important;}
  .offer{gap:10px;padding:10px;border-radius:22px;} .offer-c{min-height:212px;padding:16px 14px;border-radius:16px;} .offer-c i{width:46px;height:46px;border-radius:14px;} .offer-c i svg{width:26px;height:26px;} .offer-c b{margin-top:12px;font-size:19px;} .offer-c p{margin-top:5px;font-size:15px;line-height:1.35;} .offer-c span{padding-top:10px;font-size:14.5px;gap:5px;} .offer-more{padding:2px 4px 4px;}

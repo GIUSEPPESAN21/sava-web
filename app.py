@@ -176,7 +176,6 @@ html(f"""
 <div class="wrap hero-top">
 <div class="hero-copy">
 <div class="h1" role="heading" aria-level="1">{T['hero_title']}</div>
-<p class="lema">{T['hero_lema']}</p>
 <p class="lead">{T['hero_lead']}</p>
 <div class="ctas">{wa_btn(T['wa_default'], T['hero_wa'], 'btn-lg shine')}{ig_btn(T['hero_ig'], 'btn-lg')}</div>
 <p class="fine">{T['hero_note']}</p>
