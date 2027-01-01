@@ -18,7 +18,7 @@ LINKEDIN_COMPANY = "https://www.linkedin.com/company/savasoftware/"
 # Redes sociales: pega aquí el enlace de cada perfil. Si queda vacío, el botón no aparece.
 TIKTOK = "https://www.tiktok.com/@sava_soft"
 TIKTOK_USER = "sava_soft"
-YOUTUBE = "https://www.youtube.com/@Giuseppe_san"
+YOUTUBE = "https://www.youtube.com/@savasoftware"
 INSTAGRAM = "https://www.instagram.com/savasoftware"
 INSTAGRAM_USER = "savasoftware"
 # Abre directamente el chat de Instagram con @savasoftware (Instagram no permite dejar el texto escrito).
@@ -163,7 +163,7 @@ TEXT = {
         "plans_inv": "Programas de inventario y ventas",
         "plans": [
             {"name": "SAVA Basic", "fit": "Para negocios pequeños",
-             "items": ["Registro de productos y ventas", "Cuadre de caja y estadísticas", "SAVA Care por 6 meses"],
+             "items": ["Productos y ventas, con tu logo", "Cuadre de caja y estadísticas", "SAVA Care por 6 meses"],
              "wa": "Hola SAVA, quiero la cotización de SAVA Basic. Mi negocio y ciudad: "},
             {"name": "SAVA Stock, suscripción", "fit": "Hasta 10 personas", "main": "El más recomendado",
              "items": ["Con tu logo y tu catálogo cargado", "Pedido sugerido y reportes", "SAVA Care por 6 meses"],
@@ -244,11 +244,11 @@ TEXT = {
         "biz": [
             {"icon": "cup", "label": "Restaurant", "value": "a restaurant or café", "line": "Let them order, pay and come back.", "cta": "Start with my restaurant",
              "fits": [("nfc", "NFC chip on the table", "Opens your Bre-B payment and your WhatsApp."), ("stock", "Inventory and sales", "Know what sells the most and close the day right.")]},
-            {"icon": "phone", "label": "Phones", "value": "a phone and accessories store", "line": "Accessories counted and one-tap payments.", "cta": "Start with my store",
+            {"icon": "phone", "label": "Phones", "value": "a phone and accessories store", "line": "Accessories counted and one-tap payments.", "cta": "Start with my phone store",
              "fits": [("nfc", "NFC chip on the counter", "Get paid when they bring the phone close."), ("stock", "Inventory and sales", "Every sale updates your accessories.")]},
-            {"icon": "shirt", "label": "Clothing", "value": "a clothing or shoe store", "line": "Get followed and know what sells.", "cta": "Start with my store",
+            {"icon": "shirt", "label": "Clothing", "value": "a clothing or shoe store", "line": "Get followed and know what sells.", "cta": "Start with my clothing store",
              "fits": [("nfc", "NFC chip on the window", "Opens your Instagram and your Bre-B payment."), ("stock", "Inventory and sales", "Reports on what sells the most and what doesn't.")]},
-            {"icon": "tool", "label": "Hardware", "value": "a hardware store", "line": "Don't lose a sale over a screw.", "cta": "Start with my store",
+            {"icon": "tool", "label": "Hardware", "value": "a hardware store", "line": "Don't lose a sale over a screw.", "cta": "Start with my hardware store",
              "fits": [("stock", "Inventory and sales", "Sell by unit or pack."), ("nfc", "NFC chip on the counter", "Get paid with Bre-B without spelling out the key.")]},
             {"icon": "drug", "label": "Drugstore", "value": "a drugstore", "line": "Find, sell and restock without a notebook.", "cta": "Start with my drugstore",
              "fits": [("stock", "Inventory and sales", "Sell with a scanner and know what to order."), ("nfc", "NFC chip on the counter", "Get paid with Bre-B and messaged on WhatsApp.")]},
@@ -279,7 +279,7 @@ TEXT = {
         "plans_inv": "Inventory and sales software",
         "plans": [
             {"name": "SAVA Basic", "fit": "For small businesses",
-             "items": ["Product and sales records", "Cash count and monthly statistics", "SAVA Care for 6 months"],
+             "items": ["Products and sales, with your logo", "Cash count and statistics", "SAVA Care for 6 months"],
              "wa": "Hi SAVA, I would like a quote for SAVA Basic. My business and city: "},
             {"name": "SAVA Stock, subscription", "fit": "Up to 10 people", "main": "Most recommended",
              "items": ["Your logo and your catalog loaded", "Suggested orders and reports", "SAVA Care for 6 months"],

@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="format-detection" content="telephone=no">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xJJS2tmHH1x+JKNDD/DMhEH01szV2hEpKd8ISJ0kK+M=' 'sha256-pCrqHraOzkOmLBxPtgV70NGZhI7GxYz/bxpYSqNvsIo='; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'; manifest-src 'none'; worker-src 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xJJS2tmHH1x+JKNDD/DMhEH01szV2hEpKd8ISJ0kK+M=' 'sha256-LFnbA4Z6rBZ0M7Cte/uPm8z+j7vsly1N5OqRa2YIof8='; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'; manifest-src 'none'; worker-src 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types 'none'">
 <script>if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){}}else{document.documentElement.classList.add('ok-top')}</script>
 <meta name="theme-color" content="#FFFFFF">
 <title>Paga con Bre-B · La Fábrica de tu Fragancia</title>
@@ -338,8 +338,8 @@ Array.prototype.forEach.call(document.querySelectorAll('a.bk'),function(a){
   copy().then(function(ok){
    flash();hecho(2);
    var pc=!android&&!ios;
-   m.textContent=ok?(pc?'Llave copiada. Ábrela en la app de tu banco en el celular.':(url?'Llave copiada. Pégala en Bre-B → enviar con llave.':'Llave copiada. Abre la app de tu banco y pégala en Bre-B.')):'Copia la llave de arriba y pégala en Bre-B.';
-   if(url){setTimeout(function(){window.location.href=url},700)}
+   m.textContent=ok?(pc?'Llave copiada. Ábrela en la app de tu banco en el celular.':(url?(ios?'Llave copiada. Si se abre la App Store, toca «Abrir» y pégala en Bre-B → enviar con llave.':'Llave copiada. Pégala en Bre-B → enviar con llave.'):'Llave copiada. Abre la app de tu banco y pégala en Bre-B.')):'Copia la llave de arriba y pégala en Bre-B.';
+   if(url){setTimeout(function(){window.location.href=url},ios?1800:700)}
   });
  });
 });

@@ -113,3 +113,11 @@ def test_la_tarjeta_va_despues_del_pago(pagina):
     html = pagina.read_text(encoding="utf-8")
     assert html.index('class="sava-box"') > html.index("data-llave="), "el crédito va abajo, después del pago"
     assert '<a class="sava" href="https://wa.me/573222074527" target="_blank" rel="noopener noreferrer"' in html
+
+
+@pytest.mark.parametrize("ruta", [*PAGINAS, RAIZ / "static" / "pagar.html"], ids=lambda p: p.name)
+def test_misma_frase_de_bre_b_y_aviso_para_iphone(ruta):
+    """Auditoría del 1-ene-2027: una sola frase en todas, y en iPhone se explica que primero abre la App Store."""
+    html = ruta.read_text(encoding="utf-8")
+    assert "<b>enviar con llave</b>" in html and "pagar con llave" not in html
+    assert "toca «Abrir»" in html and "ios?1800:" in html

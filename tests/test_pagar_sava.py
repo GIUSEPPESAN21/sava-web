@@ -46,8 +46,13 @@ def test_enlaces_externos_aislados_y_conocidos():
     assert '<a class="sava" href="https://wa.me/573222074527" target="_blank" rel="noopener noreferrer"' in HTML
     assert '<a class="sava-ig" href="https://www.instagram.com/savasoftware" target="_blank" rel="noopener noreferrer"' in HTML
     assert set(re.findall(r"https://([a-z0-9.-]+)", HTML)) <= {"wa.me", "www.instagram.com", "apps.apple.com",
-                                                              "play.google.com", "sava-fidelizacion.streamlit.app",
-                                                              "sava-basic.streamlit.app", "sava-stock.streamlit.app"}
+                                                              "play.google.com", "sava-fidelizacion.streamlit.app"}
+
+
+def test_la_demo_con_clave_se_pide_por_whatsapp():
+    # Auditoría del 1-ene-2027: las demos de Basic y Stock piden una clave que no se muestra, así que no se enlazan.
+    assert "sava-basic.streamlit.app" not in HTML and "sava-stock.streamlit.app" not in HTML
+    assert HTML.count("u:'wa'") == 2 and "quiero ver la demo de" in HTML
 
 
 def test_lleva_a_la_tarjeta_de_puntos_de_sava():
