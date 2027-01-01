@@ -105,7 +105,7 @@ def test_el_pie_lleva_cada_producto_a_whatsapp():
 def test_portada_promesa_contacto_y_negocios():
     html = page(run("es"))
     hero = html[html.index('id="inicio"'):html.index('id="nfc"')]
-    assert "Tu negocio,<br><em>bajo control.</em>" in hero and "data:image/png;base64," in hero, "promesa y colibrí"
+    assert "SAVA Lleva La Tecnología A Tu Negocio <em>Para Hacerlo Crecer</em>" in hero and "data:image/png;base64," in hero, "promesa y colibrí"
     assert "btn btn-wa" in hero and "btn btn-ig" in hero
     negocios = html[html.index('id="negocios"'):html.index('id="cambio"')]
     assert negocios.count('class="biz-b') == 6 and negocios.count("biz-p") == 6, "cada negocio tiene su respuesta"
@@ -128,7 +128,7 @@ def test_portada_general_y_servicios_en_orden():
         html = page(run(lang))
         assert "%3Cspan" not in html, "el mensaje llega entero"
         hero = html[html.index('id="inicio"'):html.index('id="nfc"')]
-        assert T["hero_lema"] in hero and T["wa_default"] in unquote(hero) and T["nfc_wa"] not in unquote(hero)
+        assert T["hero_title"] in hero and T["wa_default"] in unquote(hero) and T["nfc_wa"] not in unquote(hero)
         assert 'href="#nfc"' in hero and 'href="#inventario"' in hero and "SAVA Setup" in hero and "SAVA Care" in hero
         nfc, inv = html[html.index('id="nfc"'):html.index('id="inventario"')], html[html.index('id="inventario"'):html.index('id="negocios"')]
         assert T["nfc_wa"] in unquote(nfc) and all(x in nfc for x in T["nfc_steps"])
@@ -302,7 +302,8 @@ def test_lema_y_pie_de_marca():
         visible = re.sub(r"<[^>]+>", " ", html)
         assert not re.search(r"\b(IA|AI)\b", visible), "Joseph (22-dic-2026): el mensaje es gestión de inventarios y ventas, sin IA"
         pie = html[html.index('class="foot"'):]
-        assert lema in html[html.index('id="inicio"'):html.index('id="cambio"')] and lema in pie
+        titular = re.search(r'<div class="h1"[^>]*>(.*?)</div>', html[html.index('id="inicio"'):]).group(1)
+        assert re.sub(r"<[^>]+>", "", titular) == lema and lema in pie, "el titular de la portada es el lema"
         assert 'alt="SAVA Software"' in pie and "SAVA Software ·" in pie and ">savasoftware.streamlit.app</a>" in pie
         assert "https://wa.me/573222074527" in pie and 'href="https://www.instagram.com/savasoftware"' in pie
 
@@ -351,3 +352,10 @@ def test_sin_javascript_se_lee_todo():
     css = (Path(APP).parent / "assets" / "style.css").read_text(encoding="utf-8")
     for regla in re.findall(r"[^{}]*\.panel[^{}]*\{(?:display:none|visibility:hidden)[^}]*\}", css):
         assert ".js-on" in regla, regla
+
+
+def test_la_frase_vieja_no_vuelve():
+    """Pedido de Joseph (1-ene-2027): el titular es el lema; «bajo control» no se usa."""
+    for lang in ("es", "en"):
+        html = unquote(page(run(lang))).lower()
+        assert "bajo control" not in html and "under control" not in html
