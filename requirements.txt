@@ -1,7 +1,7 @@
 # Versiones fijas: sin ellas, cada redespliegue en Streamlit Cloud instala la última
 # versión y un cambio de Streamlit puede romper la web sin que nadie toque el código.
 # Para actualizar: cambia la versión, corre `python -m pytest -q` y deja que pase el CI.
-streamlit==1.68.0
+streamlit==1.69.0
 requests==2.34.2
 Pillow==13.0.0
 # Reinicio de la app en Streamlit: 2027-01-01, tarjeta de SAVA con los colores del programa
