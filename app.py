@@ -342,7 +342,7 @@ html(f"""
 <div class="nets">{f_redes}</div></div>
 <div class="foot-prod">{f_prod}</div>
 <div class="foot-legal">{f_promo}<details><summary>{T['privacy_title']}</summary><p>{T['privacy']}</p></details></div>
-<div class="copy"><span>{T['footer_rights']}</span><a href="https://savasoftware.streamlit.app" target="_self">savasoftware.streamlit.app</a></div>
+<div class="copy"><span>{T['footer_rights'].format(anio=promo.hoy().year)}</span><a href="https://savasoftware.streamlit.app" target="_self">savasoftware.streamlit.app</a></div>
 </div></div>
 """)
 
